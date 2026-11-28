@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OOC 서랍</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OOC 서랍">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -447,6 +455,7 @@ if(gm)gallery(gm[1]);else{loadLocal();ensure();fixLegacy();status();renderAll()}
 if(FB){firebase.auth().onAuthStateChanged(u=>{CUR=u;if(GAL){renderAuth();return}if(u)startCloud(u);else stopCloud()});firebase.auth().getRedirectResult().catch(authErr)}
 renderAuth();
 addEventListener('hashchange',()=>{if(/^#u=/.test(location.hash)!==!!GAL)location.reload()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
