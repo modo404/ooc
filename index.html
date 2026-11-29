@@ -650,10 +650,15 @@ addEventListener('hashchange',route);
 ['#dsw','#bnav'].forEach(sel=>$(sel).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(KV()===k&&V!=='saved'&&V!=='browse'){scrollTo({top:0,behavior:'smooth'});return}setView(k==='ooc'?'mine':k)}));
 $('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='browse'&&V==='browse'){loadBrowse(true);toast('둘러보기를 새로 불러왔어요');return}setView(b.dataset.v)});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
-async function fetchProfiles(ids){const need=[...new Set(ids.filter(x=>x&&!PROF[x]))];if(!need.length||!fdb)return;
-  await Promise.all(need.map(u=>fdb.doc('profiles/'+u).get().then(s=>{PROF[u]=s.exists?s.data():{}}).catch(()=>{PROF[u]={}})))}
-/* 둘러보기: 30개씩 나눠 불러오고, 불러온 목록은 10분 동안 기억해요 (읽기 한도 아끼기) */
-const BPAGE=30,BTTL=10*60*1000,BKEY='ooc-browse-v2';let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false;
+/* 작성자 정보는 6시간 동안 기기에 기억해요 */
+const PCKEY='ooc-prof-v1',PCTTL=6*60*60*1000;let PCACHE=null;
+function pcLoad(){if(PCACHE)return PCACHE;try{PCACHE=JSON.parse(localStorage.getItem(PCKEY)||'{}')||{}}catch(e){PCACHE={}}const now=Date.now();for(const k in PCACHE)if(!PCACHE[k]||now-PCACHE[k].at>PCTTL)delete PCACHE[k];return PCACHE}
+function pcSave(){try{const k=Object.keys(PCACHE);if(k.length>400)k.sort((a,b)=>PCACHE[a].at-PCACHE[b].at).slice(0,k.length-400).forEach(x=>delete PCACHE[x]);localStorage.setItem(PCKEY,JSON.stringify(PCACHE))}catch(e){}}
+async function fetchProfiles(ids){const c=pcLoad();ids.forEach(u=>{if(u&&!PROF[u]&&c[u])PROF[u]=c[u].d});
+  const need=[...new Set(ids.filter(x=>x&&!PROF[x]))];if(!need.length||!fdb)return;
+  await Promise.all(need.map(u=>fdb.doc('profiles/'+u).get().then(s=>{PROF[u]=s.exists?s.data():{};c[u]={d:PROF[u],at:Date.now()}}).catch(()=>{PROF[u]={}})));pcSave()}
+/* 둘러보기: 20개씩 나눠 불러오고, 불러온 목록은 30분 동안 기억해요 (읽기 한도 아끼기) */
+const BPAGE=20,BTTL=30*60*1000,BKEY='ooc-browse-v2';let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false;
 function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
 function bFrom(d){const it=normPub(d.id,d.data());it._raw=d.data();const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it}
 async function loadBrowse(force){if(!fdb||BBUSY)return;
@@ -708,8 +713,13 @@ async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid
 function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.preventDefault();const v=$('#pwIn').value.trim();if(!v||!ONE)return;
   const pid=ONE.pid,h=await sha(pid+':'+v);
   try{const sn=await fdb.doc('pub/'+pid+'--'+h).get();if(!sn.exists){ONE={pid,need:true,bad:true};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}loadOne(pid)}catch(_){ONE={pid,need:true,bad:true};renderAll()}})}
-async function loadSaved(){if(!fdb)return;const ids=Object.keys(SAVED).filter(id=>!PUB[id]);
-  await Promise.all(ids.map(id=>fdb.doc('pub/'+id).get().then(s=>{const m=SAVED[id]||{};PUB[id]=s.exists?normPub(id,s.data()):{...normPub(id,{title:m.title}),gone:true}}).catch(()=>{})));
+/* 저장함 OOC 내용은 30분 동안 기기에 기억해요 */
+const SCKEY='ooc-saved-v1',SCTTL=30*60*1000;
+async function loadSaved(){if(!fdb)return;let sc={};try{sc=JSON.parse(localStorage.getItem(SCKEY)||'{}')||{}}catch(e){}const now=Date.now();
+  Object.keys(SAVED).forEach(id=>{if(!PUB[id]&&sc[id]&&now-sc[id].at<SCTTL){PUB[id]=sc[id].d?normPub(id,sc[id].d):{...normPub(id,{title:(SAVED[id]||{}).title}),gone:true}}});
+  const ids=Object.keys(SAVED).filter(id=>!PUB[id]);
+  await Promise.all(ids.map(id=>fdb.doc('pub/'+id).get().then(s=>{const m=SAVED[id]||{};PUB[id]=s.exists?normPub(id,s.data()):{...normPub(id,{title:m.title}),gone:true};sc[id]={d:s.exists?s.data():null,at:Date.now()}}).catch(()=>{})));
+  try{for(const k in sc)if(!SAVED[k]||now-sc[k].at>SCTTL*4)delete sc[k];localStorage.setItem(SCKEY,JSON.stringify(sc))}catch(e){}
   await fetchProfiles(Object.keys(SAVED).map(id=>PUB[id]&&!PUB[id].anon?PUB[id].owner:''));if(V==='saved')renderAll()}
 
 
@@ -1292,7 +1302,7 @@ function subscribe(){let gs=false,go=false;const t=setTimeout(()=>{if(!gs||!go)s
 
 /* ---------- 시작 ---------- */
 mode='local';
-if(CFG&&window.firebase){try{FB=firebase.initializeApp(CFG);const RK=(typeof RECAPTCHA_SITE_KEY!=='undefined'&&RECAPTCHA_SITE_KEY)||'';if(RK&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RK):RK,true)}catch(e){console.warn('App Check',e)}}fdb=firebase.firestore()}catch(e){console.warn(e);FB=null;fdb=null}}
+if(CFG&&window.firebase){try{FB=firebase.initializeApp(CFG);const RK=(typeof RECAPTCHA_SITE_KEY!=='undefined'&&RECAPTCHA_SITE_KEY)||'';if(RK&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RK):RK,true)}catch(e){console.warn('App Check',e)}}fdb=firebase.firestore();try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}catch(e){console.warn(e);FB=null;fdb=null}}
 loadLocal();ensure();fixLegacy();status();route();if(FB&&!S.seeded)setTimeout(()=>{if(mode!=='db')seedDefaults()},1500);
 if(FB){firebase.auth().onAuthStateChanged(u=>{CUR=u;if(u)startCloud(u);else stopCloud();renderAll()});firebase.auth().getRedirectResult().catch(authErr)}
 renderAuth();
