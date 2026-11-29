@@ -337,7 +337,11 @@ textarea.qmono{font-size:13px!important}
 #qCells .epname{font-weight:600}
 .pfopt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.pfopt>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .pfopt .chip{height:26px;font-size:12px}
-.pfrow .pfl3{flex:1}.x.pk{min-width:64px}
+.pfrow .pfl3{flex:1}.pfoptr{margin-top:-2px;padding-left:12px}.pfoptr .i{flex:1;font-size:13px}
+.pfs.wide{grid-column:1/-1}.pfch{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.pfch .ecat{height:30px;font-size:13px}.pfs .pfch+.pfval,.pfs .pfch+.fhint+.pfval{margin-top:6px}
+.pfnl{align-self:flex-start;font-size:11px;color:var(--mute);margin-top:3px;padding:2px 0}.pfnl:hover{color:var(--ink)}.pfs{display:flex;flex-direction:column}
+.pfnote{margin-top:6px;height:32px!important;font-size:13px!important}.pic2{font-size:11px;color:var(--mute);padding:0 6px;flex:none;white-space:nowrap}.pic2:hover{color:var(--ink)}
+.pfend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}.ptabs{margin:6px 0 8px}.x.pk{min-width:64px}
 @media(max-width:600px){.pfgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .bnav{display:none}
@@ -423,6 +427,7 @@ textarea.qmono{font-size:13px!important}
   <div class="foot"><button class="b dng" data-pd="del">삭제</button><span class="gap"></span><button class="b" data-pd="edit">편집</button><button class="b pri" data-pd="copy">복사</button></div></div></div>
 <div class="ov" id="pfOv" hidden><div class="sheet" role="dialog" aria-labelledby="pfT"><h2 id="pfT">새 프로필</h2><div id="pfBody"></div>
   <div class="foot"><button class="b" id="pfCancel">취소</button><button class="b pri" id="pfSave">저장</button></div></div></div>
+<div class="ov" id="ptOv" hidden><div class="sheet" role="dialog" aria-labelledby="ptT"><h2 id="ptT">어떤 템플릿으로 시작할까요?</h2><div id="ptList" class="qtg2"></div><div class="foot"><button type="button" class="lnk" data-pt="set">템플릿 관리</button><span class="gap"></span><button class="b" data-pt="x">취소</button></div></div></div>
 <div class="ov" id="qtOv" hidden><div class="sheet" role="dialog" aria-labelledby="qtT"><h2 id="qtT">어떤 양식으로 시작할까요?</h2><p class="hint" style="margin-top:-4px">고른 뒤에도 칸을 자유롭게 더하고 지우고 이름을 바꿀 수 있어요.</p>
   <div class="qtg2"><button type="button" class="qtp" data-qt="pn"><b>긍정 · 부정</b><small>이미지 프롬프트</small></button>
   <button type="button" class="qtp" data-qt="char"><b>인물</b><small>기본 외관 · 복장 · 부정</small></button>
@@ -470,10 +475,10 @@ const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
 const BM=(on,sz=12)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg>`;
-let S={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};
+let S={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,ptpls:null,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};
 let mode='loading',setRef=null,oocCol=null,dirty=false,writing=false,again=false,setTimer=null,oLoaded=false;
 const F={q:'',cat:'',tag:'',pin:false};
-let editing=null,eId=null,viewing=null,setTab='acct';
+let editing=null,eId=null,viewing=null,setTab='acct',ptSel=0;
 let V='mine',BROWSE=null,AUTH=null,ONE=null,SAVED={},PUB={},PROF={},ITEMS={},SEL=null;
 let P={view:'card',cols:2,sort:'new'};try{P={...P,...JSON.parse(localStorage.getItem('ooc-prefs')||'{}')}}catch(e){}
 const saveP=()=>{try{localStorage.setItem('ooc-prefs',JSON.stringify(P))}catch(e){}};
@@ -482,9 +487,11 @@ let FB=null,fdb=null,CUR=null,UID=null,unsubs=[],migrated=false,profDone=false;
 const ADMIN=(typeof ADMIN_UID!=='undefined'&&ADMIN_UID)||'';const SELV=()=>V==='mine'||V==='browse'||V==='saved';let DEFS=null,defSel=null;const isAdm=()=>!!(ADMIN&&UID===ADMIN);
 
 /* ---------- 데이터 ---------- */
-function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};if(!j||typeof j!=='object')return o;
+function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,ptpls:null,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};if(!j||typeof j!=='object')return o;
   o.nick=String(j.nick||'').slice(0,20);o.seeded=!!j.seeded;
   if(Array.isArray(j.pcats))o.pcats=j.pcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qcats))o.qcats=j.qcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qtags))o.qtags=j.qtags.map(t=>String(t).replace(/^#+/,'').trim().slice(0,30)).filter(Boolean).slice(0,20);o.qmig=!!j.qmig;
+  const cfT=x=>({label:String(x.label).slice(0,30),k:x.k==='l'?'l':x.k==='c'?'c':'s',...(x.k==='c'?{opts:(Array.isArray(x.opts)?x.opts:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20)}:{})});
+  if(Array.isArray(j.ptpls))o.ptpls=j.ptpls.filter(t=>t&&Array.isArray(t.fields)).slice(0,20).map(t=>({id:String(t.id||uid()).slice(0,24),name:String(t.name||'').slice(0,30),fields:t.fields.filter(x=>x&&x.label).slice(0,40).map(cfT)}));
   if(Array.isArray(j.pfields))o.pfields=j.pfields.filter(x=>x&&x.label).slice(0,40).map(x=>({label:String(x.label).slice(0,30),k:x.k==='l'?'l':'s'}));
   if(j.pfmt&&typeof j.pfmt==='object')o.pfmt={f:'md',name:'h',short:'lines',head:'h2',en:false,...j.pfmt};
   if(j.qwrap&&typeof j.qwrap==='object')o.qwrap={pre:String(j.qwrap.pre||'').slice(0,40),post:String(j.qwrap.post||'').slice(0,40)};
@@ -499,7 +506,7 @@ function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[]
 function cleanRoles(src){const roles={};if(src&&typeof src==='object')for(const k in src){const r=src[k];if(/^\d{1,2}$/.test(k)&&r&&typeof r==='object')roles[k]={src:String(r.src??''),val:String(r.val??'')}}return roles}
 function cleanO(x){const o=cleanO1(x);o.kind=x.kind==='prof'||x.kind==='prompt'?x.kind:'ooc';
   if(o.kind!=='ooc'){o.vis='private';o.parts=[];o.mode=''}
-  if(o.kind==='prof'){const cf=a=>(Array.isArray(a)?a:[]).filter(f=>f&&typeof f==='object').slice(0,40).map(f=>({id:String(f.id||uid()).slice(0,24),label:String(f.label??'').slice(0,30),k:f.k==='l'?'l':'s',val:String(f.val??'').slice(0,8000)}));
+  if(o.kind==='prof'){const cf=a=>(Array.isArray(a)?a:[]).filter(f=>f&&typeof f==='object').slice(0,40).map(f=>({id:String(f.id||uid()).slice(0,24),label:String(f.label??'').slice(0,30),k:f.k==='l'?'l':f.k==='c'?'c':'s',val:String(f.val??'').slice(0,8000),...(f.k==='c'?{opts:(Array.isArray(f.opts)?f.opts:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20)}:{}),...(f.k!=='l'&&f.note&&String(f.note).trim()?{note:String(f.note).slice(0,500)}:{})}));
     let pv=(Array.isArray(x.pvers)?x.pvers:[]).filter(v=>v&&typeof v==='object').slice(0,12).map(v=>({id:String(v.id||uid()).slice(0,24),name:String(v.name??'').slice(0,30),fields:cf(v.fields)}));
     if(!pv.length)pv=[{id:uid(),name:'',fields:cf(x.fields)}];o.pvers=pv;o.fields=pv[0].fields;const nf=o.fields.find(f=>f.label==='이름');o.title=nf?nf.val:o.title;o.body=''}
   if(o.kind==='prompt'){o.cells=(Array.isArray(x.cells)?x.cells:[]).filter(c=>c&&typeof c==='object').slice(0,30).map(c=>({id:String(c.id||uid()).slice(0,24),name:String(c.name??'').slice(0,40),body:String(c.body??'').slice(0,20000)}));o.body=(o.cells[0]||{body:''}).body}
@@ -527,7 +534,7 @@ function status(x){$('#st').textContent=x||(mode==='db'?'':FB?'로그인하지 �
 
 function saveSettings(){dirty=true;saveLocal();if(mode!=='db'){dirty=false;return}clearTimeout(setTimer);setTimer=setTimeout(flush,700)}
 async function flush(){if(writing){again=true;return}writing=true;
-  try{await setRef.set({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,pcats:S.pcats,qcats:S.qcats,qtags:S.qtags,qmig:S.qmig,pfields:S.pfields||null,pfmt:S.pfmt||null,qwrap:S.qwrap,pub:S.pub,nick:S.nick,wrap:S.wrap,seeded:S.seeded});writeProfile()}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'설정 저장 실패')}
+  try{await setRef.set({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,pcats:S.pcats,qcats:S.qcats,qtags:S.qtags,qmig:S.qmig,ptpls:S.ptpls||null,pfields:S.pfields||null,pfmt:S.pfmt||null,qwrap:S.qwrap,pub:S.pub,nick:S.nick,wrap:S.wrap,seeded:S.seeded});writeProfile()}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'설정 저장 실패')}
   writing=false;if(again){again=false;flush()}else dirty=false}
 function writeProfile(){if(mode!=='db'||!UID)return;try{const c=pcLoad();delete c[UID];pcSave()}catch(e){}const p={nick:S.nick||'',name:S.pub.name||'',intro:S.pub.intro||''};PROF[UID]={...(PROF[UID]||{}),...p};PROF[UID]=p;fdb.doc('profiles/'+UID).set(p).catch(()=>{})}
 async function putO(o,quiet,noSync){S.oocs[o.id]=o;saveLocal();if(!quiet)renderAll();
@@ -750,28 +757,31 @@ const PFIELDS0=[{label:'이름',k:'s'},{label:'성별',k:'s'},{label:'나이',k:
 const PFMT0={f:'md',name:'h',short:'lines',head:'h2',en:false};
 const EN={'이름':'name','성별':'gender','나이':'age','키':'height','성격':'personality','외관':'appearance','기타사항':'notes','기타':'notes','직업':'occupation','말투':'speech','취미':'hobbies','배경':'background','관계':'relationships','특징':'traits','좋아하는 것':'likes','싫어하는 것':'dislikes','기본정보':'info'};
 const pfFields=()=>S.pfields&&S.pfields.length?S.pfields:PFIELDS0;
+const ptpls=()=>S.ptpls&&S.ptpls.length?S.ptpls:[{id:'t0',name:'기본',fields:pfFields()}];
+const cpF=f=>({...f,...(f.opts?{opts:[...f.opts]}:{})});
+const sv=f=>f.val.trim()+(f.k!=='l'&&f.note&&f.note.trim()?` (${f.note.trim()})`:'');
 const pfFmt=()=>({...PFMT0,...(S.pfmt||{})});
 function lab(l,F){return F.en?(EN[l]||l):l}
 function yv(v){v=String(v);return /^[\s]|[\s]$|^[-?:,\[\]{}#&*!|>'"%@`]|: | #/.test(v)||v===''?JSON.stringify(v):v}
 function profOut(o,F){F=F||pfFmt();const fs=(o.fields||[]).filter(f=>f.label.trim()&&f.val.trim());
-  const nameF=fs.find(f=>f.label==='이름'),shorts=fs.filter(f=>f.k==='s'&&f!==nameF),longs=fs.filter(f=>f.k==='l');
+  const nameF=fs.find(f=>f.label==='이름'),shorts=fs.filter(f=>f.k!=='l'&&f!==nameF),longs=fs.filter(f=>f.k==='l');
   const sh=[...(F.name==='kv'&&nameF?[nameF]:[]),...shorts];const out=[];
   if(F.f==='yaml'){
     if(nameF&&F.name!=='none')out.push(`${lab('이름',F)}: ${yv(nameF.val.trim())}`);
     const S2=shorts.concat(F.name==='kv'?[]:[]);
-    if(S2.length){if(F.short==='lines'){out.push(`${lab('기본정보',F)}:`);S2.forEach(f=>out.push(`  ${lab(f.label,F)}: ${yv(f.val.trim())}`))}else S2.forEach(f=>out.push(`${lab(f.label,F)}: ${yv(f.val.trim())}`))}
+    if(S2.length){if(F.short==='lines'){out.push(`${lab('기본정보',F)}:`);S2.forEach(f=>out.push(`  ${lab(f.label,F)}: ${yv(sv(f))}`))}else S2.forEach(f=>out.push(`${lab(f.label,F)}: ${yv(sv(f))}`))}
     longs.forEach(f=>{const v=f.val.replace(/\s+$/,'');if(v.includes('\n'))out.push(`${lab(f.label,F)}: |\n`+v.split('\n').map(x=>'  '+x).join('\n'));else out.push(`${lab(f.label,F)}: ${yv(v.trim())}`)});
     return out.join('\n')}
   const md=F.f==='md';
   if(nameF&&F.name==='h')out.push(md?`# ${nameF.val.trim()}`:`[${nameF.val.trim()}]`);
-  if(sh.length){if(F.short==='lines')out.push(sh.map(f=>`${md?'- ':''}${lab(f.label,F)}: ${f.val.trim()}`).join('\n'));else out.push(sh.map(f=>`${lab(f.label,F)}: ${f.val.trim()}`).join(md?' · ':' / '))}
+  if(sh.length){if(F.short==='lines')out.push(sh.map(f=>`${md?'- ':''}${lab(f.label,F)}: ${sv(f)}`).join('\n'));else out.push(sh.map(f=>`${lab(f.label,F)}: ${sv(f)}`).join(md?' · ':' / '))}
   const hd=l=>F.head==='h2'?`${md?'##':'##'} ${l}`:F.head==='bold'?`**${l}**`:`[${l}]`;
   longs.forEach(f=>out.push(`${hd(lab(f.label,F))}\n${f.val.replace(/\s+$/,'')}`));
   return out.join('\n\n')}
 const pvOf=o=>(o.pvers&&o.pvers.length?o.pvers:[{id:'v0',name:'',fields:o.fields||[]}]);
 const pvIdx=o=>Math.max(0,Math.min(o.vsel|0,pvOf(o).length-1));
 const pvCur=o=>({...o,fields:pvOf(o)[pvIdx(o)].fields});
-function pfSummary(o){return (o.fields||[]).filter(f=>f.k==='s'&&f.label!=='이름'&&f.val.trim()).map(f=>f.val.trim()).join(' · ')}
+function pfSummary(o){return (o.fields||[]).filter(f=>f.k!=='l'&&f.label!=='이름'&&f.val.trim()).map(f=>f.val.trim()).join(' · ')}
 function pfFirstLong(o){const f=(o.fields||[]).find(f=>f.k==='l'&&f.val.trim());return f?f.val.trim():''}
 function catChipsHtml(k,cur){const L=allCats(k);return `<button type="button" class="ecat none" data-pc="" aria-pressed="${!cur}">없음</button>`+L.map(c=>`<button type="button" class="ecat" data-pc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}
 
@@ -783,7 +793,7 @@ function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.l
   $('#list').innerHTML=L.map(o=>isP?`<article class="card pcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}${pvOf(o).length>1?`<span class="pbadge">${IC_VER}버전 ${pvOf(o).length}</span>`:''}<span class="sp"></span></div><h3 class="${o.title?'':'nt'}">${esc(o.title||'이름 없음')}</h3>${o.note?`<p class="pmemo">${esc(o.note)}</p>`:pfSummary(o)?`<p class="psum">${esc(pfSummary(o))}</p>`:''}<div class="cf"><span class="sp"></span><div class="acts">${acts(o)}</div></div></article>`
     :`<article class="card qcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}${o.tags.length?`<span class="tags qtg">${o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</span>`:''}<span class="sp"></span></div>${o.title?`<h3>${esc(o.title)}</h3>`:''}${o.note?`<p class="pmemo">${esc(o.note)}</p>`:''}<div class="cf"><span class="qnames">${(o.cells||[]).map(c=>esc(c.name||'칸')).join(' · ')}</span><div class="acts">${acts(o)}</div></div></article>`).join('')}
 
-$('#list').addEventListener('click',e=>{if(V!=='prof'&&V!=='prompt')return;const n=e.target.closest('[data-pq]');if(n&&n.dataset.pq==='new'){V==='prof'?openPf(null):openQt();return}
+$('#list').addEventListener('click',e=>{if(V!=='prof'&&V!=='prompt')return;const n=e.target.closest('[data-pq]');if(n&&n.dataset.pq==='new'){V==='prof'?newProf():openQt();return}
   const c=e.target.closest('[data-pid]');if(!c)return;const o=S.oocs[c.dataset.pid];if(!o)return;const a=n&&n.dataset.pq;
   if(a==='edit')return V==='prof'?openPf(o.id):openQ(o.id,null);if(a==='copy')return copyProf(o);V==='prof'?openPd(o.id):openQd(o.id)});
 $('#list').addEventListener('keydown',e=>{if((V==='prof'||V==='prompt')&&e.key==='Enter'&&e.target.dataset&&e.target.dataset.pid)(V==='prof'?openPd:openQd)(e.target.dataset.pid)});
@@ -804,23 +814,38 @@ $('#pdOv').addEventListener('click',async e=>{if(e.target===$('#pdOv')){$('#pdOv
   if(a==='fmt'){$('#pdOv').hidden=true;setTab='pfmt';openSet()}});
 
 /* ---------- 프로필 편집 ---------- */
-let pfId=null,pfF=[],pfCat='',pfV=[],pfVi=0,pfMemo='';
-function openPf(id){pfId=id;const o=id?S.oocs[id]:null;pfV=o?pvOf(o).map(v=>({...v,fields:v.fields.map(f=>({...f}))})):[{id:uid(),name:'',fields:pfFields().map(f=>({id:uid(),label:f.label,k:f.k,val:''}))}];pfVi=o?pvIdx(o):0;pfF=pfV[pfVi].fields;pfMemo=o?o.note:'';
+let pfId=null,pfF=[],pfCat='',pfV=[],pfVi=0,pfMemo='',pfNO=new Set(),pfCU=new Set();
+function newProf(){const T=ptpls();if(T.length<2)return openPf(null);$('#ptList').innerHTML=T.map(t=>`<button type="button" class="qtp" data-ptid="${esc(t.id)}"><b>${esc(t.name||'템플릿')}</b><small>${esc(t.fields.filter(f=>f.label!=='이름').map(f=>f.label).join(' · ').slice(0,60))}</small></button>`).join('');$('#ptOv').hidden=false}
+$('#ptOv').addEventListener('click',e=>{if(e.target===$('#ptOv')||e.target.closest('[data-pt="x"]')){$('#ptOv').hidden=true;return}if(e.target.closest('[data-pt="set"]')){$('#ptOv').hidden=true;openSet('pfmt');return}const b=e.target.closest('[data-ptid]');if(!b)return;$('#ptOv').hidden=true;openPf(null,b.dataset.ptid)});
+function openPf(id,tid){pfId=id;pfNO=new Set();pfCU=new Set();const o=id?S.oocs[id]:null,T=ptpls(),tp=T.find(t=>t.id===tid)||T[0];pfV=o?pvOf(o).map(v=>({...v,fields:v.fields.map(cpF)})):[{id:uid(),name:'',fields:tp.fields.map(f=>({...cpF(f),id:uid(),val:''}))}];pfVi=o?pvIdx(o):0;pfF=pfV[pfVi].fields;pfMemo=o?o.note:'';
   pfV.forEach(v=>{if(!v.fields.some(f=>f.label==='이름'))v.fields.unshift({id:uid(),label:'이름',k:'s',val:''})});pfCat=o?o.cat:'';$('#pfT').textContent=o?'프로필 편집':'새 프로필';renderPf();$('#pfOv').hidden=false;setTimeout(()=>{const n=$('#pfBody .pfname input');if(n&&!id)n.focus()},50)}
-function readPf(){const m=$('#pfMemo');if(m)pfMemo=m.value;const vn=$('#pfVName');if(vn&&pfV[pfVi])pfV[pfVi].name=vn.value;document.querySelectorAll('#pfBody [data-fid]').forEach(el=>{const f=pfF.find(x=>x.id===el.dataset.fid);if(!f)return;const l=el.querySelector('.pflab'),v=el.querySelector('.pfval');if(l)f.label=l.value;if(v)f.val=v.value})}
-function renderPf(){const nameF=pfF.find(f=>f.label==='이름'),sh=pfF.filter(f=>f.k==='s'&&f!==nameF),lg=pfF.filter(f=>f.k==='l');
+function readPf(){const m=$('#pfMemo');if(m)pfMemo=m.value;const vn=$('#pfVName');if(vn&&pfV[pfVi])pfV[pfVi].name=vn.value;document.querySelectorAll('#pfBody [data-fid]').forEach(el=>{const f=pfF.find(x=>x.id===el.dataset.fid);if(!f)return;const l=el.querySelector('.pflab'),v=el.querySelector('.pfval'),nt=el.querySelector('.pfnote');if(l)f.label=l.value;if(v)f.val=v.value;if(nt)f.note=nt.value})}
+function renderPf(){const nameF=pfF.find(f=>f.label==='이름'),sh=pfF.filter(f=>f.k!=='l'&&f!==nameF),lg=pfF.filter(f=>f.k==='l');
   $('#pfBody').innerHTML=`<div class="f">카테고리<div class="crow ecrow"><div class="ecats" id="pfCats">${catChipsHtml('prof',pfCat)}</div><button class="b ic" type="button" data-pf="addcat" aria-label="새 카테고리">+</button></div></div>
   <label class="f">한 줄 메모 <span class="fhint">목록에서 구분용으로 보여요 · 복사되지 않아요</span><input class="i" id="pfMemo" value="${esc(pfMemo)}" maxlength="80" placeholder="예: 판타지 AU용 / 영어 버전 있음" autocomplete="off"></label>
   <div class="pvbar"><div class="pvtabs" role="tablist" aria-label="버전">${pfV.map((v,i)=>`<button type="button" role="tab" data-pvi="${i}" aria-selected="${i===pfVi}">${esc(v.name||(pfV.length>1?'버전 '+(i+1):'기본'))}</button>`).join('')}<button type="button" class="pvadd" data-pf="addv">+ 버전</button></div></div>
   ${pfV.length>1?`<div class="pvname"><input class="i" id="pfVName" value="${esc(pfV[pfVi].name)}" placeholder="버전 이름 (예: 영어, 학생 시절)" maxlength="30" autocomplete="off"><button type="button" class="b" data-pf="delv">이 버전 지우기</button></div>`:''}
   <div class="pfsec">기본 정보</div>
   <div class="pfname" data-fid="${nameF.id}"><label class="pfl">이름</label><input class="i pfval" value="${esc(nameF.val)}" placeholder="이름" maxlength="80" autocomplete="off"></div>
-  <div class="pfgrid">${sh.map(f=>`<div class="pfs" data-fid="${f.id}"><div class="pflr"><input class="pflab" value="${esc(f.label)}" placeholder="항목" maxlength="30" autocomplete="off" aria-label="항목 이름"><button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div><input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" aria-label="${esc(f.label)}"></div>`).join('')}<button type="button" class="pfadd" data-pf="adds">+ 짧은 칸</button></div>
+  <div class="pfgrid">${sh.map(pfCell).join('')}<button type="button" class="pfadd" data-pf="adds">+ 짧은 칸</button><button type="button" class="pfadd" data-pf="addc">+ 선택 항목</button></div>
   ${lg.map((f,i)=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh"><input class="pflab" value="${esc(f.label)}" placeholder="항목 이름" maxlength="30" autocomplete="off" aria-label="항목 이름"><button type="button" class="pic" data-pf="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-pf="down" aria-label="아래로"${i<lg.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div><textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea></div>`).join('')}
-  <button type="button" class="b" data-pf="addl" style="margin-top:12px">+ 긴 항목</button>`}
+  <div class="pfend"><button type="button" class="b" data-pf="addl">+ 긴 항목</button><button type="button" class="lnk" data-pf="savetpl">이 항목 구성을 템플릿으로 저장</button></div>`}
+function pfCell(f){const c=f.k==='c',op=f.opts||[],cu=c&&((f.val&&!op.includes(f.val))||pfCU.has(f.id)),no=!!(f.note&&f.note.trim())||pfNO.has(f.id);
+  return `<div class="pfs${c||no?' wide':''}" data-fid="${f.id}"><div class="pflr"><input class="pflab" value="${esc(f.label)}" placeholder="항목" maxlength="30" autocomplete="off" aria-label="항목 이름">${c?`<button type="button" class="pic2" data-pf="opts">보기 고치기</button>`:''}<button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div>`
+  +(c?`<div class="pfch">${op.map(v=>`<button type="button" class="ecat" data-pco="${esc(v)}" aria-pressed="${f.val===v}">${esc(v)}</button>`).join('')}<button type="button" class="ecat none" data-pco="@cu" aria-pressed="${cu}">직접 입력</button></div>${op.length?'':'<p class="fhint" style="margin:4px 0 0">‘보기 고치기’로 고를 것을 정해 두세요.</p>'}${cu?`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" placeholder="직접 입력" aria-label="${esc(f.label)}">`:''}`
+    :`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" aria-label="${esc(f.label)}">`)
+  +(no?`<input class="i pfnote" value="${esc(f.note||'')}" maxlength="500" autocomplete="off" placeholder="설명 (복사할 때 괄호로 붙어요)" aria-label="${esc(f.label)} 설명">`:`<button type="button" class="pfnl" data-pf="note">+ 설명</button>`)+`</div>`}
 $('#pfBody').addEventListener('click',async e=>{const c=e.target.closest('[data-pc]');if(c){readPf();pfCat=c.dataset.pc;renderPf();return}
   const vt=e.target.closest('[data-pvi]');if(vt){readPf();pfVi=+vt.dataset.pvi;pfF=pfV[pfVi].fields;renderPf();return}
+  const co=e.target.closest('[data-pco]');if(co){readPf();const f=pfF.find(x=>x.id===co.closest('[data-fid]').dataset.fid);if(!f)return;const v=co.dataset.pco;
+    if(v==='@cu'){if(pfCU.has(f.id)||(f.val&&!(f.opts||[]).includes(f.val))){pfCU.delete(f.id);f.val=''}else{pfCU.add(f.id);if((f.opts||[]).includes(f.val))f.val=''}renderPf();const x=$(`#pfBody [data-fid="${f.id}"] .pfval`);if(x)x.focus();return}
+    pfCU.delete(f.id);f.val=f.val===v?'':v;renderPf();return}
   const b=e.target.closest('[data-pf]');if(!b)return;readPf();const a=b.dataset.pf,fid=(b.closest('[data-fid]')||{}).dataset?.fid,f=pfF.find(x=>x.id===fid);
+  if(a==='note'&&f){pfNO.add(f.id);renderPf();const x=$(`#pfBody [data-fid="${f.id}"] .pfnote`);if(x)x.focus();return}
+  if(a==='opts'&&f){const r=prompt('고를 것을 쉼표로 나눠 적어 주세요 (예: 바벨, 쿼리, 케언)',(f.opts||[]).join(', '));if(r===null)return;f.opts=[...new Set(r.split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);renderPf();return}
+  if(a==='addc'){const r=prompt('고를 것을 쉼표로 나눠 적어 주세요 (예: 바벨, 쿼리, 케언)','');if(r===null)return;const nf={id:uid(),label:'',k:'c',val:'',opts:[...new Set(r.split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20)};pfF.push(nf);renderPf();const el=$(`#pfBody [data-fid="${nf.id}"] .pflab`);if(el)el.focus();return}
+  if(a==='savetpl'){const n=(prompt('템플릿 이름 (예: 판타지 캐릭터)','')||'').trim().slice(0,30);if(!n)return;const fields=pfF.filter(x=>x.label.trim()).map(x=>({label:x.label.trim().slice(0,30),k:x.k,...(x.k==='c'?{opts:[...(x.opts||[])]}:{})}));
+    const T=ptpls().map(t=>({...t,fields:t.fields.map(cpF)})),ex=T.findIndex(t=>t.name===n);if(ex>=0){if(!await ask(`‘${n}’ 템플릿이 이미 있어요. 덮어쓸까요?`,'덮어쓰기'))return;T[ex].fields=fields}else T.push({id:uid(),name:n,fields});S.ptpls=T;saveSettings();toast(`‘${n}’ 템플릿으로 저장했어요`);return}
   if(a==='addcat'){const n=(prompt('새 카테고리 이름')||'').trim().slice(0,40);if(!n)return;if(!S.pcats.includes(n)){S.pcats.push(n);saveSettings()}pfCat=n;renderPf();return}
   if(a==='addv'){const base=pfV[pfVi];pfV.push({id:uid(),name:'',fields:base.fields.map(f=>({...f,id:uid()}))});if(pfV.length===2&&!pfV[0].name)pfV[0].name='기본';pfVi=pfV.length-1;pfF=pfV[pfVi].fields;renderPf();const n=$('#pfVName');if(n)n.focus();toast('지금 버전을 복사해서 새 버전을 만들었어요');return}
   if(a==='delv'&&pfV.length>1){if(!await ask(`‘${pfV[pfVi].name||'버전 '+(pfVi+1)}’ 버전을 지울까요?`,'지우기'))return;pfV.splice(pfVi,1);pfVi=Math.max(0,pfVi-1);pfF=pfV[pfVi].fields;renderPf();return}
@@ -829,7 +854,7 @@ $('#pfBody').addEventListener('click',async e=>{const c=e.target.closest('[data-
   if((a==='up'||a==='down')&&f){const lg=pfF.filter(x=>x.k==='l'),i=lg.indexOf(f),j=i+(a==='up'?-1:1);if(j<0||j>=lg.length)return;const ai=pfF.indexOf(lg[i]),aj=pfF.indexOf(lg[j]);[pfF[ai],pfF[aj]]=[pfF[aj],pfF[ai]];renderPf();return}});
 $('#pfBody').addEventListener('input',e=>{if(e.target.id==='pfVName'){const t=document.querySelector(`#pfBody [data-pvi="${pfVi}"]`);if(t)t.textContent=e.target.value||'버전 '+(pfVi+1)}});
 $('#pfCancel').addEventListener('click',()=>{$('#pfOv').hidden=true});
-$('#pfSave').addEventListener('click',async()=>{readPf();const pvers=pfV.map(v=>({...v,name:v.name.trim(),fields:v.fields.filter(f=>f.label.trim()||f.val.trim()).map(f=>({...f,label:f.label.trim()||'항목'}))}));
+$('#pfSave').addEventListener('click',async()=>{readPf();const pvers=pfV.map(v=>({...v,name:v.name.trim(),fields:v.fields.filter(f=>f.label.trim()||f.val.trim()).map(f=>{const g={...f,label:f.label.trim()||'항목'};if(!(g.note||'').trim())delete g.note;else g.note=g.note.trim();if(g.k!=='c')delete g.opts;return g})}));
   if(!pvers.some(v=>v.fields.some(f=>f.val.trim()))){toast('한 칸 이상 채워 주세요');return}const old=pfId?S.oocs[pfId]:null;
   const o=cleanO({...(old||{}),id:pfId||uid(),kind:'prof',pvers,fields:pvers[0].fields,note:pfMemo.trim().slice(0,80),vsel:Math.min(pfVi,pvers.length-1),cat:pfCat,created:old?old.created:Date.now(),updated:Date.now()});
   await putO(o);$('#pfOv').hidden=true;renderAll();toast('저장했어요')});
@@ -919,7 +944,7 @@ $('#q').addEventListener('input',e=>{F.q=e.target.value;renderList()});
 $('#pinOnly').addEventListener('click',e=>{F.pin=!F.pin;e.target.setAttribute('aria-pressed',F.pin);renderFilters();renderList()});
 $('#qTag').addEventListener('click',e=>{if(e.target.closest('button')){F.tag='';renderFilters();renderList()}});
 $('#list').addEventListener('click',e=>{const t=e.target.closest('.tags span');if(t&&!SEL){e.stopPropagation();F.tag=t.textContent.replace(/^#/,'');renderFilters();renderList();window.scrollTo({top:0,behavior:'smooth'})}},true);
-$('#newBtn').addEventListener('click',()=>{if(V==='prof')return openPf(null);if(V==='prompt')return openQt();if(V!=='mine')setView('mine');openEd(null)});
+$('#newBtn').addEventListener('click',()=>{if(V==='prof')return newProf();if(V==='prompt')return openQt();if(V!=='mine')setView('mine');openEd(null)});
 $('#ahead').addEventListener('click',async e=>{const b=e.target.closest('[data-ah]');if(!b)return;const a=b.dataset.ah;
   if(a==='back'){clearHash();setView('browse')}if(a==='home')setView('mine');
   if(a==='link'&&AUTH)toast(await copyText(appUrl()+'#u='+AUTH.uid)?'서랍 링크를 복사했어요':'복사가 막혔어요');
@@ -1091,6 +1116,7 @@ $('#eSave').addEventListener('click',async()=>{readParts();let eP=eParts?eParts.
   toast(o.vis==='private'?'저장했어요':'저장하고 공개했어요',o.vis!=='private'?'링크 복사':'',async()=>toast(await copyText(oocUrl(o.pubBase||eBase))?'링크를 복사했어요':'복사가 막혔어요'))});
 
 /* ---------- 설정 ---------- */
+function ptEdit(fn){const T=ptpls().map(t=>({...t,fields:t.fields.map(cpF)}));ptSel=Math.min(ptSel,T.length-1);fn(T,T[ptSel]);S.ptpls=T;saveSettings();renderSet()}
 function openSet(t){setTab=t||setTab;if(setTab==='pub')setTab='acct';$('#setOv').hidden=false;renderSet()}
 const GRP={acct:'acc',pub:'acc',bk:'acc',opts:'ooc',snips:'ooc',copy:'ooc',cats:'ooc',imp:'ooc',pfmt:'pq',pcat:'pq',qset:'pq'};
 function defLbl(){const n=defSel?S.snippets.filter(x=>defSel.has(x.id)).length:0;return `체크한 ${n}개를 기본 문구로 저장`}
@@ -1122,10 +1148,13 @@ const g=GRP[setTab]||'acc';document.querySelectorAll('#setGrp button').forEach(b
 <p class="hint" style="margin-top:6px">[OOC: 바로 위에 <b>제목:</b> · <b>카테고리:</b> · <b>#태그 #태그</b> 줄을 쓰면 그 OOC에 들어가요. 제목은 없어도 돼요.</p>
 <div id="impPrev"></div><div class="foot" style="justify-content:flex-start"><button class="b pri" data-imp="go" id="impGo" disabled>넣기</button></div>`;
 
-  if(setTab==='pfmt'){const F=pfFmt(),fl=pfFields(),ch=(k,v,l)=>`<button type="button" class="chip" data-pfo="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`;
+  if(setTab==='pfmt'){const T=ptpls();ptSel=Math.min(ptSel,T.length-1);const tp=T[ptSel],F=pfFmt(),fl=tp.fields,ch=(k,v,l)=>`<button type="button" class="chip" data-pfo="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`;
     const sample=Object.values(S.oocs).find(o=>o.kind==='prof')||{fields:fl.map((f,i)=>({label:f.label,k:f.k,val:{'이름':'한서윤','성별':'여','나이':'27','키':'165cm','성격':'차분하지만 고집이 세요.\n말수가 적고 관찰을 잘해요.','외관':'긴 흑발, 갈색 눈'}[f.label]||''}))};
-    h=`<div class="sec">새 프로필 기본 항목</div><p class="hint">새 프로필을 만들 때 처음 들어갈 칸이에요. 이미 만든 프로필은 바뀌지 않아요.</p><div id="pfRows">${fl.map((f,i)=>`<div class="srow pfrow" data-i="${i}"><input class="i pfl3" value="${esc(f.label)}" maxlength="30" autocomplete="off" aria-label="항목 이름"${f.label==='이름'?' disabled':''}><button class="x pk" data-pfk="${i}">${f.k==='l'?'긴 항목':'짧은 칸'}</button><button class="x mv" data-pfm="-1" data-i="${i}" aria-label="위로"${i?'':' disabled'}>↑</button><button class="x mv" data-pfm="1" data-i="${i}" aria-label="아래로"${i<fl.length-1?'':' disabled'}>↓</button><button class="x" data-pfx="${i}"${f.label==='이름'?' disabled':''}>삭제</button></div>`).join('')}</div>
-    <div class="row2" style="justify-content:flex-start;gap:6px"><button class="b" data-pfa="s">+ 짧은 칸</button><button class="b" data-pfa="l">+ 긴 항목</button><button class="b" data-pfa="reset">처음대로</button></div>
+    h=`<div class="sec">템플릿</div><p class="hint">새 프로필을 만들 때 고를 틀이에요. 두 개 이상이면 시작할 때 고르는 창이 떠요. 이미 만든 프로필은 바뀌지 않아요.</p>
+    <div class="tabs ptabs">${T.map((t,i)=>`<button type="button" class="chip" data-pts="${i}" aria-pressed="${i===ptSel}">${esc(t.name||'템플릿 '+(i+1))}</button>`).join('')}<button type="button" class="chip" data-pta="new">+ 새 템플릿</button></div>
+    <div class="srow"><input class="i" id="ptName" value="${esc(tp.name)}" maxlength="30" placeholder="템플릿 이름" autocomplete="off" style="flex:1"><button class="x" data-pta="dup">복제</button><button class="x" data-pta="del"${T.length<2?' disabled':''}>삭제</button></div>
+    <div id="pfRows">${fl.map((f,i)=>`<div class="srow pfrow" data-i="${i}"><input class="i pfl3" value="${esc(f.label)}" maxlength="30" autocomplete="off" aria-label="항목 이름"${f.label==='이름'?' disabled':''}><button class="x pk" data-pfk="${i}"${f.label==='이름'?' disabled':''}>${f.k==='l'?'긴 항목':f.k==='c'?'선택':'짧은 칸'}</button><button class="x mv" data-pfm="-1" data-i="${i}" aria-label="위로"${i?'':' disabled'}>↑</button><button class="x mv" data-pfm="1" data-i="${i}" aria-label="아래로"${i<fl.length-1?'':' disabled'}>↓</button><button class="x" data-pfx="${i}"${f.label==='이름'?' disabled':''}>삭제</button></div>${f.k==='c'?`<div class="srow pfoptr"><input class="i pfopts" data-i="${i}" value="${esc((f.opts||[]).join(', '))}" maxlength="400" placeholder="고를 것을 쉼표로 (예: 바벨, 쿼리, 케언)" autocomplete="off" aria-label="${esc(f.label)} 보기"></div>`:''}`).join('')}</div>
+    <div class="row2" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="b" data-pfa="s">+ 짧은 칸</button><button class="b" data-pfa="c">+ 선택</button><button class="b" data-pfa="l">+ 긴 항목</button><button class="b" data-pfa="reset">처음대로</button></div>
     <div class="sec" style="margin-top:16px">출력 모양</div>
     <div class="pfopt"><span>형식</span><div>${ch('f','md','마크다운')}${ch('f','yaml','YAML')}${ch('f','br','대괄호')}</div></div>
     <div class="pfopt"><span>이름 줄</span><div>${ch('name','h',F.f==='yaml'?'이름: 값':F.f==='br'?'[이름]':'# 이름')}${ch('name','kv','기본 정보에')}${ch('name','none','안 씀')}</div></div>
@@ -1212,7 +1241,9 @@ $('#setBody').addEventListener('input',e=>{const c=e.target.classList;if(e.targe
   if(setTab==='snips'&&S.snippets[i]){if(c.contains('l'))S.snippets[i].label=e.target.value;if(c.contains('k'))S.snippets[i].key=e.target.value.replace(/[\s;]/g,'');if(c.contains('t'))S.snippets[i].text=e.target.value}
   saveSettings();renderList()});
 $('#setBody').addEventListener('change',async e=>{
-  if(setTab==='pfmt'&&e.target.classList.contains('pfl3')){const fl=pfFields().map(f=>({...f})),i=+e.target.closest('[data-i]').dataset.i;fl[i].label=e.target.value.trim().slice(0,30)||fl[i].label;S.pfields=fl;saveSettings();renderSet();return}
+  if(setTab==='pfmt'&&e.target.classList.contains('pfl3')){const i=+e.target.closest('[data-i]').dataset.i,v=e.target.value.trim().slice(0,30);ptEdit((T,t)=>{if(v)t.fields[i].label=v});return}
+  if(setTab==='pfmt'&&e.target.id==='ptName'){const v=e.target.value.trim().slice(0,30);ptEdit((T,t)=>{if(v)t.name=v});return}
+  if(setTab==='pfmt'&&e.target.classList.contains('pfopts')){const i=+e.target.dataset.i,v=e.target.value;ptEdit((T,t)=>{t.fields[i].opts=[...new Set(v.split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20)});return}
   if((setTab==='pcat'||setTab==='qset')&&e.target.classList.contains('kc')){const k=e.target.dataset.k,old=e.target.dataset.old,nw=e.target.value.trim().slice(0,40),key=k==='prof'?'pcats':'qcats';if(!nw||nw===old){renderSet();return}
     S[key]=[...new Set(allCats(k).map(c=>c===old?nw:c))];for(const o of Object.values(S.oocs).filter(o=>o.kind===k&&o.cat===old))await putO({...o,cat:nw},true,true);saveSettings();renderSet();renderAll();return}if(setTab==='imp'){if(e.target.dataset&&e.target.dataset.ii!=null)impCnt();else{if(e.target.dataset&&e.target.dataset.tok!=null)IMPMAP[e.target.dataset.tok]=+e.target.value;impPrev()}return}const ds=e.target.dataset&&e.target.dataset.dsel;if(ds!=null){if(!defSel)defSel=new Set();e.target.checked?defSel.add(ds):defSel.delete(ds);const sb=$('#defSave');if(sb)sb.textContent=defLbl();return}
   if(e.target.id==='bkFile'){const f=e.target.files[0];if(!f)return;$('#bk').value=await f.text();toast('파일 내용을 넣었어요 · 합치기나 덮어쓰기를 눌러 주세요');return}
@@ -1221,12 +1252,16 @@ $('#setBody').addEventListener('change',async e=>{
   S.cats=[...new Set(S.cats.map(c=>c===old?nw:c).concat(S.cats.includes(old)?[]:[nw]))];saveSettings();if(F.cat===old)F.cat=nw;
   for(const o of Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'&&o.cat===old))await putO({...o,cat:nw},true,true);renderAll();renderSet()});
 $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(setTab==='pfmt'){let fl=pfFields().map(f=>({...f}));const d=b.dataset;
+  if(setTab==='pfmt'){const d=b.dataset;
+    if(d.pts!=null){ptSel=+d.pts;renderSet();return}
+    if(d.pta==='new'){const n=(prompt('새 템플릿 이름 (예: 판타지 캐릭터)')||'').trim().slice(0,30);if(!n)return;ptEdit(T=>{T.push({id:uid(),name:n,fields:PFIELDS0.map(f=>({...f}))});ptSel=T.length-1});return}
+    if(d.pta==='dup'){ptEdit((T,t)=>{T.push({id:uid(),name:((t.name||'템플릿')+' 복사').slice(0,30),fields:t.fields.map(cpF)});ptSel=T.length-1});return}
+    if(d.pta==='del'){const T0=ptpls();if(T0.length<2)return;if(!await ask(`‘${T0[ptSel].name||'템플릿'}’ 템플릿을 지울까요? 이미 만든 프로필은 남아요.`,'지우기'))return;ptEdit(T=>{T.splice(ptSel,1);ptSel=0});return}
     if(d.pfo){const F=pfFmt(),v=d.v==='true'?true:d.v==='false'?false:d.v;F[d.pfo]=v;if(d.pfo==='f')F.head=v==='br'?'br':'h2';S.pfmt=F;saveSettings();renderSet();return}
-    if(d.pfk!=null){const f=fl[+d.pfk];f.k=f.k==='l'?'s':'l';S.pfields=fl;saveSettings();renderSet();return}
-    if(d.pfm){const i=+d.i,j=i+(+d.pfm);if(j<0||j>=fl.length)return;[fl[i],fl[j]]=[fl[j],fl[i]];S.pfields=fl;saveSettings();renderSet();return}
-    if(d.pfx!=null){fl.splice(+d.pfx,1);S.pfields=fl;saveSettings();renderSet();return}
-    if(d.pfa){if(d.pfa==='reset'){S.pfields=null}else{fl.push({label:'새 항목',k:d.pfa});S.pfields=fl}saveSettings();renderSet();if(d.pfa!=='reset'){const ins=document.querySelectorAll('#pfRows .pfl3');const x=ins[ins.length-1];if(x){x.focus();x.select()}}return}
+    if(d.pfk!=null){ptEdit((T,t)=>{const f=t.fields[+d.pfk];f.k=f.k==='s'?'l':f.k==='l'?'c':'s';if(f.k==='c'&&!f.opts)f.opts=[];if(f.k!=='c')delete f.opts});return}
+    if(d.pfm){ptEdit((T,t)=>{const i=+d.i,j=i+(+d.pfm);if(j<0||j>=t.fields.length)return;[t.fields[i],t.fields[j]]=[t.fields[j],t.fields[i]]});return}
+    if(d.pfx!=null){ptEdit((T,t)=>{t.fields.splice(+d.pfx,1)});return}
+    if(d.pfa){ptEdit((T,t)=>{if(d.pfa==='reset')t.fields=PFIELDS0.map(f=>({...f}));else t.fields.push({label:'새 항목',k:d.pfa,...(d.pfa==='c'?{opts:[]}:{})})});if(d.pfa!=='reset'){const ins=document.querySelectorAll('#pfRows .pfl3');const x=ins[ins.length-1];if(x){x.focus();x.select()}}return}
     return}
   if(setTab==='pcat'||setTab==='qset'){const d=b.dataset;const key=k=>k==='prof'?'pcats':'qcats';
     if(d.kadd){const n=$('#kNew').value.trim().slice(0,40);if(!n)return;const L=allCats(d.kadd);if(!L.includes(n)){S[key(d.kadd)]=L.concat([n]);saveSettings()}renderSet();renderAll();return}
@@ -1322,7 +1357,7 @@ function subscribe(){let gs=false,go=false,seenO=false,lastS=null;const MO={incl
   const done=()=>{if(gs&&go){clearTimeout(t);status();setTimeout(migQ,0)}};
   const fail=e=>{clearTimeout(t);status(e&&e.code==='permission-denied'?'저장소 권한이 없어요 — Firestore 규칙을 확인해 주세요':'동기화가 끊겼어요 — 새로고침해 주세요')};
   unsubs.push(setRef.onSnapshot(MO,sn=>{if(!sn.metadata.fromCache){gs=true;done()}
-    if(sn.exists){const js=JSON.stringify(sn.data());if(!dirty&&!writing&&js!==lastS){lastS=js;const j=norm({...sn.data(),oocs:[]});S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;S.pub=j.pub;S.nick=j.nick;S.wrap=j.wrap;S.seeded=j.seeded;S.pcats=j.pcats;S.qcats=j.qcats;S.qtags=j.qtags;S.qmig=j.qmig;S.qwrap=j.qwrap;S.pfields=j.pfields;S.pfmt=j.pfmt;ensure();saveLocal();renderAll();renderAuth(true)}
+    if(sn.exists){const js=JSON.stringify(sn.data());if(!dirty&&!writing&&js!==lastS){lastS=js;const j=norm({...sn.data(),oocs:[]});S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;S.pub=j.pub;S.nick=j.nick;S.wrap=j.wrap;S.seeded=j.seeded;S.pcats=j.pcats;S.qcats=j.qcats;S.qtags=j.qtags;S.qmig=j.qmig;S.qwrap=j.qwrap;S.pfields=j.pfields;S.ptpls=j.ptpls;S.pfmt=j.pfmt;ensure();saveLocal();renderAll();renderAuth(true)}
       if(!sn.metadata.fromCache&&!S.seeded)seedDefaults();
       if(!sn.metadata.fromCache&&!profDone){profDone=true;writeProfile()}}
     else if(!sn.metadata.fromCache&&!migrated&&(migrated=true)){if(S.snippets.length||S.cats.length||Object.keys(S.oocs).length){saveSettings();Object.values(S.oocs).forEach(o=>oocCol.doc(o.id).set(o).catch(()=>{}))}if(!S.seeded)seedDefaults()}},fail));
