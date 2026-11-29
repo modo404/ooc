@@ -100,7 +100,8 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 .li:hover{background:var(--soft)}
 .li .lt{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline}
 .li b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.li .lm{font-size:11px;color:var(--mute);flex:none}.lv .lm{min-width:3.2em;max-width:6.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.li .lm{font-size:11px;color:var(--mute);flex:none}.lnote{flex:1 1 0;min-width:0;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv .lt b{flex:0 1 auto}
+.lv .lm{min-width:3.2em;max-width:6.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .li{flex-wrap:wrap;row-gap:0}.li.open{background:var(--soft)}.lx{flex:0 0 100%;padding:2px 0 8px}.lxb{font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}.lxf{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute)}.lxt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .li .ltags{font-size:11px;color:var(--mute);max-width:28%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .li .acts{margin:0}.li .pin{margin:0}
@@ -278,7 +279,7 @@ body.mini-on .mini{transform:none}.bar{transition:top .2s ease}body.mini-on .bar
 .spart{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.spart.nx{border-color:var(--mute)}
 .sph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sph b{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spn{font-size:11px;color:var(--mute);flex:none}.sdone{font-size:11px;color:var(--mute);flex:none}.sph .b{height:26px;font-size:12px;flex:none}
-.spart .prev{padding:8px 10px}.sreset{font-size:12px;color:var(--mute);margin-top:2px}
+.spart .prev{padding:8px 10px;max-height:min(38vh,300px);overflow:auto}#dPrev{max-height:50vh;overflow:auto}.sreset{font-size:12px;color:var(--mute);margin-top:2px}
 .eaddp{margin-top:6px}.eaddp[hidden]{display:none}
 #eParts[hidden]{display:none}.pmode{display:flex;align-items:center;gap:10px}.pmode .seg2{flex:1}.pmode .lnk{font-size:12px;color:var(--mute);flex:none}
 .phint{font-size:12px;color:var(--mute);margin:6px 0 2px}.pvs{font-size:13px!important;margin:4px 0 2px}
@@ -790,7 +791,7 @@ function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.l
   if(!viewItems().length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>${isP?'아직 프로필이 없어요':'아직 프롬프트가 없어요'}</b>${isP?'내 캐릭터나 페르소나 설정을 정리해 두고, 정한 양식으로 한 번에 복사해요.':'이미지 프롬프트, 유저노트, 대화방 기억을 칸별로 모아 두고 필요한 칸만 복사해요.'}<div class="row2"><button class="b pri" data-pq="new">+ ${isP?'새 프로필':'새 프롬프트'}</button></div></div>`;return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 ${isP?'프로필':'프롬프트'}이 없어요</b></div>`;return}
   const acts=o=>isP?`<button class="b" data-pq="edit">편집</button><button class="b" data-pq="copy">복사</button>`:`<button class="b" data-pq="edit">편집</button>`;
-  if(P.view==='list'){$('#list').innerHTML=L.map(o=>`<article class="li" data-pid="${esc(o.id)}" tabindex="0"><div class="lt"><b class="${o.title?'':'nt'}">${esc(o.title||(isP?'이름 없음':'제목 없음'))}</b><span class="lm">${esc([o.cat,!isP&&o.tags.length?o.tags.map(t=>'#'+t).join(' '):'',o.note||(isP?pfSummary(o):'')].filter(Boolean).join(' · '))}</span></div><div class="acts">${acts(o)}</div></article>`).join('');return}
+  if(P.view==='list'){$('#list').innerHTML=L.map(o=>`<article class="li" data-pid="${esc(o.id)}" tabindex="0"><div class="lt"><span class="lm">${esc(o.cat)}</span><b class="${o.title?'':'nt'}">${esc(o.title||(isP?'이름 없음':'제목 없음'))}</b><span class="lnote">${esc(o.note||(isP?pfSummary(o):''))}</span></div><div class="acts">${acts(o)}</div></article>`).join('');return}
   $('#list').innerHTML=L.map(o=>isP?`<article class="card pcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}${pvOf(o).length>1?`<span class="pbadge">${IC_VER}버전 ${pvOf(o).length}</span>`:''}<span class="sp"></span></div><h3 class="${o.title?'':'nt'}">${esc(o.title||'이름 없음')}</h3>${o.note?`<p class="pmemo">${esc(o.note)}</p>`:pfSummary(o)?`<p class="psum">${esc(pfSummary(o))}</p>`:''}<div class="cf"><span class="sp"></span><div class="acts">${acts(o)}</div></div></article>`
     :`<article class="card qcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}${o.tags.length?`<span class="tags qtg">${o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</span>`:''}<span class="sp"></span></div>${o.title?`<h3>${esc(o.title)}</h3>`:''}${o.note?`<p class="pmemo">${esc(o.note)}</p>`:''}<div class="cf"><span class="qnames">${(o.cells||[]).map(c=>esc(c.name||'칸')).join(' · ')}</span><div class="acts">${acts(o)}</div></div></article>`).join('')}
 
