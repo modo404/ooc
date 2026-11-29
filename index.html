@@ -1318,15 +1318,16 @@ async function loadDemo(){ensure();const now=Date.now();if(!S.snippets.length)aw
   for(const [i,x] of d.entries())await putO(cleanO({...x,id:uid(),created:now-i,updated:now-i}),true);
   const cafe=Object.values(S.oocs).find(o=>o.title.startsWith('현대 AU'));if(cafe)await putO({...cafe,roles:{3:{src:'@custom',val:'단골손님'}}},true);
   renderAll();toast('예시를 불러왔어요 · 카드를 눌러 인물을 바꿔 보세요')}
-function subscribe(){let gs=false,go=false;const t=setTimeout(()=>{if(!gs||!go)status('연결이 늦어요 — 최신 내용이 아닐 수 있어요')},10000);
+function subscribe(){let gs=false,go=false,seenO=false,lastS=null;const MO={includeMetadataChanges:true};const t=setTimeout(()=>{if(!gs||!go){status('불러오는 중… 저장해 둔 내용을 먼저 보여 드려요');try{fdb.disableNetwork().then(()=>fdb.enableNetwork()).catch(()=>{})}catch(_){}}},8000);
   const done=()=>{if(gs&&go){clearTimeout(t);status();setTimeout(migQ,0)}};
   const fail=e=>{clearTimeout(t);status(e&&e.code==='permission-denied'?'저장소 권한이 없어요 — Firestore 규칙을 확인해 주세요':'동기화가 끊겼어요 — 새로고침해 주세요')};
-  unsubs.push(setRef.onSnapshot(sn=>{if(!sn.metadata.fromCache){gs=true;done()}
-    if(sn.exists){if(!dirty&&!writing){const j=norm({...sn.data(),oocs:[]});S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;S.pub=j.pub;S.nick=j.nick;S.wrap=j.wrap;S.seeded=j.seeded;S.pcats=j.pcats;S.qcats=j.qcats;S.qtags=j.qtags;S.qmig=j.qmig;S.qwrap=j.qwrap;S.pfields=j.pfields;S.pfmt=j.pfmt;ensure();saveLocal();renderAll();renderAuth(true)}
+  unsubs.push(setRef.onSnapshot(MO,sn=>{if(!sn.metadata.fromCache){gs=true;done()}
+    if(sn.exists){const js=JSON.stringify(sn.data());if(!dirty&&!writing&&js!==lastS){lastS=js;const j=norm({...sn.data(),oocs:[]});S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;S.pub=j.pub;S.nick=j.nick;S.wrap=j.wrap;S.seeded=j.seeded;S.pcats=j.pcats;S.qcats=j.qcats;S.qtags=j.qtags;S.qmig=j.qmig;S.qwrap=j.qwrap;S.pfields=j.pfields;S.pfmt=j.pfmt;ensure();saveLocal();renderAll();renderAuth(true)}
       if(!sn.metadata.fromCache&&!S.seeded)seedDefaults();
       if(!sn.metadata.fromCache&&!profDone){profDone=true;writeProfile()}}
     else if(!sn.metadata.fromCache&&!migrated&&(migrated=true)){if(S.snippets.length||S.cats.length||Object.keys(S.oocs).length){saveSettings();Object.values(S.oocs).forEach(o=>oocCol.doc(o.id).set(o).catch(()=>{}))}if(!S.seeded)seedDefaults()}},fail));
-  unsubs.push(oocCol.onSnapshot(sn=>{if(!sn.metadata.fromCache){go=true;done()}
+  unsubs.push(oocCol.onSnapshot(MO,sn=>{if(!sn.metadata.fromCache){go=true;done()}
+    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub()}return}seenO=true;
     if(sn.empty&&sn.metadata.fromCache)return;if(sn.empty&&Object.keys(S.oocs).length&&!gs)return;
     const m={};sn.docs.forEach(d=>{const o=cleanO({...d.data(),id:d.id});m[o.id]=o});
     if(viewing&&roleTimer&&S.oocs[viewing])m[viewing]=S.oocs[viewing];
