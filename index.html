@@ -303,6 +303,7 @@ body.mini-on .lhead{top:calc(var(--barH,0px) + 51px)}
 .visic{height:20px}
 .epart.act{border-color:var(--ink)}
 .epart #eTools{margin:8px 0 2px}
+.bmore{display:flex;flex-direction:column;align-items:center;margin:14px 0 4px}.bmore[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -318,7 +319,7 @@ body.mini-on .lhead{top:calc(var(--barH,0px) + 51px)}
   <div class="chips" id="cats"></div>
   <div class="chips" id="tags"></div>
 </div></div>
-<main><div class="wrap"><div id="ahead"></div></div><div class="wrap lay"><aside id="side" aria-label="보관함, 카테고리, 해시태그"></aside><div class="lcol"><div class="lhead" id="lhead"><span id="lcnt"></span><span class="dot">·</span><button class="lnk2" id="selBtn" aria-pressed="false">선택</button><span class="sp"></span><select class="b" id="sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option><option value="pop">인기순</option></select><select class="b" id="cols" aria-label="한 줄에 보일 카드 수"><option value="1">1열</option><option value="2">2열</option><option value="3">3열</option><option value="4">4열</option></select><div class="vt" role="group" aria-label="보기 방식"><button id="vCard" aria-pressed="true" aria-label="카드로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vList" aria-pressed="false" aria-label="목록으로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button></div></div><div class="list cv" id="list"></div></div></div></main>
+<main><div class="wrap"><div id="ahead"></div></div><div class="wrap lay"><aside id="side" aria-label="보관함, 카테고리, 해시태그"></aside><div class="lcol"><div class="lhead" id="lhead"><span id="lcnt"></span><span class="dot">·</span><button class="lnk2" id="selBtn" aria-pressed="false">선택</button><span class="sp"></span><select class="b" id="sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option><option value="pop">인기순</option></select><select class="b" id="cols" aria-label="한 줄에 보일 카드 수"><option value="1">1열</option><option value="2">2열</option><option value="3">3열</option><option value="4">4열</option></select><div class="vt" role="group" aria-label="보기 방식"><button id="vCard" aria-pressed="true" aria-label="카드로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vList" aria-pressed="false" aria-label="목록으로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button></div></div><div class="list cv" id="list"></div><div class="bmore" id="bMore" hidden></div></div></div></main>
 
 <div class="ov" id="dOv" hidden><div class="sheet" role="dialog" aria-labelledby="dT">
   <div class="meta" id="dMeta"></div>
@@ -441,7 +442,7 @@ async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderA
 async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await fdb.doc('users/'+UID+'/owned/'+pid).delete().catch(()=>{})}
 /* 공개: OOC마다 pub/{무작위 ID}(--비밀번호 해시) 문서로 올라가요. 익명이면 문서에 작성자 정보가 전혀 남지 않고,
    주인 확인은 내 비공개 영역의 users/{uid}/owned/{문서 ID}로 해요. */
-async function syncPub(o){if(mode!=='db'||!UID)return;
+async function syncPub(o){BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
   const want=o.vis!=='private'?base+(o.vis==='link'&&o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';
   try{if(old&&old!==want)await unpub(old);
@@ -531,7 +532,7 @@ function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:
   if(V==='author')return AUTH&&AUTH.loading?w('불러오는 중…',''):w('공개된 OOC가 없어요','이 사람이 전체 공개로 올린 OOC가 아직 없어요.');
   if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return `<div class="lock" style="grid-column:1/-1"><p>${ONE.bad?'비밀번호가 맞지 않거나 OOC가 내려갔어요.':'비밀번호가 걸린 OOC예요. 받은 비밀번호를 넣어 주세요.'}</p><form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri">열기</button></form></div>`;
     return w('OOC를 찾을 수 없어요',ONE.err||'링크가 잘렸거나 내려간 OOC예요.')}return''}
-function renderList(){const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
+function renderList(){renderMore();const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
   if(!viewItems().length){$('#list').innerHTML=emptyHtml();const f=$('#pwForm');if(f)bindPw(f);return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 OOC가 없어요</b></div>`;return}
   const chk=o=>(SEL||SELV())&&!o.loading?`<input type="checkbox" class="selc${SEL?'':' hov'}" data-a="sel" aria-label="${esc(o.title||'제목 없음')} 선택"${SEL&&SEL.has(o.id)?' checked':''}>`:'';
@@ -559,15 +560,37 @@ function route(){const h=location.hash;let m;SEL=null;
   else if(V==='author'||V==='one')V='mine';
   renderAll()}
 addEventListener('hashchange',route);
-$('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+$('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='browse'&&V==='browse'){loadBrowse(true);toast('둘러보기를 새로 불러왔어요');return}setView(b.dataset.v)});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 async function fetchProfiles(ids){const need=[...new Set(ids.filter(x=>x&&!PROF[x]))];if(!need.length||!fdb)return;
   await Promise.all(need.map(u=>fdb.doc('profiles/'+u).get().then(s=>{PROF[u]=s.exists?s.data():{}}).catch(()=>{PROF[u]={}})))}
-async function loadBrowse(){if(!fdb)return;
-  try{const sn=await fdb.collection('pub').where('listed','==',true).limit(500).get();BROWSE=sn.docs.map(d=>{const it=normPub(d.id,d.data());const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it});
-    await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner))}
-  catch(e){BROWSE=BROWSE||[];toast(e&&e.code==='permission-denied'?'둘러보기를 불러오지 못했어요 — Firestore 규칙을 확인해 주세요':'둘러보기를 불러오지 못했어요')}
+/* 둘러보기: 30개씩 나눠 불러오고, 불러온 목록은 10분 동안 기억해요 (읽기 한도 아끼기) */
+const BPAGE=30,BTTL=10*60*1000,BKEY='ooc-browse-v2';let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false;
+function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
+function bFrom(d){const it=normPub(d.id,d.data());it._raw=d.data();const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it}
+async function loadBrowse(force){if(!fdb||BBUSY)return;
+  if(!force&&BROWSE&&Date.now()-BAT<BTTL){if(V==='browse')renderAll();return}
+  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<BTTL){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();return}}catch(e){}}
+  BBUSY=true;
+  try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').limit(BPAGE).get();
+    BROWSE=sn.docs.map(bFrom);BMORE=sn.docs.length===BPAGE;BLAST=BROWSE.length?BROWSE[BROWSE.length-1].created:null;BFALL=false}
+  catch(e){
+    if(e&&e.code==='failed-precondition'){ /* 색인이 아직 없으면 예전 방식으로 */
+      const m=String(e.message||'').match(/https:\/\/console\.firebase\.google\.com\S+/);if(m)console.warn('둘러보기 색인 만들기:',m[0]);
+      if(m&&ADMIN&&UID===ADMIN)toast('둘러보기 색인이 아직 없어요','색인 만들기',()=>open(m[0],'_blank'));
+      try{const sn=await fdb.collection('pub').where('listed','==',true).limit(500).get();BROWSE=sn.docs.map(bFrom);BMORE=false;BFALL=true}catch(e2){BROWSE=BROWSE||[];toast('둘러보기를 불러오지 못했어요')}}
+    else{BROWSE=BROWSE||[];toast(e&&e.code==='permission-denied'?'둘러보기를 불러오지 못했어요 — Firestore 규칙을 확인해 주세요':'둘러보기를 불러오지 못했어요')}}
+  BBUSY=false;BAT=Date.now();bSave();
+  await fetchProfiles((BROWSE||[]).filter(o=>!o.anon).map(o=>o.owner));
   if(V==='browse')renderAll()}
+async function moreBrowse(){if(!fdb||BBUSY||!BMORE||BLAST==null)return;BBUSY=true;renderMore();
+  try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').startAfter(BLAST).limit(BPAGE).get();
+    const have=new Set(BROWSE.map(o=>o.id));const add=sn.docs.filter(d=>!have.has(d.id)).map(bFrom);BROWSE=BROWSE.concat(add);
+    BMORE=sn.docs.length===BPAGE;if(add.length)BLAST=add[add.length-1].created;await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner))}
+  catch(e){toast('더 불러오지 못했어요')}
+  BBUSY=false;bSave();if(V==='browse')renderAll()}
+function renderMore(){const el=$('#bMore');if(!el)return;const on=V==='browse'&&BMORE;el.hidden=!on;if(!on)return;
+  const q=F.q.trim()||F.tag;el.innerHTML=`<button type="button" class="b" data-more ${BBUSY?'disabled':''}>${BBUSY?'불러오는 중…':'더 불러오기'}</button>${q?'<p class="hint" style="margin:6px 0 0">지금까지 불러온 OOC 안에서만 찾았어요. 더 불러오면 더 찾아요.</p>':''}`}
 async function loadAuthor(u){AUTH={uid:u,loading:true,items:[]};renderAll();if(!fdb){AUTH.loading=false;return renderAll()}
   try{await fetchProfiles([u]);const sn=await fdb.collection('pub').where('owner','==',u).where('listed','==',true).where('anon','==',false).limit(500).get();
     AUTH={uid:u,items:sn.docs.map(d=>{const it=normPub(d.id,d.data());PUB[d.id]=it;return it})}}
@@ -963,6 +986,8 @@ $('#helpBtn').addEventListener('click',()=>{$('#hOv').hidden=false});{let lastY=
 {const bar=document.querySelector('.bar'),setH=()=>document.documentElement.style.setProperty('--barH',bar.offsetHeight+'px');setH();if(window.ResizeObserver)new ResizeObserver(setH).observe(bar);addEventListener('resize',setH)}
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='top')scrollTo({top:0,behavior:'smooth'});else if(m==='help')$('#helpBtn').click();else if(m==='set')$('#openSet').click();else if(m==='new')$('#newBtn').click()});
+$('#bMore').addEventListener('click',e=>{if(e.target.closest('[data-more]'))moreBrowse()});
+if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&V==='browse'&&BMORE&&!F.q.trim()&&!F.tag)moreBrowse()},{rootMargin:'300px'}).observe($('#bMore'));
 $('#hSeg').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;document.querySelectorAll('#hSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.help2 .hp').forEach(p=>p.hidden=p.dataset.hp!==b.dataset.h)});
 $('#hClose').addEventListener('click',()=>{$('#hOv').hidden=true});
 $('#authBtn').addEventListener('click',()=>login());
