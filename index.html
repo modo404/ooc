@@ -150,6 +150,9 @@ textarea.i{min-height:180px;resize:vertical;line-height:1.6} .ebx{margin-top:3px
 #eTagList{display:contents}
 .tg{display:inline-flex;align-items:center;height:24px;padding:0 2px 0 8px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--ink)}
 .tg button{width:20px;height:20px;color:var(--mute);font-size:13px}
+#qTagIn{flex:1;min-width:8em;border:0;background:none;font-size:14px;height:28px;outline:0;color:var(--ink)}#qTagIn::placeholder{font-size:13px}
+.tsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tsug[hidden]{display:none}.tsg{height:26px;padding:0 10px;border-radius:13px;border:1px dashed var(--line);color:var(--mute);font-size:12px;background:none}.tsg:hover{color:var(--ink);border-color:var(--ink)}
+.meta .qtg{display:inline-flex;gap:6px;color:var(--mute);margin:0}.meta .qtg span{cursor:pointer}.meta .qtg span:hover{color:var(--ink)}
 #eTags{flex:1;min-width:8em;border:0;background:none;font-size:16px;height:28px;outline:0;color:var(--ink)}
 .set{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}.set.on{border-color:var(--ink)}
 .no{width:14px;font-size:12px;color:var(--mute);flex:none;text-align:center}
@@ -422,6 +425,7 @@ textarea.qmono{font-size:13px!important}
   <div class="foot"><button class="b" data-qt="x">취소</button></div></div></div>
 <div class="ov" id="qOv" hidden><div class="sheet" role="dialog" aria-labelledby="qT"><h2 id="qT">새 프롬프트</h2>
   <div class="f">카테고리<div class="crow ecrow"><div class="ecats" id="qCats"></div><button class="b ic" type="button" data-q="addcat" aria-label="새 카테고리">+</button></div></div>
+  <div class="f">해시태그<div class="tagbox" id="qTagBox"><span id="qTagList"></span><input id="qTagIn" placeholder="단어 쓰고 띄어쓰기" autocomplete="off" aria-label="해시태그 입력"></div><div class="tsug" id="qTagSug"></div></div>
   <label class="f">제목<input class="i" id="qTitle" maxlength="200" placeholder="예: 서윤 기본" autocomplete="off"></label>
   <label class="f">한 줄 메모 <span class="fhint">목록에서 구분용 · 복사되지 않아요</span><input class="i" id="qMemo" maxlength="80" placeholder="예: 겨울 교복 / NAI용" autocomplete="off"></label>
   <div class="f">칸<div id="qCells"></div></div>
@@ -460,7 +464,7 @@ const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
 const BM=(on,sz=12)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg>`;
-let S={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:['인물','상황','의상','기타'],pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};
+let S={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};
 let mode='loading',setRef=null,oocCol=null,dirty=false,writing=false,again=false,setTimer=null,oLoaded=false;
 const F={q:'',cat:'',tag:'',pin:false};
 let editing=null,eId=null,viewing=null,setTab='acct';
@@ -472,9 +476,9 @@ let FB=null,fdb=null,CUR=null,UID=null,unsubs=[],migrated=false,profDone=false;
 const ADMIN=(typeof ADMIN_UID!=='undefined'&&ADMIN_UID)||'';const SELV=()=>V==='mine'||V==='browse'||V==='saved';let DEFS=null,defSel=null;const isAdm=()=>!!(ADMIN&&UID===ADMIN);
 
 /* ---------- 데이터 ---------- */
-function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:['인물','상황','의상','기타'],pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};if(!j||typeof j!=='object')return o;
+function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};if(!j||typeof j!=='object')return o;
   o.nick=String(j.nick||'').slice(0,20);o.seeded=!!j.seeded;
-  if(Array.isArray(j.pcats))o.pcats=j.pcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qcats))o.qcats=j.qcats.map(String).filter(Boolean).slice(0,50);
+  if(Array.isArray(j.pcats))o.pcats=j.pcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qcats))o.qcats=j.qcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qtags))o.qtags=j.qtags.map(t=>String(t).replace(/^#+/,'').trim().slice(0,30)).filter(Boolean).slice(0,20);o.qmig=!!j.qmig;
   if(Array.isArray(j.pfields))o.pfields=j.pfields.filter(x=>x&&x.label).slice(0,40).map(x=>({label:String(x.label).slice(0,30),k:x.k==='l'?'l':'s'}));
   if(j.pfmt&&typeof j.pfmt==='object')o.pfmt={f:'md',name:'h',short:'lines',head:'h2',en:false,...j.pfmt};
   if(j.qwrap&&typeof j.qwrap==='object')o.qwrap={pre:String(j.qwrap.pre||'').slice(0,40),post:String(j.qwrap.post||'').slice(0,40)};
@@ -517,7 +521,7 @@ function status(x){$('#st').textContent=x||(mode==='db'?'':FB?'로그인하지 �
 
 function saveSettings(){dirty=true;saveLocal();if(mode!=='db'){dirty=false;return}clearTimeout(setTimer);setTimer=setTimeout(flush,700)}
 async function flush(){if(writing){again=true;return}writing=true;
-  try{await setRef.set({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,pcats:S.pcats,qcats:S.qcats,pfields:S.pfields||null,pfmt:S.pfmt||null,qwrap:S.qwrap,pub:S.pub,nick:S.nick,wrap:S.wrap,seeded:S.seeded});writeProfile()}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'설정 저장 실패')}
+  try{await setRef.set({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,pcats:S.pcats,qcats:S.qcats,qtags:S.qtags,qmig:S.qmig,pfields:S.pfields||null,pfmt:S.pfmt||null,qwrap:S.qwrap,pub:S.pub,nick:S.nick,wrap:S.wrap,seeded:S.seeded});writeProfile()}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'설정 저장 실패')}
   writing=false;if(again){again=false;flush()}else dirty=false}
 function writeProfile(){if(mode!=='db'||!UID)return;try{const c=pcLoad();delete c[UID];pcSave()}catch(e){}const p={nick:S.nick||'',name:S.pub.name||'',intro:S.pub.intro||''};PROF[UID]={...(PROF[UID]||{}),...p};PROF[UID]=p;fdb.doc('profiles/'+UID).set(p).catch(()=>{})}
 async function putO(o,quiet,noSync){S.oocs[o.id]=o;saveLocal();if(!quiet)renderAll();
@@ -763,13 +767,13 @@ function pfSummary(o){return (o.fields||[]).filter(f=>f.k==='s'&&f.label!=='이�
 function pfFirstLong(o){const f=(o.fields||[]).find(f=>f.k==='l'&&f.val.trim());return f?f.val.trim():''}
 function catChipsHtml(k,cur){const L=allCats(k);return `<button type="button" class="ecat none" data-pc="" aria-pressed="${!cur}">없음</button>`+L.map(c=>`<button type="button" class="ecat" data-pc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}
 
-function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.length+'개';ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
+function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.length+'개';{const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
   if(!viewItems().length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>${isP?'아직 프로필이 없어요':'아직 프롬프트가 없어요'}</b>${isP?'내 캐릭터나 페르소나 설정을 정리해 두고, 정한 양식으로 한 번에 복사해요.':'인물·상황·의상 프롬프트를 칸별로 모아 두고 필요한 칸만 복사해요.'}<div class="row2"><button class="b pri" data-pq="new">+ ${isP?'새 프로필':'새 프롬프트'}</button></div></div>`;return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 ${isP?'프로필':'프롬프트'}이 없어요</b></div>`;return}
   const acts=o=>isP?`<button class="b" data-pq="edit">편집</button><button class="b" data-pq="copy">복사</button>`:`<button class="b" data-pq="edit">편집</button>`;
-  if(P.view==='list'){$('#list').innerHTML=L.map(o=>`<article class="li" data-pid="${esc(o.id)}" tabindex="0"><div class="lt"><b class="${o.title?'':'nt'}">${esc(o.title||(isP?'이름 없음':'제목 없음'))}</b><span class="lm">${esc([o.cat,o.note||(isP?pfSummary(o):'')].filter(Boolean).join(' · '))}</span></div><div class="acts">${acts(o)}</div></article>`).join('');return}
+  if(P.view==='list'){$('#list').innerHTML=L.map(o=>`<article class="li" data-pid="${esc(o.id)}" tabindex="0"><div class="lt"><b class="${o.title?'':'nt'}">${esc(o.title||(isP?'이름 없음':'제목 없음'))}</b><span class="lm">${esc([o.cat,!isP&&o.tags.length?o.tags.map(t=>'#'+t).join(' '):'',o.note||(isP?pfSummary(o):'')].filter(Boolean).join(' · '))}</span></div><div class="acts">${acts(o)}</div></article>`).join('');return}
   $('#list').innerHTML=L.map(o=>isP?`<article class="card pcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}${pvOf(o).length>1?`<span class="pbadge">${IC_VER}버전 ${pvOf(o).length}</span>`:''}<span class="sp"></span></div><h3 class="${o.title?'':'nt'}">${esc(o.title||'이름 없음')}</h3>${o.note?`<p class="pmemo">${esc(o.note)}</p>`:pfSummary(o)?`<p class="psum">${esc(pfSummary(o))}</p>`:''}<div class="cf"><span class="sp"></span><div class="acts">${acts(o)}</div></div></article>`
-    :`<article class="card qcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}<span class="sp"></span></div>${o.title?`<h3>${esc(o.title)}</h3>`:''}${o.note?`<p class="pmemo">${esc(o.note)}</p>`:''}<div class="cf"><span class="qnames">${(o.cells||[]).map(c=>esc(c.name||'칸')).join(' · ')}</span><div class="acts">${acts(o)}</div></div></article>`).join('')}
+    :`<article class="card qcard" data-pid="${esc(o.id)}" tabindex="0"><div class="meta">${o.cat?`<span>${esc(o.cat)}</span>`:''}${o.tags.length?`<span class="tags qtg">${o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</span>`:''}<span class="sp"></span></div>${o.title?`<h3>${esc(o.title)}</h3>`:''}${o.note?`<p class="pmemo">${esc(o.note)}</p>`:''}<div class="cf"><span class="qnames">${(o.cells||[]).map(c=>esc(c.name||'칸')).join(' · ')}</span><div class="acts">${acts(o)}</div></div></article>`).join('')}
 
 $('#list').addEventListener('click',e=>{if(V!=='prof'&&V!=='prompt')return;const n=e.target.closest('[data-pq]');if(n&&n.dataset.pq==='new'){V==='prof'?openPf(null):openQt();return}
   const c=e.target.closest('[data-pid]');if(!c)return;const o=S.oocs[c.dataset.pid];if(!o)return;const a=n&&n.dataset.pq;
@@ -826,8 +830,20 @@ $('#pfSave').addEventListener('click',async()=>{readPf();const pvers=pfV.map(v=>
 const QTPL={one:[{name:'프롬프트'}],pn:[{name:'긍정'},{name:'부정'}],char:[{name:'기본 외관'},{name:'복장'},{name:'부정'}]};
 function openQt(){$('#qtOv').hidden=false}
 $('#qtOv').addEventListener('click',e=>{if(e.target===$('#qtOv')||e.target.closest('[data-qt="x"]')){$('#qtOv').hidden=true;return}const b=e.target.closest('[data-qt]');if(!b)return;$('#qtOv').hidden=true;openQ(null,b.dataset.qt)});
-let qId=null,qC=[],qCat='';
-function openQ(id,tpl){qId=id;const o=id?S.oocs[id]:null;qC=o?o.cells.map(c=>({...c})):(QTPL[tpl]||QTPL.one).map(c=>({id:uid(),name:c.name,body:''}));qCat=o?o.cat:(tpl==='char'?'인물':'');
+let qId=null,qC=[],qCat='',qTags=[];
+function migQ(){if(S.qmig)return;S.qmig=true;const OLD=['인물','상황','의상','기타'];
+  Object.values(S.oocs).filter(o=>o.kind==='prompt'&&OLD.includes(o.cat)).forEach(o=>putO({...o,cat:'',tags:o.cat==='기타'?o.tags:[...new Set([...o.tags,o.cat])]},true,true));
+  S.qcats=S.qcats.filter(c=>!OLD.includes(c));saveSettings();renderAll()}
+function renderQTags(){$('#qTagList').innerHTML=qTags.map((t,i)=>`<span class="tg">#${esc(t)}<button type="button" data-qti="${i}" aria-label="${esc(t)} 삭제">×</button></span>`).join('');
+  const sg=(S.qtags||[]).filter(t=>!qTags.includes(t));$('#qTagSug').innerHTML=sg.map(t=>`<button type="button" class="tsg" data-qg="${esc(t)}">+ #${esc(t)}</button>`).join('');$('#qTagSug').hidden=!sg.length}
+function commitQTags(str){str.split(/[\s,]+/).map(t=>t.replace(/^#+/,'').trim().slice(0,30)).filter(Boolean).forEach(t=>{if(!qTags.includes(t)&&qTags.length<30)qTags.push(t)});renderQTags()}
+$('#qTagIn').addEventListener('input',e=>{if(e.isComposing)return;const v=e.target.value;if(/[\s,]/.test(v)){const parts=v.split(/[\s,]+/),last=/[\s,]$/.test(v)?'':parts.pop();commitQTags(parts.join(' '));e.target.value=last}});
+$('#qTagIn').addEventListener('compositionend',e=>{const v=e.target.value;if(/[\s,]$/.test(v)){commitQTags(v);e.target.value=''}});
+$('#qTagIn').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();commitQTags(e.target.value);e.target.value=''}else if(e.key==='Backspace'&&!e.target.value&&qTags.length){qTags.pop();renderQTags()}});
+$('#qTagIn').addEventListener('blur',e=>{if(e.target.value.trim()){commitQTags(e.target.value);e.target.value=''}});
+$('#qTagBox').addEventListener('click',e=>{const b=e.target.closest('[data-qti]');if(b){qTags.splice(+b.dataset.qti,1);renderQTags()}else $('#qTagIn').focus()});
+$('#qTagSug').addEventListener('click',e=>{const b=e.target.closest('[data-qg]');if(b){commitQTags(b.dataset.qg)}});
+function openQ(id,tpl){qId=id;const o=id?S.oocs[id]:null;qC=o?o.cells.map(c=>({...c})):(QTPL[tpl]||QTPL.one).map(c=>({id:uid(),name:c.name,body:''}));qCat=o?o.cat:(F.cat&&F.cat!=='@none'?F.cat:'');qTags=o?[...o.tags]:(tpl==='char'?['인물']:F.tag?[F.tag]:[]);$('#qTagIn').value='';renderQTags();
   $('#qT').textContent=o?'프롬프트 편집':'새 프롬프트';$('#qTitle').value=o?o.title:'';$('#qMemo').value=o?o.note:'';renderQ();$('#qOv').hidden=false}
 function readQ(){document.querySelectorAll('#qCells [data-ci]').forEach(d=>{const c=qC[+d.dataset.ci];if(!c)return;c.name=d.querySelector('.epname').value;c.body=d.querySelector('textarea').value})}
 function renderQ(){$('#qCats').innerHTML=catChipsHtml('prompt',qCat);
@@ -840,15 +856,15 @@ $('#qOv').addEventListener('click',async e=>{const c=e.target.closest('[data-pc]
   if(a==='down'&&i<qC.length-1){[qC[i+1],qC[i]]=[qC[i],qC[i+1]];renderQ();return}
   if(a==='del'&&qC.length>1){if(qC[i].body.trim()&&!await ask('이 칸을 지울까요?','지우기'))return;qC.splice(i,1);renderQ()}});
 $('#qCancel').addEventListener('click',()=>{$('#qOv').hidden=true});
-$('#qSave').addEventListener('click',async()=>{readQ();const cells=qC.filter((c,i)=>c.body.trim()||c.name.trim()||i===0).map(c=>({...c,name:c.name.trim()}));const title=$('#qTitle').value.trim();
+$('#qSave').addEventListener('click',async()=>{readQ();if($('#qTagIn').value.trim()){commitQTags($('#qTagIn').value);$('#qTagIn').value=''}const cells=qC.filter((c,i)=>c.body.trim()||c.name.trim()||i===0).map(c=>({...c,name:c.name.trim()}));const title=$('#qTitle').value.trim();
   if(!title&&!cells.some(c=>c.body.trim())){toast('제목이나 프롬프트를 채워 주세요');return}const old=qId?S.oocs[qId]:null;
-  const o=cleanO({...(old||{}),id:qId||uid(),kind:'prompt',title,note:$('#qMemo').value.trim().slice(0,80),cells,cat:qCat,done:old?(old.done||[]).filter(d=>cells.some(c=>c.id===d)):[],created:old?old.created:Date.now(),updated:Date.now()});
+  const o=cleanO({...(old||{}),id:qId||uid(),kind:'prompt',title,note:$('#qMemo').value.trim().slice(0,80),cells,cat:qCat,tags:[...qTags],done:old?(old.done||[]).filter(d=>cells.some(c=>c.id===d)):[],created:old?old.created:Date.now(),updated:Date.now()});
   await putO(o);$('#qOv').hidden=true;renderAll();toast('저장했어요')});
 let qdId=null;
 function openQd(id){qdId=id;renderQd();$('#qdOv').hidden=false}
 function qwrapT(t){const w=S.qwrap||{pre:'',post:''};return (w.pre||'')+t+(w.post||'')}
 function renderQd(){const o=S.oocs[qdId];if(!o)return;const done=new Set(o.done||[]),nx=o.cells.findIndex(c=>!done.has(c.id)&&c.body.trim());
-  $('#qdBody').innerHTML=`<div class="dmeta">${o.cat?esc(o.cat):'프롬프트'}</div>${o.title?`<h2 class="pdname">${esc(o.title)}</h2>`:''}${o.note?`<p class="psum">${esc(o.note)}</p>`:''}`+o.cells.map((c,i)=>`<div class="spart${i===nx?' nx':''}"><div class="sph"><b>${esc(c.name||'칸 '+(i+1))}</b>${done.has(c.id)?'<span class="sdone">✓ 복사함</span>':''}<button type="button" class="b${i===nx?' pri':''}" data-qd="${i}"${c.body.trim()?'':' disabled'}>복사</button></div><div class="prev qmono">${c.body.trim()?esc(c.body):'<span style="color:var(--mute)">비어 있어요</span>'}</div></div>`).join('')+(done.size?`<button type="button" class="lnk sreset" data-qd="reset">복사 표시 지우기</button>`:'')}
+  $('#qdBody').innerHTML=`<div class="dmeta">${esc([o.cat||(o.tags.length?'':'프롬프트'),o.tags.map(t=>'#'+t).join(' ')].filter(Boolean).join(' · '))}</div>${o.title?`<h2 class="pdname">${esc(o.title)}</h2>`:''}${o.note?`<p class="psum">${esc(o.note)}</p>`:''}`+o.cells.map((c,i)=>`<div class="spart${i===nx?' nx':''}"><div class="sph"><b>${esc(c.name||'칸 '+(i+1))}</b>${done.has(c.id)?'<span class="sdone">✓ 복사함</span>':''}<button type="button" class="b${i===nx?' pri':''}" data-qd="${i}"${c.body.trim()?'':' disabled'}>복사</button></div><div class="prev qmono">${c.body.trim()?esc(c.body):'<span style="color:var(--mute)">비어 있어요</span>'}</div></div>`).join('')+(done.size?`<button type="button" class="lnk sreset" data-qd="reset">복사 표시 지우기</button>`:'')}
 $('#qdOv').addEventListener('click',async e=>{if(e.target===$('#qdOv')){$('#qdOv').hidden=true;return}const b=e.target.closest('[data-qd],[data-qf]');if(!b)return;const o=S.oocs[qdId];if(!o)return;
   const f=b.dataset.qf;if(f==='close'){$('#qdOv').hidden=true;return}if(f==='edit'){$('#qdOv').hidden=true;openQ(o.id,null);return}
   if(f==='del'){if(!await ask(o.title?`‘${o.title}’ 프롬프트를 삭제할까요?`:'이 프롬프트를 삭제할까요?'))return;$('#qdOv').hidden=true;await delO(o.id);renderAll();return}
@@ -1109,9 +1125,9 @@ const g=GRP[setTab]||'acc';document.querySelectorAll('#setGrp button').forEach(b
     <div class="sec" style="margin-top:14px">미리 보기</div><pre class="pout">${esc(profOut(sample,F))}</pre>`}
   if(setTab==='pcat'||setTab==='qset'){const k=setTab==='pcat'?'prof':'prompt',L=allCats(k);
     h=`${k==='prompt'?`<div class="sec">복사 형식</div><p class="hint">칸을 복사할 때 앞뒤에 붙일 글자예요. 비워 두면 그대로 복사해요.</p><div class="srow"><input class="i" id="qwPre" value="${esc(S.qwrap.pre)}" placeholder="앞" maxlength="40" autocomplete="off" style="flex:1"><input class="i" id="qwPost" value="${esc(S.qwrap.post)}" placeholder="뒤" maxlength="40" autocomplete="off" style="flex:1"></div><div class="sec" style="margin-top:16px">카테고리</div>`:'<div class="sec">카테고리</div>'}
-    <p class="hint">${k==='prof'?'예: 범용, 판타지, 현대물처럼 페르소나를 나눠 보세요.':'처음에는 인물 · 상황 · 의상 · 기타가 있어요.'}</p>
+    <p class="hint">${k==='prof'?'예: 범용, 판타지, 현대물처럼 페르소나를 나눠 보세요.':'예: 캐릭터별, 작품별로 나눠 보세요. 인물 · 상황 · 의상 같은 종류는 아래 추천 태그로 붙여요.'}</p>
     <div>${L.map((c,i)=>`<div class="srow"><input class="i kc" data-k="${k}" data-old="${esc(c)}" value="${esc(c)}" maxlength="40" autocomplete="off" aria-label="카테고리 이름" style="flex:1"><button class="x mv" data-kmv="-1" data-k="${k}" data-old="${esc(c)}" aria-label="위로"${i?'':' disabled'}>↑</button><button class="x mv" data-kmv="1" data-k="${k}" data-old="${esc(c)}" aria-label="아래로"${i<L.length-1?'':' disabled'}>↓</button><button class="x" data-kdel="${esc(c)}" data-k="${k}">삭제</button></div>`).join('')||'<p class="hint">아직 카테고리가 없어요.</p>'}</div>
-    <div class="srow"><input class="i" id="kNew" placeholder="새 카테고리" maxlength="40" autocomplete="off" style="flex:1"><button class="b" data-kadd="${k}">추가</button></div>`}
+    <div class="srow"><input class="i" id="kNew" placeholder="새 카테고리" maxlength="40" autocomplete="off" style="flex:1"><button class="b" data-kadd="${k}">추가</button></div>${k==='prompt'?`<div class="sec" style="margin-top:16px">추천 태그</div><p class="hint">편집창에서 한 번 눌러 붙일 수 있게 띄워 둘 태그예요. 띄어쓰기로 나눠요.</p><input class="i" id="qtgIn" value="${esc((S.qtags||[]).join(' '))}" placeholder="예: 인물 상황 의상" maxlength="300" autocomplete="off">`:''}`}
   $('#setBody').innerHTML=h;if(setTab==='copy')wPrev()}
 
 /* ---------- 한꺼번에 넣기 ---------- */
@@ -1176,7 +1192,7 @@ $('#setTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');
 $('#setGrp').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b&&GRP[setTab]!==b.dataset.g){setTab=b.dataset.g==='acc'?'acct':b.dataset.g==='pq'?'pfmt':'opts';renderSet()}});
 $('#setClose').addEventListener('click',()=>{$('#setOv').hidden=true;renderAll()});
 $('#openSet').addEventListener('click',()=>openSet());
-$('#setBody').addEventListener('input',e=>{const c=e.target.classList;if(e.target.id==='qwPre'||e.target.id==='qwPost'){S.qwrap={pre:$('#qwPre').value,post:$('#qwPost').value};saveSettings();return}if(setTab==='pfmt'||setTab==='pcat'||setTab==='qset')return;if(setTab==='imp'){impPrev();return}
+$('#setBody').addEventListener('input',e=>{const c=e.target.classList;if(e.target.id==='qtgIn'){S.qtags=[...new Set(e.target.value.split(/[\s,]+/).map(t=>t.replace(/^#+/,'').trim().slice(0,30)).filter(Boolean))].slice(0,20);saveSettings();return}if(e.target.id==='qwPre'||e.target.id==='qwPost'){S.qwrap={pre:$('#qwPre').value,post:$('#qwPost').value};saveSettings();return}if(setTab==='pfmt'||setTab==='pcat'||setTab==='qset')return;if(setTab==='imp'){impPrev();return}
   if(e.target.id==='pName'){S.pub.name=e.target.value;saveSettings();return}
   if(e.target.id==='pIntro'){S.pub.intro=e.target.value;saveSettings();return}
   if(e.target.id==='wPre'||e.target.id==='wPost'){S.wrap={pre:$('#wPre').value,post:$('#wPost').value};saveSettings();wPrev();document.querySelectorAll('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===S.wrap.pre&&b.dataset.wq===S.wrap.post));return}
@@ -1293,10 +1309,10 @@ async function loadDemo(){ensure();const now=Date.now();if(!S.snippets.length)aw
   const cafe=Object.values(S.oocs).find(o=>o.title.startsWith('현대 AU'));if(cafe)await putO({...cafe,roles:{3:{src:'@custom',val:'단골손님'}}},true);
   renderAll();toast('예시를 불러왔어요 · 카드를 눌러 인물을 바꿔 보세요')}
 function subscribe(){let gs=false,go=false;const t=setTimeout(()=>{if(!gs||!go)status('연결이 늦어요 — 최신 내용이 아닐 수 있어요')},10000);
-  const done=()=>{if(gs&&go){clearTimeout(t);status()}};
+  const done=()=>{if(gs&&go){clearTimeout(t);status();setTimeout(migQ,0)}};
   const fail=e=>{clearTimeout(t);status(e&&e.code==='permission-denied'?'저장소 권한이 없어요 — Firestore 규칙을 확인해 주세요':'동기화가 끊겼어요 — 새로고침해 주세요')};
   unsubs.push(setRef.onSnapshot(sn=>{if(!sn.metadata.fromCache){gs=true;done()}
-    if(sn.exists){if(!dirty&&!writing){const j=norm({...sn.data(),oocs:[]});S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;S.pub=j.pub;S.nick=j.nick;S.wrap=j.wrap;S.seeded=j.seeded;ensure();saveLocal();renderAll();renderAuth(true)}
+    if(sn.exists){if(!dirty&&!writing){const j=norm({...sn.data(),oocs:[]});S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;S.pub=j.pub;S.nick=j.nick;S.wrap=j.wrap;S.seeded=j.seeded;S.pcats=j.pcats;S.qcats=j.qcats;S.qtags=j.qtags;S.qmig=j.qmig;S.qwrap=j.qwrap;S.pfields=j.pfields;S.pfmt=j.pfmt;ensure();saveLocal();renderAll();renderAuth(true)}
       if(!sn.metadata.fromCache&&!S.seeded)seedDefaults();
       if(!sn.metadata.fromCache&&!profDone){profDone=true;writeProfile()}}
     else if(!sn.metadata.fromCache&&!migrated&&(migrated=true)){if(S.snippets.length||S.cats.length||Object.keys(S.oocs).length){saveSettings();Object.values(S.oocs).forEach(o=>oocCol.doc(o.id).set(o).catch(()=>{}))}if(!S.seeded)seedDefaults()}},fail));
@@ -1311,7 +1327,7 @@ function subscribe(){let gs=false,go=false;const t=setTimeout(()=>{if(!gs||!go)s
 /* ---------- 시작 ---------- */
 mode='local';
 if(CFG&&window.firebase){try{FB=firebase.initializeApp(CFG);const RK=(typeof RECAPTCHA_SITE_KEY!=='undefined'&&RECAPTCHA_SITE_KEY)||'';if(RK&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RK):RK,true)}catch(e){console.warn('App Check',e)}}fdb=firebase.firestore();try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}catch(e){console.warn(e);FB=null;fdb=null}}
-loadLocal();ensure();fixLegacy();status();route();if(FB&&!S.seeded)setTimeout(()=>{if(mode!=='db')seedDefaults()},1500);
+loadLocal();ensure();fixLegacy();if(mode!=='db')migQ();status();route();if(FB&&!S.seeded)setTimeout(()=>{if(mode!=='db')seedDefaults()},1500);
 if(FB){firebase.auth().onAuthStateChanged(u=>{CUR=u;if(u)startCloud(u);else stopCloud();renderAll()});firebase.auth().getRedirectResult().catch(authErr)}
 renderAuth();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
