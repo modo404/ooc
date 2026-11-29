@@ -354,6 +354,10 @@ textarea.qmono{font-size:13px!important}
 .pvtabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .pvtabs .pvadd{color:var(--mute);font-size:12px}
 .pvname{display:flex;gap:6px;margin-top:10px}.pvname .i{flex:1}.pvname .b{flex:none;font-size:12px}
+.ah.ahu{align-items:flex-start;flex-wrap:nowrap}.ahu .grow{min-width:0;padding-top:4px}
+.ahu .ahi{white-space:pre-line;color:var(--ink);opacity:.8;margin-top:4px!important}.ahu .ahc{margin-top:4px!important}
+.ahbtns{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px;padding-left:66px}
+@media(max-width:600px){.ahbtns{padding-left:0}}
 </style>
 </head>
 <body>
@@ -578,7 +582,7 @@ function renderTop(){const pub=V==='browse'||V==='author'||V==='one';
   $('#q').placeholder=pub?'제목·본문·#태그·닉네임 검색':V==='prof'?'이름·내용 검색':V==='prompt'?'제목·프롬프트 검색':'제목·본문·#태그 검색';$('#sort').value=P.sort;
   let h='';
   if(V==='author'&&AUTH){const p=PROF[AUTH.uid]||{},nm=p.name||((p.nick||'이름 없음')+'의 OOC 서랍'),n=(AUTH.items||[]).length;
-    h=`<button class="aback" data-ah="back"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>둘러보기</button><div class="ah"><span class="av2">${esc((p.nick||'?').slice(0,1))}</span><div class="grow"><h2>${esc(nm)}</h2><p>${p.intro?esc(p.intro)+' · ':''}전체 공개 OOC ${n}개</p></div><button class="b" data-ah="link">서랍 링크 복사</button>${CUR&&n?'<button class="b pri" data-ah="all">전부 저장</button>':''}</div>`}
+    h=`<button class="aback" data-ah="back"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>둘러보기</button><div class="ah ahu"><span class="av2">${esc((p.nick||'?').slice(0,1))}</span><div class="grow"><h2>${esc(nm)}</h2>${p.intro?`<p class="ahi">${esc(p.intro)}</p>`:''}<p class="ahc">전체 공개 OOC ${n}개</p></div></div><div class="ahbtns"><button class="b" data-ah="link">서랍 링크 복사</button>${CUR&&n?'<button class="b pri" data-ah="all">전부 저장</button>':''}</div>`}
   if(V==='one')h=`<div class="ah"><button class="b ic" data-ah="home" aria-label="내 서랍으로"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><div class="grow"><p>링크로 공유받은 OOC예요.</p></div></div>`;
   $('#ahead').innerHTML=h}
 function renderFilters(){const items=viewItems();
