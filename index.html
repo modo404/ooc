@@ -301,6 +301,8 @@ body.mini-on .mini{transform:none}.bar{transition:top .2s ease}body.mini-on .bar
 body.mini-on .lhead{top:calc(var(--barH,0px) + 51px)}
 .pin{display:inline-flex;align-items:center;justify-content:center;height:20px;line-height:1;vertical-align:middle}
 .visic{height:20px}
+.epart.act{border-color:var(--ink)}
+.epart #eTools{margin:8px 0 2px}
 </style>
 </head>
 <body>
@@ -752,12 +754,12 @@ function closeEd(){$('#edOv').hidden=true;editing=null}
 function insTA(){if(!eParts)return ta;return eLastTA&&document.contains(eLastTA)?eLastTA:document.querySelector('#eParts .ept')}
 function ins(t){const x=insTA();if(!x)return;x.focus();x.setRangeText(t,x.selectionStart,x.selectionEnd,'end');renderTools()}
 function readParts(){if(!eParts)return;document.querySelectorAll('#eParts .epart').forEach((d,i)=>{if(eParts[i]){eParts[i].name=d.querySelector('.epname').value;eParts[i].body=d.querySelector('.ept').value}})}
-function renderParts(){const on=!!eParts;$('#edOv .ebx').hidden=on;$('#eParts').hidden=!on;$('#eAddP').textContent=on?'묶음 풀기':'+ 버전·연작';if(!on){eLastTA=null;return}
+function renderParts(){const on=!!eParts;$('#edOv .ebx').after($('#eTools'));$('#edOv .ebx').hidden=on;$('#eParts').hidden=!on;$('#eAddP').textContent=on?'묶음 풀기':'+ 버전·연작';if(!on){eLastTA=null;return}
   const ser=eMode==='ser',L=ser?'편':'버전';
   $('#eParts').innerHTML=`<div class="pmode"><div class="seg2" role="group" aria-label="묶는 방식"><button type="button" data-pm="ver" aria-pressed="${!ser}">버전</button><button type="button" data-pm="ser" aria-pressed="${ser}">연작</button></div></div>
   <p class="phint">${ser?'여러 편을 순서대로 써요. 편마다 따로 복사해요.':'여러 버전 중 하나를 골라 써요.'}</p>${ser?'':`<label class="chk pvs"><input type="checkbox" id="eVswap"${eVswap?' checked':''}> 맞바꾸면 다음 버전으로 넘기기</label>`}`+
   eParts.map((p,i)=>`<div class="epart" data-pi="${i}"><div class="eph"><span class="epn">${ser?(i+1)+'편':'버전 '+(i+1)}</span><input class="epname" value="${esc(p.name)}" placeholder="${ser?'소제목 (선택)':'버전 이름 (예: NPC가 고백)'}" maxlength="60" autocomplete="off" aria-label="${L} ${i+1} 이름"><button type="button" class="pic" data-pa="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-pa="down" aria-label="아래로"${i<eParts.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-pa="del" aria-label="${L} ${i+1} 지우기">×</button></div><textarea class="i ept" maxlength="20000" autocomplete="off" placeholder="본문" aria-label="${L} ${i+1} 본문">${esc(p.body)}</textarea></div>`).join('')+
-  `<button type="button" class="b" data-pa="add">+ ${L} 추가</button>`}
+  `<button type="button" class="b" data-pa="add">+ ${L} 추가</button>`;const first=document.querySelector('#eParts .ept');eLastTA=first;placeTools(first)}
 $('#eAddP').addEventListener('click',async()=>{if(eParts){readParts();const extra=eParts.slice(1).filter(p=>p.body.trim()||p.name.trim()).length;if(extra&&!await ask(`첫 칸만 남기고 나머지 ${extra}개를 지울까요?`,'지우기'))return;ta.value=eParts[0].body;eParts=null;renderParts();renderTools();return}eParts=[{id:uid(),name:'',body:ta.value},{id:uid(),name:'',body:''}];eMode='ver';eVswap=true;renderParts();renderTools();const t=document.querySelectorAll('#eParts .ept')[1];if(t){t.focus();eLastTA=t}});
 $('#eParts').addEventListener('click',async e=>{const b=e.target.closest('[data-pm],[data-pa]');if(!b)return;readParts();
   if(b.dataset.pm){eMode=b.dataset.pm;renderParts();return}
@@ -768,7 +770,9 @@ $('#eParts').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(a==='del'){if((eParts[i].body.trim()||eParts[i].name.trim())&&!await ask('이 칸을 지울까요?','지우기'))return;eParts.splice(i,1);if(eParts.length<2){ta.value=(eParts[0]||{body:''}).body;eParts=null}renderParts();renderTools();return}
   if(a==='unbundle'){const extra=eParts.slice(1).filter(p=>p.body.trim()||p.name.trim()).length;if(extra&&!await ask(`첫 칸만 남기고 나머지 ${extra}개를 지울까요?`,'지우기'))return;ta.value=eParts[0].body;eParts=null;renderParts();renderTools()}});
 $('#eParts').addEventListener('change',e=>{if(e.target.id==='eVswap')eVswap=e.target.checked});
-$('#eParts').addEventListener('focusin',e=>{if(e.target.classList.contains('ept'))eLastTA=e.target});
+function placeTools(el){const t=$('#eTools');document.querySelectorAll('#eParts .epart.act').forEach(x=>x.classList.remove('act'));
+  if(!eParts||!el){$('#edOv .ebx').after(t);return}const p=el.closest('.epart');if(!p)return;p.classList.add('act');p.appendChild(t)}
+$('#eParts').addEventListener('focusin',e=>{if(e.target.classList.contains('ept')||e.target.classList.contains('epname')){eLastTA=e.target;placeTools(e.target)}});
 $('#eParts').addEventListener('input',e=>{const x=e.target;if(x.classList.contains('ept')){const p=x.selectionStart,m=x.value.slice(0,p).match(/;([^\s;]+)\s$/);if(m){const sn=S.snippets.find(y=>y.key&&y.key===m[1]);if(sn)x.setRangeText(sn.text,p-m[0].length,p,'end')}}renderTools()});
 $('#eTools').addEventListener('mousedown',e=>e.preventDefault());
 $('#eTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ins)ins(b.dataset.ins);else{const s=S.snippets.find(x=>x.id===b.dataset.sn);if(s)ins(s.text)}});
