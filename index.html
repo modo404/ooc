@@ -347,7 +347,7 @@ textarea.qmono{font-size:13px!important}
  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);padding:4px 0}
  .bnav button[aria-pressed=true]{color:var(--ink);font-weight:600}
  #openSet,.mini [data-m=set]{display:none}
- body.settab .bnav{z-index:21}#setOv.tab{background:var(--bg)}#setOv.tab .sheet{max-width:none;max-height:none;height:100%;border-radius:0;padding:28px 24px calc(90px + env(safe-area-inset-bottom))}#setOv.tab .foot{display:none}
+ body.settab .bnav{z-index:21}#setOv.tab{background:var(--bg)}#setOv.tab .sheet{max-width:none;max-height:none;height:100%;border-radius:0;padding:28px 24px calc(90px + env(safe-area-inset-bottom))}#setOv.tab .sheet>.foot{display:none}
  #newBtn{bottom:calc(76px + env(safe-area-inset-bottom))!important}
  main{padding-bottom:150px!important}
  .selbar{bottom:calc(72px + env(safe-area-inset-bottom))!important}
@@ -441,7 +441,7 @@ textarea.qmono{font-size:13px!important}
 <div class="ov" id="setOv" hidden><div class="sheet" role="dialog" aria-labelledby="setT">
   <h2 id="setT">설정</h2>
   <div class="seg2" id="setGrp" role="group" aria-label="설정 묶음" style="margin-bottom:10px"><button type="button" data-g="acc">계정 · 공유</button><button type="button" data-g="ooc">OOC 입력</button><button type="button" data-g="pq">프로필·프롬프트</button></div>
-  <div class="tabs" id="setTabs"><button class="chip" data-t="acct" data-grp="acc">계정</button><button class="chip" data-t="pub" data-grp="acc">공개 서랍</button><button class="chip" data-t="bk" data-grp="acc">백업</button><button class="chip" data-t="opts" data-grp="ooc">선택지 세트</button><button class="chip" data-t="snips" data-grp="ooc">자주 쓰는 문구</button><button class="chip" data-t="copy" data-grp="ooc">복사 형식</button><button class="chip" data-t="cats" data-grp="ooc">카테고리</button><button class="chip" data-t="imp" data-grp="ooc">한꺼번에 넣기</button><button class="chip" data-t="pfmt" data-grp="pq">프로필 양식</button><button class="chip" data-t="pcat" data-grp="pq">프로필 카테고리</button><button class="chip" data-t="qset" data-grp="pq">프롬프트</button></div>
+  <div class="tabs" id="setTabs"><button class="chip" data-t="acct" data-grp="acc">계정</button><button class="chip" data-t="bk" data-grp="acc">백업</button><button class="chip" data-t="opts" data-grp="ooc">선택지 세트</button><button class="chip" data-t="snips" data-grp="ooc">자주 쓰는 문구</button><button class="chip" data-t="copy" data-grp="ooc">복사 형식</button><button class="chip" data-t="cats" data-grp="ooc">카테고리</button><button class="chip" data-t="imp" data-grp="ooc">한꺼번에 넣기</button><button class="chip" data-t="pfmt" data-grp="pq">프로필 양식</button><button class="chip" data-t="pcat" data-grp="pq">프로필 카테고리</button><button class="chip" data-t="qset" data-grp="pq">프롬프트</button></div>
   <div id="setBody"></div>
   <div class="foot"><button class="b pri" id="setClose">닫기</button></div>
 </div></div>
@@ -1091,7 +1091,7 @@ $('#eSave').addEventListener('click',async()=>{readParts();let eP=eParts?eParts.
   toast(o.vis==='private'?'저장했어요':'저장하고 공개했어요',o.vis!=='private'?'링크 복사':'',async()=>toast(await copyText(oocUrl(o.pubBase||eBase))?'링크를 복사했어요':'복사가 막혔어요'))});
 
 /* ---------- 설정 ---------- */
-function openSet(t){setTab=t||setTab;$('#setOv').hidden=false;renderSet()}
+function openSet(t){setTab=t||setTab;if(setTab==='pub')setTab='acct';$('#setOv').hidden=false;renderSet()}
 const GRP={acct:'acc',pub:'acc',bk:'acc',opts:'ooc',snips:'ooc',copy:'ooc',cats:'ooc',imp:'ooc',pfmt:'pq',pcat:'pq',qset:'pq'};
 function defLbl(){const n=defSel?S.snippets.filter(x=>defSel.has(x.id)).length:0;return `체크한 ${n}개를 기본 문구로 저장`}
 function renderSet(){if(isAdm()&&fdb&&defSel===null){defSel=new Set();getDefaults().then(d=>{defSel=new Set(d.map(x=>String(x&&x.id)));if(!$('#setOv').hidden)renderSet()})}
@@ -1105,15 +1105,15 @@ const g=GRP[setTab]||'acc';document.querySelectorAll('#setGrp button').forEach(b
   <div class="sec">미리보기</div><div class="prev" id="wPrev"></div>`}
   if(setTab==='acct')h=!FB?`<p class="hint">아직 로그인 설정이 안 된 파일이에요. 가이드의 ‘구글 로그인 붙이기’ 단계를 마치면, 구글 계정으로 로그인해서 어느 기기에서든 같은 OOC를 볼 수 있어요. 지금은 이 브라우저에만 저장돼요.</p>`
     :CUR?`<label class="f">닉네임<input class="i" id="nickIn" maxlength="20" value="${esc(S.nick)}" placeholder="공개 서랍과 둘러보기에 보일 이름" autocomplete="off"></label>
-  <p class="hint">OOC는 계정에 저장돼서, 어느 기기에서든 이 링크를 열고 로그인하면 똑같이 보여요.<br>로그인 계정: ${esc(CUR.email||CUR.displayName||'구글 계정')}${ADMIN&&UID===ADMIN?' · 관리자':''}<br>사용자 ID: <code>${esc(UID)}</code> <button class="lnk" data-acct="uid">복사</button></p><div class="foot" style="justify-content:flex-start"><button class="b" data-acct="out">로그아웃</button></div>`
+  <p class="hint">OOC는 계정에 저장돼서, 어느 기기에서든 이 링크를 열고 로그인하면 똑같이 보여요.<br>로그인 계정: ${esc(CUR.email||CUR.displayName||'구글 계정')}${ADMIN&&UID===ADMIN?' · 관리자':''}<br>사용자 ID: <code>${esc(UID)}</code> <button class="lnk" data-acct="uid">복사</button></p>`
     :`<p class="hint">구글 계정으로 로그인하면 OOC가 계정에 저장돼요. 폰이든 PC든 이 링크를 열고 로그인하면 내 OOC가 그대로 보여요. 로그인 전에 이 기기에 써 둔 OOC는 처음 로그인할 때 계정으로 옮길 수 있어요.</p><div class="foot" style="justify-content:flex-start"><button class="b pri" data-acct="in">구글로 로그인</button></div>`;
-  if(setTab==='pub'){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'),c=v=>L.filter(o=>o.vis===v).length,pw=L.filter(o=>o.vis==='link'&&o.pwh).length;
-    h=mode!=='db'?`<p class="hint">로그인하면 OOC를 링크나 둘러보기로 공개하고, 내 공개 서랍을 만들 수 있어요.</p>${FB?'<div class="foot" style="justify-content:flex-start"><button class="b pri" data-acct="in">구글로 로그인</button></div>':''}`
-    :`<label class="f">내 공개 서랍 이름<input class="i" id="pName" maxlength="40" value="${esc(S.pub.name)}" placeholder="${esc((S.nick||'○○')+'의 OOC 서랍')}" autocomplete="off"></label>
+  if(setTab==='acct'&&CUR&&mode==='db'){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'),c=v=>L.filter(o=>o.vis===v).length,pw=L.filter(o=>o.vis==='link'&&o.pwh).length;
+    h+=`<div class="sec" style="margin-top:22px">공개 서랍</div><label class="f">내 공개 서랍 이름<input class="i" id="pName" maxlength="40" value="${esc(S.pub.name)}" placeholder="${esc((S.nick||'○○')+'의 OOC 서랍')}" autocomplete="off"></label>
   <label class="f">한 줄 소개 (선택)<input class="i" id="pIntro" maxlength="80" value="${esc(S.pub.intro)}" placeholder="어떤 OOC를 모아 두는지 짧게" autocomplete="off"></label>
   <div class="cnt"><div><span>전체 공개</span><span>${c('all')}개</span></div><div><span>링크 공개</span><span>${c('link')}개${pw?` (비밀번호 ${pw})`:''}</span></div><div class="m"><span>비공개</span><span>${c('private')}개</span></div></div>
   <p class="hint">공개 범위와 비밀번호는 OOC마다 편집 화면에서 정해요. 고치면 바로 반영돼요. 내 공개 서랍에는 ‘전체 공개’ 중 익명이 아닌 OOC만 보여요.</p>
-  <div class="foot" style="justify-content:flex-start"><button class="b" data-pub="view">내 공개 서랍 보기</button><button class="b" data-pub="link">서랍 링크 복사</button></div>`}
+  <div class="foot" style="justify-content:flex-start"><button class="b" data-pub="view">내 공개 서랍 보기</button><button class="b" data-pub="link">서랍 링크 복사</button></div><div class="sec" style="margin-top:22px">계정</div><div class="foot" style="justify-content:flex-start;margin-top:6px"><button class="b" data-acct="out">로그아웃</button></div>`}
+  else if(setTab==='acct'&&CUR)h+=`<div class="foot" style="justify-content:flex-start"><button class="b" data-acct="out">로그아웃</button></div>`
   if(setTab==='bk')h=`<p class="hint">${mode==='db'?'계정에 저장되고 있어요. 가끔 아래 내용을 복사해 보관해 두면 안심이에요.':'이 브라우저에만 저장돼요. 「파일로 저장」으로 백업 파일을 받아 두면, 다른 기기에서 「파일 불러오기」로 옮길 수 있어요.'}</p><textarea autocomplete="off" class="i" id="bk" spellcheck="false">${esc(JSON.stringify({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,oocs:Object.values(S.oocs).map(o=>({...o,pubId:'',pubBase:'',pwh:''}))},null,1))}</textarea><div class="foot" style="justify-content:flex-start"><button class="b pri" data-bk="file">파일로 저장</button><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">파일 불러오기<input type="file" id="bkFile" accept=".json,application/json" hidden></label><button class="b" data-bk="copy">전체 복사</button><button class="b" data-bk="merge">합치기</button><button class="b" data-bk="replace">덮어쓰기</button></div>`;
   if(setTab==='imp'){IMPMAP={};IMP=[]}
   if(setTab==='imp')h=`<p class="hint">메모장 같은 데 써 둔 OOC를 붙여 넣으면 한 번에 넣어 줘요. 줄 맨 앞이 <b>[OOC:</b> · <b>(OOC:</b> · <b>OOC:</b>로 시작하는 곳마다 저절로 나눠요. 그런 표시 없이 쓴 글은 <b>---</b>만 있는 줄로 나눠요. 둘을 섞어 써도 돼요. 앞뒤 괄호는 빼고 넣어요(복사할 때 다시 붙어요).</p>
@@ -1268,7 +1268,7 @@ function ask(msg,yes){return new Promise(res=>{$('#cMsg').textContent=msg;$('#cY
 /* ---------- 로그인 ---------- */
 function renderAuth(quiet){$('#authBtn').hidden=!FB||!!CUR;const a=$('#acctBtn');a.hidden=true;
   if(CUR){a.textContent=S.nick||(matchMedia('(max-width:599px)').matches?'닉네임':'닉네임 정하기');a.title=CUR.email||''}
-  if(!quiet&&!$('#setOv').hidden&&(setTab==='acct'||setTab==='pub'))renderSet()}
+  if(!quiet&&!$('#setOv').hidden&&(setTab==='acct'))renderSet()}
 $('#acctBtn').addEventListener('click',()=>openSet('acct'));
 $('#helpBtn').addEventListener('click',()=>{$('#hOv').hidden=false});{let lastY=scrollY,tk=false;const hd=document.querySelector('header');
   const upd=()=>{tk=false;const y=scrollY,lim=hd.offsetTop+hd.offsetHeight;let on=document.body.classList.contains('mini-on');
