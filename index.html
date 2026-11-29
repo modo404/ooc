@@ -519,7 +519,7 @@ function saveSettings(){dirty=true;saveLocal();if(mode!=='db'){dirty=false;retur
 async function flush(){if(writing){again=true;return}writing=true;
   try{await setRef.set({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,pcats:S.pcats,qcats:S.qcats,pfields:S.pfields||null,pfmt:S.pfmt||null,qwrap:S.qwrap,pub:S.pub,nick:S.nick,wrap:S.wrap,seeded:S.seeded});writeProfile()}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'설정 저장 실패')}
   writing=false;if(again){again=false;flush()}else dirty=false}
-function writeProfile(){if(mode!=='db'||!UID)return;const p={nick:S.nick||'',name:S.pub.name||'',intro:S.pub.intro||''};PROF[UID]=p;fdb.doc('profiles/'+UID).set(p).catch(()=>{})}
+function writeProfile(){if(mode!=='db'||!UID)return;try{const c=pcLoad();delete c[UID];pcSave()}catch(e){}const p={nick:S.nick||'',name:S.pub.name||'',intro:S.pub.intro||''};PROF[UID]={...(PROF[UID]||{}),...p};PROF[UID]=p;fdb.doc('profiles/'+UID).set(p).catch(()=>{})}
 async function putO(o,quiet,noSync){S.oocs[o.id]=o;saveLocal();if(!quiet)renderAll();
   if(mode==='db'){try{await oocCol.doc(o.id).set(o);if(!noSync&&(o.vis!=='private'||o.pubId))await syncPub(o)}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'저장 실패')}}}
 async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderAll();
@@ -532,7 +532,7 @@ async function syncPub(o){BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(m
   const want=o.vis!=='private'?base+(o.vis==='link'&&o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';
   try{if(old&&old!==want)await unpub(old);
     if(want){if(!profDone){profDone=true;writeProfile()}
-      const d={listed:o.vis==='all',anon:!!o.anon,title:o.title,body:o.body,parts:PARTS(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated};
+      const d={listed:o.vis==='all',anon:!!o.anon,title:o.title,body:o.body,parts:PARTS(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
       if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);await b.commit()}
       else{d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
     if(old!==want||base!==o.pubBase){const cur=S.oocs[o.id];if(cur){const n={...cur,pubId:want,pubBase:base};S.oocs[o.id]=n;saveLocal();await oocCol.doc(o.id).set(n)}}
@@ -650,23 +650,23 @@ addEventListener('hashchange',route);
 ['#dsw','#bnav'].forEach(sel=>$(sel).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(KV()===k&&V!=='saved'&&V!=='browse'){scrollTo({top:0,behavior:'smooth'});return}setView(k==='ooc'?'mine':k)}));
 $('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='browse'&&V==='browse'){loadBrowse(true);toast('둘러보기를 새로 불러왔어요');return}setView(b.dataset.v)});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
-/* 작성자 정보는 6시간 동안 기기에 기억해요 */
-const PCKEY='ooc-prof-v1',PCTTL=6*60*60*1000;let PCACHE=null;
+/* 작성자 정보는 1시간 동안 기기에 기억해요 (공개 서랍에 들어가면 바로 새로 읽어요) */
+const PCKEY='ooc-prof-v1',PCTTL=60*60*1000;let PCACHE=null;
 function pcLoad(){if(PCACHE)return PCACHE;try{PCACHE=JSON.parse(localStorage.getItem(PCKEY)||'{}')||{}}catch(e){PCACHE={}}const now=Date.now();for(const k in PCACHE)if(!PCACHE[k]||now-PCACHE[k].at>PCTTL)delete PCACHE[k];return PCACHE}
 function pcSave(){try{const k=Object.keys(PCACHE);if(k.length>400)k.sort((a,b)=>PCACHE[a].at-PCACHE[b].at).slice(0,k.length-400).forEach(x=>delete PCACHE[x]);localStorage.setItem(PCKEY,JSON.stringify(PCACHE))}catch(e){}}
 async function fetchProfiles(ids){const c=pcLoad();ids.forEach(u=>{if(u&&!PROF[u]&&c[u])PROF[u]=c[u].d});
   const need=[...new Set(ids.filter(x=>x&&!PROF[x]))];if(!need.length||!fdb)return;
   await Promise.all(need.map(u=>fdb.doc('profiles/'+u).get().then(s=>{PROF[u]=s.exists?s.data():{};c[u]={d:PROF[u],at:Date.now()}}).catch(()=>{PROF[u]={}})));pcSave()}
 /* 둘러보기: 20개씩 나눠 불러오고, 불러온 목록은 30분 동안 기억해요 (읽기 한도 아끼기) */
-const BPAGE=20,BTTL=30*60*1000,BKEY='ooc-browse-v2';let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false;
-function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
-function bFrom(d){const it=normPub(d.id,d.data());it._raw=d.data();const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it}
+const BPAGE=20,BTTL=30*60*1000,BKEY='ooc-browse-v2';let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false,BUP=0,BND=false,BCHK=0;
+function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,up:BUP,nd:BND,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
+function bFrom(d){const it=normPub(d.id,d.data());it._raw=d.data();if(it._raw.touched>BUP)BUP=it._raw.touched;const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it}
 async function loadBrowse(force){if(!fdb||BBUSY)return;
-  if(!force&&BROWSE&&Date.now()-BAT<BTTL){if(V==='browse')renderAll();return}
-  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<BTTL){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();return}}catch(e){}}
-  BBUSY=true;
+  if(!force&&BROWSE&&Date.now()-BAT<BTTL){if(V==='browse')renderAll();bDelta();return}
+  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<BTTL){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BUP=c.up||0;BND=!!c.nd;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();bDelta();return}}catch(e){}}
+  BBUSY=true;BCHK=Date.now();
   try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').limit(BPAGE).get();
-    BROWSE=sn.docs.map(bFrom);BMORE=sn.docs.length===BPAGE;BLAST=BROWSE.length?BROWSE[BROWSE.length-1].created:null;BFALL=false}
+    BROWSE=sn.docs.map(bFrom);BMORE=sn.docs.length===BPAGE;BLAST=BROWSE.length?BROWSE[BROWSE.length-1].created:null;BFALL=false;BND=false}
   catch(e){
     if(e&&e.code==='failed-precondition'){ /* 색인이 아직 없으면 예전 방식으로 */
       const m=String(e.message||'').match(/https:\/\/console\.firebase\.google\.com\S+/);if(m)console.warn('둘러보기 색인 만들기:',m[0]);
@@ -676,6 +676,14 @@ async function loadBrowse(force){if(!fdb||BBUSY)return;
   BBUSY=false;BAT=Date.now();bSave();
   await fetchProfiles((BROWSE||[]).filter(o=>!o.anon).map(o=>o.owner));
   if(V==='browse')renderAll()}
+/* 기억해 둔 목록이 있어도, 그 뒤로 새로 올라오거나 고친 OOC만 골라 바로 반영해요 (바뀐 개수만큼만 읽어요) */
+async function bDelta(){if(!fdb||BND||BBUSY||!BROWSE||Date.now()-BCHK<45*1000)return;BCHK=Date.now();
+  try{const sn=await fdb.collection('pub').where('listed','==',true).where('touched','>',BUP||BAT||0).orderBy('touched','asc').limit(50).get();
+    if(sn.docs.length>=50){return loadBrowse(true)}if(!sn.docs.length)return;
+    const add=[];sn.docs.forEach(d=>{const it=bFrom(d),i=BROWSE.findIndex(o=>o.id===d.id);if(i>=0)BROWSE[i]=it;else add.push(it)});
+    if(add.length)BROWSE=add.sort((a,b)=>b.created-a.created).concat(BROWSE);
+    await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner));bSave();if(V==='browse')renderAll()}
+  catch(e){if(e&&e.code==='failed-precondition'){BND=true;bSave();const m=String(e.message||'').match(/https:\/\/console\.firebase\.google\.com\S+/);if(m){console.warn('둘러보기 갱신 색인 만들기:',m[0]);if(ADMIN&&UID===ADMIN)toast('둘러보기 갱신용 색인이 아직 없어요','색인 만들기',()=>open(m[0],'_blank'))}}}}
 async function moreBrowse(){if(!fdb||BBUSY||!BMORE||BLAST==null)return;BBUSY=true;renderMore();
   try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').startAfter(BLAST).limit(BPAGE).get();
     const have=new Set(BROWSE.map(o=>o.id));const add=sn.docs.filter(d=>!have.has(d.id)).map(bFrom);BROWSE=BROWSE.concat(add);
@@ -685,7 +693,7 @@ async function moreBrowse(){if(!fdb||BBUSY||!BMORE||BLAST==null)return;BBUSY=tru
 function renderMore(){const el=$('#bMore');if(!el)return;const on=V==='browse'&&BMORE;el.hidden=!on;if(!on)return;
   const q=F.q.trim()||F.tag;el.innerHTML=`<button type="button" class="b" data-more ${BBUSY?'disabled':''}>${BBUSY?'불러오는 중…':'더 불러오기'}</button>${q?'<p class="hint" style="margin:6px 0 0">지금까지 불러온 OOC 안에서만 찾았어요. 더 불러오면 더 찾아요.</p>':''}`}
 async function loadAuthor(u){AUTH={uid:u,loading:true,items:[]};renderAll();if(!fdb){AUTH.loading=false;return renderAll()}
-  try{await fetchProfiles([u]);const sn=await fdb.collection('pub').where('owner','==',u).where('listed','==',true).where('anon','==',false).limit(500).get();
+  try{delete PROF[u];{const c=pcLoad();delete c[u]}await fetchProfiles([u]);const sn=await fdb.collection('pub').where('owner','==',u).where('listed','==',true).where('anon','==',false).limit(500).get();
     AUTH={uid:u,items:sn.docs.map(d=>{const it=normPub(d.id,d.data());PUB[d.id]=it;return it})}}
   catch(e){AUTH={uid:u,items:[]};toast('공개 서랍을 불러오지 못했어요')}
   if(V==='author')renderAll()}
@@ -713,8 +721,8 @@ async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid
 function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.preventDefault();const v=$('#pwIn').value.trim();if(!v||!ONE)return;
   const pid=ONE.pid,h=await sha(pid+':'+v);
   try{const sn=await fdb.doc('pub/'+pid+'--'+h).get();if(!sn.exists){ONE={pid,need:true,bad:true};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}loadOne(pid)}catch(_){ONE={pid,need:true,bad:true};renderAll()}})}
-/* 저장함 OOC 내용은 30분 동안 기기에 기억해요 */
-const SCKEY='ooc-saved-v1',SCTTL=30*60*1000;
+/* 저장함 OOC 내용은 10분 동안 기기에 기억해요 */
+const SCKEY='ooc-saved-v1',SCTTL=10*60*1000;
 async function loadSaved(){if(!fdb)return;let sc={};try{sc=JSON.parse(localStorage.getItem(SCKEY)||'{}')||{}}catch(e){}const now=Date.now();
   Object.keys(SAVED).forEach(id=>{if(!PUB[id]&&sc[id]&&now-sc[id].at<SCTTL){PUB[id]=sc[id].d?normPub(id,sc[id].d):{...normPub(id,{title:(SAVED[id]||{}).title}),gone:true}}});
   const ids=Object.keys(SAVED).filter(id=>!PUB[id]);
