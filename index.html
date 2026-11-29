@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OOC 서랍">
@@ -99,8 +99,9 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 .li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .li:hover{background:var(--soft)}
 .li .lt{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline}
-.li b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .lm{font-size:11px;color:var(--mute);flex:none}
+.li{flex-wrap:wrap;row-gap:0}.li.open{background:var(--soft)}.lx{flex:0 0 100%;padding:0 4px 8px}.lxb{font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}.lxf{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute)}.lxt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .li .ltags{font-size:11px;color:var(--mute);max-width:28%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .li .acts{margin:0}.li .pin{margin:0}
 @media(max-width:600px){.li .ltags{display:none}}
@@ -640,7 +641,7 @@ function renderList(){renderMore();if(V==='prof'||V==='prompt')return renderPQ()
   if(!viewItems().length){$('#list').innerHTML=emptyHtml();const f=$('#pwForm');if(f)bindPw(f);return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 OOC가 없어요</b></div>`;return}
   const chk=o=>(SEL||SELV())&&!o.loading?`<input type="checkbox" class="selc${SEL?'':' hov'}" data-a="sel" aria-label="${esc(o.title||'제목 없음')} 선택"${SEL&&SEL.has(o.id)?' checked':''}>`:'';
-  if(P.view==='list'){$('#list').innerHTML=L.map(o=>`<article class="li${o.gone?' gone':''}${SEL&&SEL.has(o.id)?' picked':''}" data-id="${esc(o.id)}" tabindex="0">${chk(o)}<div class="lt">${o.title?`<b>${tokHtml(o,o.title)}</b>`:`<b class="nt">${tokHtml(o,(curBody(o).split('\n').find(x=>x.trim())||'').trim().slice(0,60))}</b>`}<span class="lm">${o._pub?esc(o.gone?'내려간 OOC':whoOf(o)):esc(o.cat)}</span></div>${o.tags.length?`<span class="ltags">${o.tags.map(t=>'#'+esc(t)).join(' ')}</span>`:''}<div class="acts">${actsHtml(o)}</div></article>`).join('');return}
+  if(P.view==='list'){$('#list').innerHTML=L.map(o=>`<article class="li${o.gone?' gone':''}${SEL&&SEL.has(o.id)?' picked':''}${LOPEN.has(o.id)&&!SEL?' open':''}" data-id="${esc(o.id)}" tabindex="0">${chk(o)}<div class="lt">${o.title?`<b>${tokHtml(o,o.title)}</b>`:`<b class="nt">${tokHtml(o,(curBody(o).split('\n').find(x=>x.trim())||'').trim().slice(0,60))}</b>`}<span class="lm">${o._pub?esc(o.gone?'내려간 OOC':whoOf(o)):esc(o.cat)}</span></div>${o.tags.length?`<span class="ltags">${o.tags.map(t=>'#'+esc(t)).join(' ')}</span>`:''}<div class="acts">${actsHtml(o)}</div>${LOPEN.has(o.id)&&!SEL?`<div class="lx"><p class="lxb">${tokHtml(o,curBody(o))}</p><div class="lxf">${o.tags.length?`<span class="lxt">${o.tags.map(t=>'#'+esc(t)).join(' ')}</span>`:''}<span class="sp"></span><button type="button" class="lnk" data-a="open">${PARTS(o)?(o.mode==='ser'?'연작 '+o.parts.length+'편 · ':'버전 '+o.parts.length+'개 · '):''}자세히 보기</button></div></div>`:''}</article>`).join('');return}
   $('#list').innerHTML=L.map(o=>`<article class="card${o.gone?' gone':''}${SEL&&SEL.has(o.id)?' picked':''}" data-id="${esc(o.id)}" tabindex="0">
   <div class="meta">${chk(o)}${metaHtml(o)}</div>
   ${o.title?`<h3>${tokHtml(o,o.title)}</h3>`:''}<p class="body">${PARTS(o)&&o.mode==='ser'?'<span class="pn">1편</span> ':''}${tokHtml(o,curBody(o))}</p>
@@ -933,7 +934,8 @@ $('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]
   if(!SEL&&SELV()&&a==='sel'){SEL=new Set([id]);renderAll();return}
   if(SEL&&SELV()){if(o.loading)return;SEL.has(id)?SEL.delete(id):SEL.add(id);renderList();renderSel();return}
   if(a==='copy')copyO(o);else if(a==='dup')dupO(o);else if(a==='edit')openEd(id);else if(a==='pin')putO({...o,pinned:!o.pinned},false,true);
-  else if(a==='save')toggleSave(o);else if(a==='imp')importO(o);else if(a==='au')openAuthor(o.owner);else if(!o.loading)openD(id)});
+  else if(a==='save')toggleSave(o);else if(a==='imp')importO(o);else if(a==='au')openAuthor(o.owner);else if(a==='open')openD(id);else if(!o.loading){if(P.view==='list'){LOPEN.has(id)?LOPEN.delete(id):LOPEN.add(id);renderList()}else openD(id)}});
+var LOPEN=new Set();
 $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.id&&!SEL)openD(e.target.dataset.id)});
 $('#side').addEventListener('click',e=>{const v=e.target.closest('[data-v]'),c=e.target.closest('[data-c]'),g=e.target.closest('[data-g]'),au=e.target.closest('[data-au]');
   if(v)return setView(v.dataset.v);if(au)return openAuthor(au.dataset.au);
