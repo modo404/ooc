@@ -324,6 +324,8 @@ textarea.qmono{font-size:13px!important}
 .pout{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;background:var(--soft);border-radius:10px;padding:12px 14px;margin:6px 0 0;max-height:46vh;overflow:auto}
 #pdBody .sec .lnk{font-size:12px;color:var(--mute);font-weight:400}
 .pfsec{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.pfh{display:flex;align-items:center;gap:6px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}.pfh .pflab{flex:1;font-size:14px;font-weight:700;border:0;background:none;outline:0;padding:2px 0;color:var(--ink)}.pfh .pflab::placeholder{font-weight:400}.pfgadd{margin:6px 0 2px}.pfrow.h{margin-top:16px}.pfrow.h .pfl3{font-weight:700;font-size:14px;background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding-left:2px}.pfrow.h .pk{border:0;background:none;color:var(--mute);font-size:11px}.pfrow.sub{padding-left:14px;position:relative}.pfrow.sub:before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:2px;border-radius:1px;background:var(--line)}
+.pfg{margin-top:4px}.pfh0{border-bottom:0;margin:14px 0 6px;padding-bottom:0}.pfh0t{font-size:12px;color:var(--mute)}.pff{width:22px;height:22px;flex:none;border:0;background:none;color:var(--mute);font-size:12px;transition:transform .15s;display:inline-flex;align-items:center;justify-content:center}.pfg.fold .pff{transform:rotate(-90deg)}.pfg.fold .pfgb{display:none}.pfg.fold .pfh{margin-bottom:0}
 .pfname .pfl{font-size:11px;color:var(--mute);display:block;margin-bottom:3px}
 .pfgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pfs .pflr{display:flex;align-items:center;gap:2px;margin-bottom:3px}.pfs .pic{width:20px;height:20px;font-size:12px}
@@ -492,7 +494,7 @@ const ADMIN=(typeof ADMIN_UID!=='undefined'&&ADMIN_UID)||'';const SELV=()=>V==='
 function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,ptpls:null,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};if(!j||typeof j!=='object')return o;
   o.nick=String(j.nick||'').slice(0,20);o.seeded=!!j.seeded;
   if(Array.isArray(j.pcats))o.pcats=j.pcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qcats))o.qcats=j.qcats.map(String).filter(Boolean).slice(0,50);if(Array.isArray(j.qtags))o.qtags=j.qtags.map(t=>String(t).replace(/^#+/,'').trim().slice(0,30)).filter(Boolean).slice(0,20);o.qmig=!!j.qmig;
-  const cfT=x=>({label:String(x.label).slice(0,30),k:x.k==='l'?'l':x.k==='c'?'c':'s',...(x.k==='c'?{opts:(Array.isArray(x.opts)?x.opts:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20)}:{})});
+  const cfT=x=>({label:String(x.label).slice(0,30),k:x.k==='l'?'l':x.k==='c'?'c':x.k==='h'?'h':'s',...(x.k==='c'?{opts:(Array.isArray(x.opts)?x.opts:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20)}:{})});
   if(Array.isArray(j.ptpls))o.ptpls=j.ptpls.filter(t=>t&&Array.isArray(t.fields)).slice(0,20).map(t=>({id:String(t.id||uid()).slice(0,24),name:String(t.name||'').slice(0,30),fields:t.fields.filter(x=>x&&x.label).slice(0,40).map(cfT)}));
   if(Array.isArray(j.pfields))o.pfields=j.pfields.filter(x=>x&&x.label).slice(0,40).map(x=>({label:String(x.label).slice(0,30),k:x.k==='l'?'l':'s'}));
   if(j.pfmt&&typeof j.pfmt==='object')o.pfmt={f:'md',name:'h',short:'lines',head:'h2',en:false,...j.pfmt};
@@ -508,7 +510,7 @@ function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[]
 function cleanRoles(src){const roles={};if(src&&typeof src==='object')for(const k in src){const r=src[k];if(/^\d{1,2}$/.test(k)&&r&&typeof r==='object')roles[k]={src:String(r.src??''),val:String(r.val??'')}}return roles}
 function cleanO(x){const o=cleanO1(x);o.kind=x.kind==='prof'||x.kind==='prompt'?x.kind:'ooc';
   if(o.kind!=='ooc'){o.vis='private';o.parts=[];o.mode=''}
-  if(o.kind==='prof'){const cf=a=>(Array.isArray(a)?a:[]).filter(f=>f&&typeof f==='object').slice(0,40).map(f=>({id:String(f.id||uid()).slice(0,24),label:String(f.label??'').slice(0,30),k:f.k==='l'?'l':f.k==='c'?'c':'s',val:String(f.val??'').slice(0,8000),...(f.k==='c'?{opts:(Array.isArray(f.opts)?f.opts:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20)}:{}),...(f.k!=='l'&&f.note&&String(f.note).trim()?{note:String(f.note).slice(0,500)}:{})}));
+  if(o.kind==='prof'){const cf=a=>(Array.isArray(a)?a:[]).filter(f=>f&&typeof f==='object').slice(0,40).map(f=>({id:String(f.id||uid()).slice(0,24),label:String(f.label??'').slice(0,30),k:f.k==='l'?'l':f.k==='c'?'c':f.k==='h'?'h':'s',val:String(f.val??'').slice(0,8000),...(f.k==='c'?{opts:(Array.isArray(f.opts)?f.opts:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20)}:{}),...(f.k!=='l'&&f.note&&String(f.note).trim()?{note:String(f.note).slice(0,500)}:{})}));
     let pv=(Array.isArray(x.pvers)?x.pvers:[]).filter(v=>v&&typeof v==='object').slice(0,12).map(v=>({id:String(v.id||uid()).slice(0,24),name:String(v.name??'').slice(0,30),fields:cf(v.fields)}));
     if(!pv.length)pv=[{id:uid(),name:'',fields:cf(x.fields)}];o.pvers=pv;o.fields=pv[0].fields;const nf=o.fields.find(f=>f.label==='이름');o.title=nf?nf.val:o.title;o.body=''}
   if(o.kind==='prompt'){o.cells=(Array.isArray(x.cells)?x.cells:[]).filter(c=>c&&typeof c==='object').slice(0,30).map(c=>({id:String(c.id||uid()).slice(0,24),name:String(c.name??'').slice(0,40),body:String(c.body??'').slice(0,20000)}));o.body=(o.cells[0]||{body:''}).body}
@@ -761,11 +763,12 @@ const EN={'이름':'name','성별':'gender','나이':'age','키':'height','성�
 const pfFields=()=>S.pfields&&S.pfields.length?S.pfields:PFIELDS0;
 const ptpls=()=>S.ptpls&&S.ptpls.length?S.ptpls:[{id:'t0',name:'기본',fields:pfFields()}];
 const cpF=f=>({...f,...(f.opts?{opts:[...f.opts]}:{})});
+const pfGroups=fs=>{const G=[{h:null,it:[]}];fs.forEach(f=>{if(f.k==='h')G.push({h:f,it:[]});else G[G.length-1].it.push(f)});return G};
 const sv=f=>f.val.trim()+(f.k!=='l'&&f.note&&f.note.trim()?` (${f.note.trim()})`:'');
 const pfFmt=()=>({...PFMT0,...(S.pfmt||{})});
 function lab(l,F){return F.en?(EN[l]||l):l}
 function yv(v){v=String(v);return /^[\s]|[\s]$|^[-?:,\[\]{}#&*!|>'"%@`]|: | #/.test(v)||v===''?JSON.stringify(v):v}
-function profOut(o,F){F=F||pfFmt();const fs=(o.fields||[]).filter(f=>f.label.trim()&&f.val.trim());
+function profOut(o,F){F=F||pfFmt();if((o.fields||[]).some(f=>f.k==='h'))return profOutH(o,F);const fs=(o.fields||[]).filter(f=>f.k!=='h'&&f.label.trim()&&f.val.trim());
   const nameF=fs.find(f=>f.label==='이름'),shorts=fs.filter(f=>f.k!=='l'&&f!==nameF),longs=fs.filter(f=>f.k==='l');
   const sh=[...(F.name==='kv'&&nameF?[nameF]:[]),...shorts];const out=[];
   if(F.f==='yaml'){
@@ -780,10 +783,23 @@ function profOut(o,F){F=F||pfFmt();const fs=(o.fields||[]).filter(f=>f.label.tri
   const hd=l=>F.head==='h2'?`${md?'##':'##'} ${l}`:F.head==='bold'?`**${l}**`:`[${l}]`;
   longs.forEach(f=>out.push(`${hd(lab(f.label,F))}\n${f.val.replace(/\s+$/,'')}`));
   return out.join('\n\n')}
+function profOutH(o,F){const all=(o.fields||[]).filter(f=>f.k==='h'?f.label.trim():(f.label.trim()&&f.val.trim())),G=pfGroups(all),nameF=G[0].it.find(f=>f.label==='이름'),out=[],md=F.f==='md';
+  const lv=f=>f.val.replace(/\s+$/,'');
+  if(F.f==='yaml'){if(nameF&&F.name!=='none')out.push(`${lab('이름',F)}: ${yv(nameF.val.trim())}`);
+    G.forEach(g=>{const it=g.it.filter(f=>f!==nameF);if(!it.length)return;const ind=g.h?'  ':'';if(g.h)out.push(`${lab(g.h.label,F)}:`);
+      it.forEach(f=>{if(f.k==='l'){const v=lv(f);out.push(v.includes('\n')?`${ind}${lab(f.label,F)}: |\n`+v.split('\n').map(x=>ind+'  '+x).join('\n'):`${ind}${lab(f.label,F)}: ${yv(v.trim())}`)}else out.push(`${ind}${lab(f.label,F)}: ${yv(sv(f))}`)})});
+    return out.join('\n')}
+  const hd=l=>F.head==='h2'?`## ${l}`:F.head==='bold'?`**${l}**`:`[${l}]`;
+  if(nameF&&F.name==='h')out.push(md?`# ${nameF.val.trim()}`:`[${nameF.val.trim()}]`);
+  G.forEach((g,gi)=>{const sh=[...(gi===0&&F.name==='kv'&&nameF?[nameF]:[]),...g.it.filter(f=>f.k!=='l'&&f!==nameF)],lg=g.it.filter(f=>f.k==='l');if(!sh.length&&!lg.length)return;const b=[];
+    if(sh.length)b.push(F.short==='lines'?sh.map(f=>`${md?'- ':''}${lab(f.label,F)}: ${sv(f)}`).join('\n'):sh.map(f=>`${lab(f.label,F)}: ${sv(f)}`).join(md?' · ':' / '));
+    lg.forEach(f=>b.push(`${lab(f.label,F)}:\n${lv(f)}`));
+    out.push((g.h?hd(lab(g.h.label,F))+'\n':'')+b.join('\n\n'))});
+  return out.join('\n\n')}
 const pvOf=o=>(o.pvers&&o.pvers.length?o.pvers:[{id:'v0',name:'',fields:o.fields||[]}]);
 const pvIdx=o=>Math.max(0,Math.min(o.vsel|0,pvOf(o).length-1));
 const pvCur=o=>({...o,fields:pvOf(o)[pvIdx(o)].fields});
-function pfSummary(o){return (o.fields||[]).filter(f=>f.k!=='l'&&f.label!=='이름'&&f.val.trim()).map(f=>f.val.trim()).join(' · ')}
+function pfSummary(o){return (o.fields||[]).filter(f=>f.k!=='l'&&f.k!=='h'&&f.label!=='이름'&&f.val.trim()).map(f=>f.val.trim()).join(' · ')}
 function pfFirstLong(o){const f=(o.fields||[]).find(f=>f.k==='l'&&f.val.trim());return f?f.val.trim():''}
 function catChipsHtml(k,cur){const L=allCats(k);return `<button type="button" class="ecat none" data-pc="" aria-pressed="${!cur}">없음</button>`+L.map(c=>`<button type="button" class="ecat" data-pc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}
 
@@ -816,22 +832,26 @@ $('#pdOv').addEventListener('click',async e=>{if(e.target===$('#pdOv')){$('#pdOv
   if(a==='fmt'){$('#pdOv').hidden=true;setTab='pfmt';openSet()}});
 
 /* ---------- 프로필 편집 ---------- */
-let pfId=null,pfF=[],pfCat='',pfV=[],pfVi=0,pfMemo='',pfNO=new Set(),pfCU=new Set();
+let pfFold=new Set(),pfId=null,pfF=[],pfCat='',pfV=[],pfVi=0,pfMemo='',pfNO=new Set(),pfCU=new Set();
 function newProf(){const T=ptpls();if(T.length<2)return openPf(null);$('#ptList').innerHTML=T.map(t=>`<button type="button" class="qtp" data-ptid="${esc(t.id)}"><b>${esc(t.name||'템플릿')}</b><small>${esc(t.fields.filter(f=>f.label!=='이름').map(f=>f.label).join(' · ').slice(0,60))}</small></button>`).join('');$('#ptOv').hidden=false}
 $('#ptOv').addEventListener('click',e=>{if(e.target===$('#ptOv')||e.target.closest('[data-pt="x"]')){$('#ptOv').hidden=true;return}if(e.target.closest('[data-pt="set"]')){$('#ptOv').hidden=true;openSet('pfmt');return}const b=e.target.closest('[data-ptid]');if(!b)return;$('#ptOv').hidden=true;openPf(null,b.dataset.ptid)});
 function openPf(id,tid){pfId=id;pfNO=new Set();pfCU=new Set();const o=id?S.oocs[id]:null,T=ptpls(),tp=T.find(t=>t.id===tid)||T[0];pfV=o?pvOf(o).map(v=>({...v,fields:v.fields.map(cpF)})):[{id:uid(),name:'',fields:tp.fields.map(f=>({...cpF(f),id:uid(),val:''}))}];pfVi=o?pvIdx(o):0;pfF=pfV[pfVi].fields;pfMemo=o?o.note:'';
   pfV.forEach(v=>{if(!v.fields.some(f=>f.label==='이름'))v.fields.unshift({id:uid(),label:'이름',k:'s',val:''})});pfCat=o?o.cat:'';$('#pfT').textContent=o?'프로필 편집':'새 프로필';renderPf();$('#pfOv').hidden=false;setTimeout(()=>{const n=$('#pfBody .pfname input');if(n&&!id)n.focus()},50)}
 function readPf(){const m=$('#pfMemo');if(m)pfMemo=m.value;const vn=$('#pfVName');if(vn&&pfV[pfVi])pfV[pfVi].name=vn.value;document.querySelectorAll('#pfBody [data-fid]').forEach(el=>{const f=pfF.find(x=>x.id===el.dataset.fid);if(!f)return;const l=el.querySelector('.pflab'),v=el.querySelector('.pfval'),nt=el.querySelector('.pfnote');if(l)f.label=l.value;if(v)f.val=v.value;if(nt)f.note=nt.value})}
-function renderPf(){const nameF=pfF.find(f=>f.label==='이름'),sh=pfF.filter(f=>f.k!=='l'&&f!==nameF),lg=pfF.filter(f=>f.k==='l');
+function renderPf(){const nameF=pfF.find(f=>f.label==='이름'),G=pfGroups(pfF);
   $('#pfBody').innerHTML=`<div class="f">카테고리<div class="crow ecrow"><div class="ecats" id="pfCats">${catChipsHtml('prof',pfCat)}</div><button class="b ic" type="button" data-pf="addcat" aria-label="새 카테고리">+</button></div></div>
   <label class="f">한 줄 메모 <span class="fhint">목록에서 구분용으로 보여요 · 복사되지 않아요</span><input class="i" id="pfMemo" value="${esc(pfMemo)}" maxlength="80" placeholder="예: 판타지 AU용 / 영어 버전 있음" autocomplete="off"></label>
   <div class="pvbar"><div class="pvtabs" role="tablist" aria-label="버전">${pfV.map((v,i)=>`<button type="button" role="tab" data-pvi="${i}" aria-selected="${i===pfVi}">${esc(v.name||(pfV.length>1?'버전 '+(i+1):'기본'))}</button>`).join('')}<button type="button" class="pvadd" data-pf="addv">+ 버전</button></div></div>
   ${pfV.length>1?`<div class="pvname"><input class="i" id="pfVName" value="${esc(pfV[pfVi].name)}" placeholder="버전 이름 (예: 영어, 학생 시절)" maxlength="30" autocomplete="off"><button type="button" class="b" data-pf="delv">이 버전 지우기</button></div>`:''}
-  <div class="pfsec">기본 정보</div>
-  <div class="pfname" data-fid="${nameF.id}"><label class="pfl">이름</label><input class="i pfval" value="${esc(nameF.val)}" placeholder="이름" maxlength="80" autocomplete="off"></div>
-  <div class="pfgrid">${sh.map(pfCell).join('')}<button type="button" class="pfadd" data-pf="adds">+ 짧은 칸</button><button type="button" class="pfadd" data-pf="addc">+ 선택 항목</button></div>
-  ${lg.map((f,i)=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh"><input class="pflab" value="${esc(f.label)}" placeholder="항목 이름" maxlength="30" autocomplete="off" aria-label="항목 이름"><button type="button" class="pic" data-pf="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-pf="down" aria-label="아래로"${i<lg.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div><textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea></div>`).join('')}
-  <div class="pfend"><button type="button" class="b" data-pf="addl">+ 긴 항목</button><button type="button" class="lnk" data-pf="savetpl">이 항목 구성을 템플릿으로 저장</button></div>`}
+  ${G.map((g,gi)=>{const sh=g.it.filter(f=>f.k!=='l'&&f!==nameF),lg=g.it.filter(f=>f.k==='l');
+    const gk=gi?g.h.id:'g0',fo=pfFold.has(gk),fold=`<button type="button" class="pff" data-pf="fold" data-gk="${gk}" aria-expanded="${!fo}" aria-label="접기/펴기">▾</button>`;
+    return `<section class="pfg${fo?' fold':''}" data-gk="${gk}">`+(gi===0?`<div class="pfh pfh0">${fold}<span class="pfh0t">기본 정보</span></div><div class="pfgb"><div class="pfname" data-fid="${nameF.id}"><label class="pfl">이름</label><input class="i pfval" value="${esc(nameF.val)}" placeholder="이름" maxlength="80" autocomplete="off"></div>`
+      :`<div class="pfh" data-fid="${g.h.id}">${fold}<input class="pflab" value="${esc(g.h.label)}" placeholder="소제목" maxlength="30" autocomplete="off" aria-label="소제목"><button type="button" class="pic" data-pf="del" aria-label="소제목 지우기">×</button></div><div class="pfgb">`)
+    +`<div class="pfgrid">${sh.map(pfCell).join('')}<button type="button" class="pfadd" data-pf="adds" data-g="${gi}">+ 짧은 칸</button><button type="button" class="pfadd" data-pf="addc" data-g="${gi}">+ 선택 항목</button></div>`
+    +lg.map((f,i)=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh"><input class="pflab" value="${esc(f.label)}" placeholder="항목 이름" maxlength="30" autocomplete="off" aria-label="항목 이름"><button type="button" class="pic" data-pf="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-pf="down" aria-label="아래로"${i<lg.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div><textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea></div>`).join('')
+    +`<div class="pfgadd"><button type="button" class="lnk" data-pf="addl" data-g="${gi}">+ 긴 항목</button></div></div></section>`}).join('')}
+  <div class="pfend"><button type="button" class="b" data-pf="addh">+ 소제목</button><button type="button" class="lnk" data-pf="savetpl">이 항목 구성을 템플릿으로 저장</button></div>`}
+function pfIns(gi,nf){const hs=pfF.map((x,i)=>x.k==='h'?i:-1).filter(i=>i>=0),at=gi<hs.length?hs[gi]:pfF.length;pfF.splice(at,0,nf)}
 function pfCell(f){const c=f.k==='c',op=f.opts||[],cu=c&&((f.val&&!op.includes(f.val))||pfCU.has(f.id)),no=!!(f.note&&f.note.trim())||pfNO.has(f.id);
   return `<div class="pfs${c||no?' wide':''}" data-fid="${f.id}"><div class="pflr"><input class="pflab" value="${esc(f.label)}" placeholder="항목" maxlength="30" autocomplete="off" aria-label="항목 이름">${c?`<button type="button" class="pic2" data-pf="opts">보기 고치기</button>`:''}<button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div>`
   +(c?`<div class="pfch">${op.map(v=>`<button type="button" class="ecat" data-pco="${esc(v)}" aria-pressed="${f.val===v}">${esc(v)}</button>`).join('')}<button type="button" class="ecat none" data-pco="@cu" aria-pressed="${cu}">직접 입력</button></div>${op.length?'':'<p class="fhint" style="margin:4px 0 0">‘보기 고치기’로 고를 것을 정해 두세요.</p>'}${cu?`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" placeholder="직접 입력" aria-label="${esc(f.label)}">`:''}`
@@ -845,15 +865,17 @@ $('#pfBody').addEventListener('click',async e=>{const c=e.target.closest('[data-
   const b=e.target.closest('[data-pf]');if(!b)return;readPf();const a=b.dataset.pf,fid=(b.closest('[data-fid]')||{}).dataset?.fid,f=pfF.find(x=>x.id===fid);
   if(a==='note'&&f){pfNO.add(f.id);renderPf();const x=$(`#pfBody [data-fid="${f.id}"] .pfnote`);if(x)x.focus();return}
   if(a==='opts'&&f){const r=prompt('고를 것을 쉼표로 나눠 적어 주세요',(f.opts||[]).join(', '));if(r===null)return;f.opts=[...new Set(r.split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);renderPf();return}
-  if(a==='addc'){const r=prompt('고를 것을 쉼표로 나눠 적어 주세요','');if(r===null)return;const nf={id:uid(),label:'',k:'c',val:'',opts:[...new Set(r.split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20)};pfF.push(nf);renderPf();const el=$(`#pfBody [data-fid="${nf.id}"] .pflab`);if(el)el.focus();return}
+  if(a==='fold'){const k=b.dataset.gk,sec=b.closest('.pfg');pfFold.has(k)?pfFold.delete(k):pfFold.add(k);sec.classList.toggle('fold',pfFold.has(k));b.setAttribute('aria-expanded',!pfFold.has(k));return}
+  if(a==='addh'){const nf={id:uid(),label:'',k:'h',val:''};pfF.push(nf);renderPf();const el=$(`#pfBody [data-fid="${nf.id}"] .pflab`);if(el)el.focus();return}
+  if(a==='addc'){const r=prompt('고를 것을 쉼표로 나눠 적어 주세요','');if(r===null)return;const nf={id:uid(),label:'',k:'c',val:'',opts:[...new Set(r.split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20)};pfIns(+b.dataset.g||0,nf);renderPf();const el=$(`#pfBody [data-fid="${nf.id}"] .pflab`);if(el)el.focus();return}
   if(a==='savetpl'){const n=(prompt('템플릿 이름 (예: 판타지 캐릭터)','')||'').trim().slice(0,30);if(!n)return;const fields=pfF.filter(x=>x.label.trim()).map(x=>({label:x.label.trim().slice(0,30),k:x.k,...(x.k==='c'?{opts:[...(x.opts||[])]}:{})}));
     const T=ptpls().map(t=>({...t,fields:t.fields.map(cpF)})),ex=T.findIndex(t=>t.name===n);if(ex>=0){if(!await ask(`‘${n}’ 템플릿이 이미 있어요. 덮어쓸까요?`,'덮어쓰기'))return;T[ex].fields=fields}else T.push({id:uid(),name:n,fields});S.ptpls=T;saveSettings();toast(`‘${n}’ 템플릿으로 저장했어요`);return}
   if(a==='addcat'){const n=(prompt('새 카테고리 이름')||'').trim().slice(0,40);if(!n)return;if(!S.pcats.includes(n)){S.pcats.push(n);saveSettings()}pfCat=n;renderPf();return}
   if(a==='addv'){const base=pfV[pfVi];pfV.push({id:uid(),name:'',fields:base.fields.map(f=>({...f,id:uid()}))});if(pfV.length===2&&!pfV[0].name)pfV[0].name='기본';pfVi=pfV.length-1;pfF=pfV[pfVi].fields;renderPf();const n=$('#pfVName');if(n)n.focus();toast('지금 버전을 복사해서 새 버전을 만들었어요');return}
   if(a==='delv'&&pfV.length>1){if(!await ask(`‘${pfV[pfVi].name||'버전 '+(pfVi+1)}’ 버전을 지울까요?`,'지우기'))return;pfV.splice(pfVi,1);pfVi=Math.max(0,pfVi-1);pfF=pfV[pfVi].fields;renderPf();return}
-  if(a==='adds'||a==='addl'){const nf={id:uid(),label:'',k:a==='adds'?'s':'l',val:''};pfF.push(nf);renderPf();const el=$(`#pfBody [data-fid="${nf.id}"] .pflab`);if(el)el.focus();return}
-  if(a==='del'&&f){if(f.val.trim()&&!await ask(`‘${f.label||'항목'}’ 칸을 지울까요?`,'지우기'))return;pfF=pfF.filter(x=>x!==f);renderPf();return}
-  if((a==='up'||a==='down')&&f){const lg=pfF.filter(x=>x.k==='l'),i=lg.indexOf(f),j=i+(a==='up'?-1:1);if(j<0||j>=lg.length)return;const ai=pfF.indexOf(lg[i]),aj=pfF.indexOf(lg[j]);[pfF[ai],pfF[aj]]=[pfF[aj],pfF[ai]];renderPf();return}});
+  if(a==='adds'||a==='addl'){const nf={id:uid(),label:'',k:a==='adds'?'s':'l',val:''};pfIns(+b.dataset.g||0,nf);renderPf();const el=$(`#pfBody [data-fid="${nf.id}"] .pflab`);if(el)el.focus();return}
+  if(a==='del'&&f){if(f.k!=='h'&&f.val.trim()&&!await ask(`‘${f.label||'항목'}’ 칸을 지울까요?`,'지우기'))return;pfF=pfF.filter(x=>x!==f);renderPf();return}
+  if((a==='up'||a==='down')&&f){const lg=(pfGroups(pfF).find(g=>g.it.includes(f))||{it:[]}).it.filter(x=>x.k==='l'),i=lg.indexOf(f),j=i+(a==='up'?-1:1);if(j<0||j>=lg.length)return;const ai=pfF.indexOf(lg[i]),aj=pfF.indexOf(lg[j]);[pfF[ai],pfF[aj]]=[pfF[aj],pfF[ai]];renderPf();return}});
 $('#pfBody').addEventListener('input',e=>{if(e.target.id==='pfVName'){const t=document.querySelector(`#pfBody [data-pvi="${pfVi}"]`);if(t)t.textContent=e.target.value||'버전 '+(pfVi+1)}});
 $('#pfCancel').addEventListener('click',()=>{$('#pfOv').hidden=true});
 $('#pfSave').addEventListener('click',async()=>{readPf();const pvers=pfV.map(v=>({...v,name:v.name.trim(),fields:v.fields.filter(f=>f.label.trim()||f.val.trim()).map(f=>{const g={...f,label:f.label.trim()||'항목'};if(!(g.note||'').trim())delete g.note;else g.note=g.note.trim();if(g.k!=='c')delete g.opts;return g})}));
@@ -1152,12 +1174,12 @@ const g=GRP[setTab]||'acc';document.querySelectorAll('#setGrp button').forEach(b
 <div id="impPrev"></div><div class="foot" style="justify-content:flex-start"><button class="b pri" data-imp="go" id="impGo" disabled>넣기</button></div>`;
 
   if(setTab==='pfmt'){const T=ptpls();ptSel=Math.min(ptSel,T.length-1);const tp=T[ptSel],F=pfFmt(),fl=tp.fields,ch=(k,v,l)=>`<button type="button" class="chip" data-pfo="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`;
-    const sample=Object.values(S.oocs).find(o=>o.kind==='prof')||{fields:fl.map((f,i)=>({label:f.label,k:f.k,val:{'이름':'한서윤','성별':'여','나이':'27','키':'165cm','성격':'차분하지만 고집이 세요.\n말수가 적고 관찰을 잘해요.','외관':'긴 흑발, 갈색 눈'}[f.label]||''}))};
+    const sample={fields:fl.map(f=>({label:f.label,k:f.k,val:f.k==='h'?'':({'이름':'한서윤','성별':'여','나이':'27','키':'165cm','성격':'차분하지만 고집이 세요.\n말수가 적고 관찰을 잘해요.','외관':'긴 흑발, 갈색 눈'}[f.label]||(f.k==='l'?'…':f.k==='c'&&f.opts&&f.opts[0]||'○○'))}))};
     h=`<div class="sec">템플릿</div><p class="hint">새 프로필을 만들 때 고를 틀이에요. 두 개 이상이면 시작할 때 고르는 창이 떠요. 이미 만든 프로필은 바뀌지 않아요.</p>
     <div class="tabs ptabs">${T.map((t,i)=>`<button type="button" class="chip" data-pts="${i}" aria-pressed="${i===ptSel}">${esc(t.name||'템플릿 '+(i+1))}</button>`).join('')}<button type="button" class="chip" data-pta="new">+ 새 템플릿</button></div>
     <div class="srow"><input class="i" id="ptName" value="${esc(tp.name)}" maxlength="30" placeholder="템플릿 이름" autocomplete="off" style="flex:1"><button class="x" data-pta="dup">복제</button><button class="x" data-pta="del"${T.length<2?' disabled':''}>삭제</button></div>
-    <div id="pfRows">${fl.map((f,i)=>`<div class="srow pfrow" data-i="${i}"><input class="i pfl3" value="${esc(f.label)}" maxlength="30" autocomplete="off" aria-label="항목 이름"${f.label==='이름'?' disabled':''}><button class="x pk" data-pfk="${i}"${f.label==='이름'?' disabled':''}>${f.k==='l'?'긴 항목':f.k==='c'?'선택':'짧은 칸'}</button><button class="x mv" data-pfm="-1" data-i="${i}" aria-label="위로"${i?'':' disabled'}>↑</button><button class="x mv" data-pfm="1" data-i="${i}" aria-label="아래로"${i<fl.length-1?'':' disabled'}>↓</button><button class="x" data-pfx="${i}"${f.label==='이름'?' disabled':''}>삭제</button></div>${f.k==='c'?`<div class="srow pfoptr"><input class="i pfopts" data-i="${i}" value="${esc((f.opts||[]).join(', '))}" maxlength="400" placeholder="고를 것을 쉼표로 나눠 적어요" autocomplete="off" aria-label="${esc(f.label)} 보기"></div>`:''}`).join('')}</div>
-    <div class="row2" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="b" data-pfa="s">+ 짧은 칸</button><button class="b" data-pfa="c">+ 선택</button><button class="b" data-pfa="l">+ 긴 항목</button><button class="b" data-pfa="reset">처음대로</button></div>
+    <div id="pfRows">${fl.map((f,i)=>`<div class="srow pfrow${f.k==='h'?' h':fl.slice(0,i).some(x=>x.k==='h')?' sub':''}" data-i="${i}"><input class="i pfl3" value="${esc(f.label)}" maxlength="30" autocomplete="off" aria-label="항목 이름"${f.label==='이름'?' disabled':''}><button class="x pk" data-pfk="${i}"${f.label==='이름'||f.k==='h'?' disabled':''}>${f.k==='h'?'소제목':f.k==='l'?'긴 항목':f.k==='c'?'선택':'짧은 칸'}</button><button class="x mv" data-pfm="-1" data-i="${i}" aria-label="위로"${i?'':' disabled'}>↑</button><button class="x mv" data-pfm="1" data-i="${i}" aria-label="아래로"${i<fl.length-1?'':' disabled'}>↓</button><button class="x" data-pfx="${i}"${f.label==='이름'?' disabled':''}>삭제</button></div>${f.k==='c'?`<div class="srow pfoptr"><input class="i pfopts" data-i="${i}" value="${esc((f.opts||[]).join(', '))}" maxlength="400" placeholder="고를 것을 쉼표로 나눠 적어요" autocomplete="off" aria-label="${esc(f.label)} 보기"></div>`:''}`).join('')}</div>
+    <div class="row2" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="b" data-pfa="s">+ 짧은 칸</button><button class="b" data-pfa="c">+ 선택</button><button class="b" data-pfa="l">+ 긴 항목</button><button class="b" data-pfa="h">+ 소제목</button><button class="b" data-pfa="reset">처음대로</button></div>
     <div class="sec" style="margin-top:16px">출력 모양</div>
     <div class="pfopt"><span>형식</span><div>${ch('f','md','마크다운')}${ch('f','yaml','YAML')}${ch('f','br','대괄호')}</div></div>
     <div class="pfopt"><span>이름 줄</span><div>${ch('name','h',F.f==='yaml'?'이름: 값':F.f==='br'?'[이름]':'# 이름')}${ch('name','kv','기본 정보에')}${ch('name','none','안 씀')}</div></div>
@@ -1264,7 +1286,7 @@ $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('butto
     if(d.pfk!=null){ptEdit((T,t)=>{const f=t.fields[+d.pfk];f.k=f.k==='s'?'l':f.k==='l'?'c':'s';if(f.k==='c'&&!f.opts)f.opts=[];if(f.k!=='c')delete f.opts});return}
     if(d.pfm){ptEdit((T,t)=>{const i=+d.i,j=i+(+d.pfm);if(j<0||j>=t.fields.length)return;[t.fields[i],t.fields[j]]=[t.fields[j],t.fields[i]]});return}
     if(d.pfx!=null){ptEdit((T,t)=>{t.fields.splice(+d.pfx,1)});return}
-    if(d.pfa){ptEdit((T,t)=>{if(d.pfa==='reset')t.fields=PFIELDS0.map(f=>({...f}));else t.fields.push({label:'새 항목',k:d.pfa,...(d.pfa==='c'?{opts:[]}:{})})});if(d.pfa!=='reset'){const ins=document.querySelectorAll('#pfRows .pfl3');const x=ins[ins.length-1];if(x){x.focus();x.select()}}return}
+    if(d.pfa){ptEdit((T,t)=>{if(d.pfa==='reset')t.fields=PFIELDS0.map(f=>({...f}));else t.fields.push({label:d.pfa==='h'?'새 소제목':'새 항목',k:d.pfa,...(d.pfa==='c'?{opts:[]}:{})})});if(d.pfa!=='reset'){const ins=document.querySelectorAll('#pfRows .pfl3');const x=ins[ins.length-1];if(x){x.focus();x.select()}}return}
     return}
   if(setTab==='pcat'||setTab==='qset'){const d=b.dataset;const key=k=>k==='prof'?'pcats':'qcats';
     if(d.kadd){const n=$('#kNew').value.trim().slice(0,40);if(!n)return;const L=allCats(d.kadd);if(!L.includes(n)){S[key(d.kadd)]=L.concat([n]);saveSettings()}renderSet();renderAll();return}
