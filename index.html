@@ -300,6 +300,9 @@ body.mini-on .mini{transform:none}.bar{transition:top .2s ease}body.mini-on .bar
 .ecrow{align-items:center}.ecats{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.ecats::-webkit-scrollbar{display:none}
 .ecat{flex:none;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);font-size:13px;color:var(--ink);background:var(--bg)}
 .ecat.none{color:var(--mute)}.ecat[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#eCats,#eCatAdd{display:none!important}.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.shead h2{margin:0!important;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.shead .csel{height:30px;max-width:150px}
+.metab{display:flex;gap:8px;align-items:flex-start;margin:14px 0 8px}.metab>span{display:contents}.metab .csel{flex:none;margin-top:0}.mtag{flex:1;min-height:32px;margin-top:0;padding:2px 6px;background:none}.mtag input{flex:1;min-width:6em;border:0;background:none;font-size:13px!important;height:26px!important;outline:0;color:var(--ink)}.metab+.tsug{margin:-2px 0 8px}
+.fcat{display:flex;align-items:center;gap:10px;flex-direction:row}.fcat>label{flex:none}.csel{height:32px;min-width:96px;max-width:170px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:13px;padding:0 28px 0 10px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 15px) 14px,calc(100% - 10px) 14px;background-size:5px 5px;background-repeat:no-repeat;text-overflow:ellipsis}
 .ecrow #eCatAdd{width:30px;height:30px;border-radius:15px;flex:none}
 .flab{display:flex;align-items:center;justify-content:space-between}.flab .lnk{font-size:12px;color:var(--mute);font-weight:400}
 #edOv .tools{margin:8px 0 0}
@@ -324,6 +327,13 @@ textarea.qmono{font-size:13px!important}
 .pout{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;background:var(--soft);border-radius:10px;padding:12px 14px;margin:6px 0 0;max-height:46vh;overflow:auto}
 #pdBody .sec .lnk{font-size:12px;color:var(--mute);font-weight:400}
 .pfsec{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.fel{border:0;background:none;padding:2px 0;font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:3px;cursor:pointer;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.fel:hover{color:var(--ink)}.felc{font-size:10px;opacity:.55}.feh{font-size:14px;font-weight:700;color:var(--ink)}
+.feplus{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--mute);height:22px;margin:2px 0;padding:0;opacity:.5;cursor:pointer}.feplus:before,.feplus:after{content:"";flex:1;border-top:1px dashed var(--line)}.feplus span{font-size:14px;line-height:1}.feplus:hover{opacity:1}
+.feph{height:34px;border-radius:8px;background:var(--soft);margin-top:4px}.feph.big{height:52px}.tplb .pfch .ecat{pointer-events:none}
+#feMenu{position:fixed;z-index:80;background:var(--bg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:4px;min-width:210px;max-width:270px}#feMenu[hidden]{display:none}#feMenu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border:0;background:none;padding:10px 12px;font-size:14px;text-align:left;border-radius:8px;color:var(--ink)}#feMenu button:hover{background:var(--soft)}#feMenu small{font-size:11px;color:var(--mute)}#feMenu .red{color:#c33}.fmh{padding:8px 12px 6px;font-size:12px;color:var(--mute)}.fmh b{color:var(--ink)}
+.fmk{display:flex;gap:4px;padding:4px 8px 6px}#feMenu .fmk button{flex:1;justify-content:center;border:1px solid var(--line);padding:6px 0;font-size:12px}#feMenu .fmk button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fmr{display:flex}#feMenu .fmr button{justify-content:center}
+.tcard{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;background:none;cursor:pointer;color:var(--ink);font:inherit}.tcard.add{border-style:dashed;text-align:center;color:var(--mute);font-size:13px}.tcr{display:flex;align-items:center;gap:8px}.tcr b{font-size:15px;flex:1}.tcf{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.6}.tcf b{color:var(--ink);font-weight:600}
+.ptout{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;margin-top:18px;padding:14px 2px;font-size:14px;color:var(--ink)}.ptop{display:flex;justify-content:space-between;align-items:center}.pttl{font-size:18px;font-weight:700;margin:6px 0 2px}.ptm{font-size:18px!important;padding:0 6px!important;line-height:1}
 .pfh{display:flex;align-items:center;gap:6px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}.pfh .pflab{flex:1;font-size:14px;font-weight:700;border:0;background:none;outline:0;padding:2px 0;color:var(--ink)}.pfh .pflab::placeholder{font-weight:400}.pfgadd{margin:6px 0 2px}.pfrow.h{margin-top:16px}.pfrow.h .pfl3{font-weight:700;font-size:14px;background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding-left:2px}.pfrow.h .pk{border:0;background:none;color:var(--mute);font-size:11px}.pfrow.sub{padding-left:14px;position:relative}.pfrow.sub:before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:2px;border-radius:1px;background:var(--line)}
 .pfg{margin-top:4px}.pfh0{border-bottom:0;margin:14px 0 6px;padding-bottom:0}.pfh0t{font-size:12px;color:var(--mute)}.pff{width:22px;height:22px;flex:none;border:0;background:none;color:var(--mute);font-size:12px;transition:transform .15s;display:inline-flex;align-items:center;justify-content:center}.pfg.fold .pff{transform:rotate(-90deg)}.pfg.fold .pfgb{display:none}.pfg.fold .pfh{margin-bottom:0}
 .pfname .pfl{font-size:11px;color:var(--mute);display:block;margin-bottom:3px}
@@ -403,16 +413,15 @@ textarea.qmono{font-size:13px!important}
 </div></div>
 
 <div class="ov" id="edOv" hidden><div class="sheet" role="dialog" aria-labelledby="edT">
-  <h2 id="edT">새 OOC</h2>
+  <div class="shead"><h2 id="edT">새 OOC</h2><select id="eCat" class="csel" aria-label="카테고리"></select></div>
   <label class="f">제목<input class="i" id="eTitle" maxlength="200" placeholder="비 오는 날 외전" autocomplete="off"></label>
-  <div class="f">카테고리<div class="crow ecrow"><div class="ecats" id="eCats" role="group" aria-label="카테고리"></div><button class="b ic" id="eCatAdd" type="button" aria-label="새 카테고리 만들기">+</button></div><select id="eCat" hidden aria-hidden="true"></select>
-    <div class="crow" id="eCatNewRow" hidden><input class="i" id="eCatNew" placeholder="새 카테고리 이름" aria-label="새 카테고리 이름" autocomplete="off"><button class="b pri" id="eCatOk" type="button">추가</button></div></div>
   <div class="f"><div class="flab"><span>본문</span><button type="button" class="lnk" id="eAddP">+ 버전·연작</button></div>
     <div class="ebx"><span class="ewp" id="eWpre" hidden></span><textarea autocomplete="off" class="i" id="eBody" maxlength="20000" placeholder="{인물1}와 {인물2}가 …"></textarea><span class="ewp ewq" id="eWpost" hidden></span></div>
     <div id="eParts" hidden></div>
     <div class="tools" id="eTools"></div>
   </div>
-  <div class="f">해시태그<div class="tagbox" id="eTagBox"><span id="eTagList"></span><input id="eTags" placeholder="단어 쓰고 띄어쓰기" autocomplete="off" aria-label="해시태그 입력"></div></div>
+  <div class="metab"><div class="tagbox mtag" id="eTagBox"><span id="eTagList"></span><input id="eTags" placeholder="# 태그" autocomplete="off" aria-label="해시태그 입력"></div>
+    <div class="ecats" id="eCats" hidden></div><button id="eCatAdd" type="button" hidden></button><div class="crow" id="eCatNewRow" hidden><input class="i" id="eCatNew" aria-label="새 카테고리 이름" autocomplete="off"><button class="b pri" id="eCatOk" type="button">추가</button></div></div>
   <label class="f">코멘트 (복사되지 않아요)<textarea autocomplete="off" class="i" id="eNote" maxlength="2000" style="min-height:64px" placeholder="이 OOC를 쓸 때 참고할 안내를 적어 두세요. 복사할 때는 빠져요."></textarea></label>
   <p class="hint" id="eHint">{인물1}, {인물2}, {인물3}… 처럼 쓰면 자동으로 인물 자리가 돼요. 누가 들어갈지는 카드를 눌러 정해요. <b>;단축어</b> + 띄어쓰기로 등록한 문구를 넣을 수 있어요.</p>
   <div class="pubbox" id="ePubBox">
@@ -429,8 +438,9 @@ textarea.qmono{font-size:13px!important}
 <nav class="bnav" id="bnav" aria-label="서랍 고르기"><button type="button" data-k="ooc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="2"/><path d="M7 3.5h10M8 10.5h8M8 14h5"/></svg><span>OOC</span></button><button type="button" data-k="prof"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3"/></svg><span>프로필</span></button><button type="button" data-k="prompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l4 4-4 4M11 16h8"/></svg><span>프롬프트</span></button><button type="button" data-k="set"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>설정</span></button></nav>
 <div class="ov" id="pdOv" hidden><div class="sheet" role="dialog" aria-label="프로필"><div id="pdBody"></div>
   <div class="foot"><button class="b dng" data-pd="del">삭제</button><span class="gap"></span><button class="b" data-pd="edit">편집</button><button class="b pri" data-pd="copy">복사</button></div></div></div>
-<div class="ov" id="pfOv" hidden><div class="sheet" role="dialog" aria-labelledby="pfT"><h2 id="pfT">새 프로필</h2><div id="pfBody"></div>
+<div class="ov" id="pfOv" hidden><div class="sheet" role="dialog" aria-labelledby="pfT"><div class="shead"><h2 id="pfT">새 프로필</h2><span id="pfCatW"></span></div><div id="pfBody"></div>
   <div class="foot"><button class="b" id="pfCancel">취소</button><button class="b pri" id="pfSave">저장</button></div></div></div>
+<div id="feMenu" hidden role="menu"></div>
 <div class="ov" id="ptOv" hidden><div class="sheet" role="dialog" aria-labelledby="ptT"><h2 id="ptT">어떤 템플릿으로 시작할까요?</h2><div id="ptList" class="qtg2"></div><div class="foot"><button type="button" class="lnk" data-pt="set">템플릿 관리</button><span class="gap"></span><button class="b" data-pt="x">취소</button></div></div></div>
 <div class="ov" id="qtOv" hidden><div class="sheet" role="dialog" aria-labelledby="qtT"><h2 id="qtT">어떤 양식으로 시작할까요?</h2><p class="hint" style="margin-top:-4px">고른 뒤에도 칸을 자유롭게 더하고 지우고 이름을 바꿀 수 있어요.</p>
   <div class="qtg2"><button type="button" class="qtp" data-qt="pn"><b>긍정 · 부정</b><small>이미지 프롬프트</small></button>
@@ -438,12 +448,11 @@ textarea.qmono{font-size:13px!important}
   <button type="button" class="qtp" data-qt="unote"><b>유저노트</b><small>대화방에 넣는 내 설정</small></button>
   <button type="button" class="qtp" data-qt="mem"><b>대화방 기억</b><small>장기 기억 · 단기 기억</small></button></div>
   <div class="foot"><button type="button" class="lnk" data-qt="one">빈 칸 하나로 시작</button><span class="gap"></span><button class="b" data-qt="x">취소</button></div></div></div>
-<div class="ov" id="qOv" hidden><div class="sheet" role="dialog" aria-labelledby="qT"><h2 id="qT">새 프롬프트</h2>
-  <div class="f">카테고리<div class="crow ecrow"><div class="ecats" id="qCats"></div><button class="b ic" type="button" data-q="addcat" aria-label="새 카테고리">+</button></div></div>
-  <div class="f">해시태그<div class="tagbox" id="qTagBox"><span id="qTagList"></span><input id="qTagIn" placeholder="단어 쓰고 띄어쓰기" autocomplete="off" aria-label="해시태그 입력"></div><div class="tsug" id="qTagSug"></div></div>
+<div class="ov" id="qOv" hidden><div class="sheet" role="dialog" aria-labelledby="qT"><div class="shead"><h2 id="qT">새 프롬프트</h2><span id="qCats"></span></div>
   <label class="f">제목<input class="i" id="qTitle" maxlength="200" placeholder="예: 서윤 기본" autocomplete="off"></label>
   <label class="f">한 줄 메모 <span class="fhint">목록에서 구분용 · 복사되지 않아요</span><input class="i" id="qMemo" maxlength="80" placeholder="예: 겨울 교복 / NAI용" autocomplete="off"></label>
   <div class="f">칸<div id="qCells"></div></div>
+  <div class="metab"><div class="tagbox mtag" id="qTagBox"><span id="qTagList"></span><input id="qTagIn" placeholder="# 태그" autocomplete="off" aria-label="해시태그 입력"></div></div><div class="tsug" id="qTagSug"></div>
   <div class="foot"><button class="b" id="qCancel">취소</button><button class="b pri" id="qSave">저장</button></div></div></div>
 <div class="ov" id="qdOv" hidden><div class="sheet" role="dialog" aria-label="프롬프트"><div id="qdBody"></div>
   <div class="foot"><button class="b dng" data-qf="del">삭제</button><span class="gap"></span><button class="b" data-qf="edit">편집</button></div></div></div>
@@ -801,6 +810,10 @@ const pvIdx=o=>Math.max(0,Math.min(o.vsel|0,pvOf(o).length-1));
 const pvCur=o=>({...o,fields:pvOf(o)[pvIdx(o)].fields});
 function pfSummary(o){return (o.fields||[]).filter(f=>f.k!=='l'&&f.k!=='h'&&f.label!=='이름'&&f.val.trim()).map(f=>f.val.trim()).join(' · ')}
 function pfFirstLong(o){const f=(o.fields||[]).find(f=>f.k==='l'&&f.val.trim());return f?f.val.trim():''}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('#pfCatSel,#qCatSel'))return;const k=t.dataset.ck,P=k==='prof';let v=t.value;
+  if(v==='@new'){const n=(prompt('새 카테고리 이름')||'').trim().slice(0,40);if(!n){t.value=P?pfCat:qCat;return}const key=P?'pcats':'qcats';if(!S[key].includes(n)){S[key].push(n);saveSettings()}v=n}
+  if(P){readPf();pfCat=v;renderPf()}else{readQ();qCat=v;renderQ()}});
+function catSelHtml(k,cur,id){const L=allCats(k);if(cur&&!L.includes(cur))L.push(cur);return `<select class="csel" id="${id}" data-ck="${k}" aria-label="카테고리"><option value="">카테고리 없음</option>${L.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="@new">+ 새 카테고리…</option></select>`}
 function catChipsHtml(k,cur){const L=allCats(k);return `<button type="button" class="ecat none" data-pc="" aria-pressed="${!cur}">없음</button>`+L.map(c=>`<button type="button" class="ecat" data-pc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}
 
 function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.length+'개';{const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
@@ -838,26 +851,67 @@ $('#ptOv').addEventListener('click',e=>{if(e.target===$('#ptOv')||e.target.close
 function openPf(id,tid){pfId=id;pfNO=new Set();pfCU=new Set();const o=id?S.oocs[id]:null,T=ptpls(),tp=T.find(t=>t.id===tid)||T[0];pfV=o?pvOf(o).map(v=>({...v,fields:v.fields.map(cpF)})):[{id:uid(),name:'',fields:tp.fields.map(f=>({...cpF(f),id:uid(),val:''}))}];pfVi=o?pvIdx(o):0;pfF=pfV[pfVi].fields;pfMemo=o?o.note:'';
   pfV.forEach(v=>{if(!v.fields.some(f=>f.label==='이름'))v.fields.unshift({id:uid(),label:'이름',k:'s',val:''})});pfCat=o?o.cat:'';$('#pfT').textContent=o?'프로필 편집':'새 프로필';renderPf();$('#pfOv').hidden=false;setTimeout(()=>{const n=$('#pfBody .pfname input');if(n&&!id)n.focus()},50)}
 function readPf(){const m=$('#pfMemo');if(m)pfMemo=m.value;const vn=$('#pfVName');if(vn&&pfV[pfVi])pfV[pfVi].name=vn.value;document.querySelectorAll('#pfBody [data-fid]').forEach(el=>{const f=pfF.find(x=>x.id===el.dataset.fid);if(!f)return;const l=el.querySelector('.pflab'),v=el.querySelector('.pfval'),nt=el.querySelector('.pfnote');if(l)f.label=l.value;if(v)f.val=v.value;if(nt)f.note=nt.value})}
-function renderPf(){const nameF=pfF.find(f=>f.label==='이름'),G=pfGroups(pfF);
-  $('#pfBody').innerHTML=`<div class="f">카테고리<div class="crow ecrow"><div class="ecats" id="pfCats">${catChipsHtml('prof',pfCat)}</div><button class="b ic" type="button" data-pf="addcat" aria-label="새 카테고리">+</button></div></div>
+function renderPf(){$('#pfCatW').innerHTML=catSelHtml('prof',pfCat,'pfCatSel');const nameF=pfF.find(f=>f.label==='이름'),G=pfGroups(pfF);
+  $('#pfBody').innerHTML=`
   <label class="f">한 줄 메모 <span class="fhint">목록에서 구분용으로 보여요 · 복사되지 않아요</span><input class="i" id="pfMemo" value="${esc(pfMemo)}" maxlength="80" placeholder="예: 판타지 AU용 / 영어 버전 있음" autocomplete="off"></label>
   <div class="pvbar"><div class="pvtabs" role="tablist" aria-label="버전">${pfV.map((v,i)=>`<button type="button" role="tab" data-pvi="${i}" aria-selected="${i===pfVi}">${esc(v.name||(pfV.length>1?'버전 '+(i+1):'기본'))}</button>`).join('')}<button type="button" class="pvadd" data-pf="addv">+ 버전</button></div></div>
   ${pfV.length>1?`<div class="pvname"><input class="i" id="pfVName" value="${esc(pfV[pfVi].name)}" placeholder="버전 이름 (예: 영어, 학생 시절)" maxlength="30" autocomplete="off"><button type="button" class="b" data-pf="delv">이 버전 지우기</button></div>`:''}
-  ${G.map((g,gi)=>{const sh=g.it.filter(f=>f.k!=='l'&&f!==nameF),lg=g.it.filter(f=>f.k==='l');
-    const gk=gi?g.h.id:'g0',fo=pfFold.has(gk),fold=`<button type="button" class="pff" data-pf="fold" data-gk="${gk}" aria-expanded="${!fo}" aria-label="접기/펴기">▾</button>`;
-    return `<section class="pfg${fo?' fold':''}" data-gk="${gk}">`+(gi===0?`<div class="pfh pfh0">${fold}<span class="pfh0t">기본 정보</span></div><div class="pfgb"><div class="pfname" data-fid="${nameF.id}"><label class="pfl">이름</label><input class="i pfval" value="${esc(nameF.val)}" placeholder="이름" maxlength="80" autocomplete="off"></div>`
-      :`<div class="pfh" data-fid="${g.h.id}">${fold}<input class="pflab" value="${esc(g.h.label)}" placeholder="소제목" maxlength="30" autocomplete="off" aria-label="소제목"><button type="button" class="pic" data-pf="del" aria-label="소제목 지우기">×</button></div><div class="pfgb">`)
-    +`<div class="pfgrid">${sh.map(pfCell).join('')}<button type="button" class="pfadd" data-pf="adds" data-g="${gi}">+ 짧은 칸</button><button type="button" class="pfadd" data-pf="addc" data-g="${gi}">+ 선택 항목</button></div>`
-    +lg.map((f,i)=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh"><input class="pflab" value="${esc(f.label)}" placeholder="항목 이름" maxlength="30" autocomplete="off" aria-label="항목 이름"><button type="button" class="pic" data-pf="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-pf="down" aria-label="아래로"${i<lg.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div><textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea></div>`).join('')
-    +`<div class="pfgadd"><button type="button" class="lnk" data-pf="addl" data-g="${gi}">+ 긴 항목</button></div></div></section>`}).join('')}
-  <div class="pfend"><button type="button" class="b" data-pf="addh">+ 소제목</button><button type="button" class="lnk" data-pf="savetpl">이 항목 구성을 템플릿으로 저장</button></div>`}
+  ${feHtml(pfF,'prof')}
+  <div class="pfend"><span></span><button type="button" class="lnk" data-pf="savetpl">이 항목 구성을 템플릿으로 저장</button></div>`}
 function pfIns(gi,nf){const hs=pfF.map((x,i)=>x.k==='h'?i:-1).filter(i=>i>=0),at=gi<hs.length?hs[gi]:pfF.length;pfF.splice(at,0,nf)}
-function pfCell(f){const c=f.k==='c',op=f.opts||[],cu=c&&((f.val&&!op.includes(f.val))||pfCU.has(f.id)),no=!!(f.note&&f.note.trim())||pfNO.has(f.id);
-  return `<div class="pfs${c||no?' wide':''}" data-fid="${f.id}"><div class="pflr"><input class="pflab" value="${esc(f.label)}" placeholder="항목" maxlength="30" autocomplete="off" aria-label="항목 이름">${c?`<button type="button" class="pic2" data-pf="opts">보기 고치기</button>`:''}<button type="button" class="pic" data-pf="del" aria-label="${esc(f.label)} 지우기">×</button></div>`
-  +(c?`<div class="pfch">${op.map(v=>`<button type="button" class="ecat" data-pco="${esc(v)}" aria-pressed="${f.val===v}">${esc(v)}</button>`).join('')}<button type="button" class="ecat none" data-pco="@cu" aria-pressed="${cu}">직접 입력</button></div>${op.length?'':'<p class="fhint" style="margin:4px 0 0">‘보기 고치기’로 고를 것을 정해 두세요.</p>'}${cu?`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" placeholder="직접 입력" aria-label="${esc(f.label)}">`:''}`
+const FEK={s:'짧은 칸',c:'선택',l:'긴 항목',h:'소제목'},parseOpts=r=>[...new Set(String(r||'').split(/[,，]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);
+function feHtml(fs,mode){const P=mode==='prof',nameF=fs.find(f=>f.label==='이름'),G=pfGroups(fs);
+  const lbl=f=>`<button type="button" class="fel" data-fe="menu" data-fm-mode="${mode}" data-fid="${f.id}">${esc(f.label||'이름 없음')}<span class="felc">⌄</span></button>`;
+  const plus=(gi,after)=>`<button type="button" class="feplus" data-fe="plus" data-g="${gi}" data-after="${after||''}" aria-label="여기에 항목 추가"><span>+</span></button>`;
+  return G.map((g,gi)=>{const sh=g.it.filter(f=>f.k!=='l'&&f!==nameF),lg=g.it.filter(f=>f.k==='l'),gk=mode+(gi?g.h.id:'g0'),fo=pfFold.has(gk);
+    const fold=`<button type="button" class="pff" data-fe="fold" data-gk="${gk}" aria-expanded="${!fo}" aria-label="접기/펴기">▾</button>`;
+    const head=gi===0?(G.length>1?`<div class="pfh pfh0">${fold}<span class="pfh0t">기본 정보</span></div>`:''):`<div class="pfh">${fold}<button type="button" class="fel feh" data-fe="menu" data-fid="${g.h.id}">${esc(g.h.label||'소제목')}<span class="felc">⌄</span></button></div>`;
+    const name=gi===0&&nameF?`<div class="pfname" data-fid="${nameF.id}"><label class="pfl">이름</label>${P?`<input class="i pfval" value="${esc(nameF.val)}" placeholder="이름" maxlength="80" autocomplete="off">`:'<div class="feph"></div>'}</div>`:'';
+    const cells=sh.map(f=>feCell(f,P,lbl)).join('');
+    const longs=lg.map(f=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh">${lbl(f)}</div>${P?`<textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea>`:'<div class="feph big"></div>'}</div>${plus(gi,f.id)}`).join('');
+    return `<section class="pfg${fo?' fold':''}">${head}<div class="pfgb">${name}${cells?`<div class="pfgrid">${cells}</div>`:''}${plus(gi,(sh[sh.length-1]||(gi===0?nameF:g.h)||{}).id)}${longs}</div></section>`}).join('')}
+function feCell(f,P,lbl){const c=f.k==='c',op=f.opts||[];
+  if(!P)return `<div class="pfs${c?' wide':''}" data-fid="${f.id}"><div class="pflr">${lbl(f)}</div>${c?`<div class="pfch">${op.map(v=>`<span class="ecat">${esc(v)}</span>`).join('')||'<span class="fhint">보기를 정해 주세요</span>'}</div>`:'<div class="feph"></div>'}</div>`;
+  const cu=c&&((f.val&&!op.includes(f.val))||pfCU.has(f.id)),no=!!(f.note&&f.note.trim())||pfNO.has(f.id);
+  return `<div class="pfs${c||no?' wide':''}" data-fid="${f.id}"><div class="pflr">${lbl(f)}</div>`
+  +(c?`<div class="pfch">${op.map(v=>`<button type="button" class="ecat" data-pco="${esc(v)}" aria-pressed="${f.val===v}">${esc(v)}</button>`).join('')}<button type="button" class="ecat none" data-pco="@cu" aria-pressed="${cu}">직접 입력</button></div>${cu?`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" placeholder="직접 입력" aria-label="${esc(f.label)}">`:''}`
     :`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" aria-label="${esc(f.label)}">`)
-  +(no?`<input class="i pfnote" value="${esc(f.note||'')}" maxlength="500" autocomplete="off" placeholder="설명 (복사할 때 괄호로 붙어요)" aria-label="${esc(f.label)} 설명">`:`<button type="button" class="pfnl" data-pf="note">+ 설명</button>`)+`</div>`}
-$('#pfBody').addEventListener('click',async e=>{const c=e.target.closest('[data-pc]');if(c){readPf();pfCat=c.dataset.pc;renderPf();return}
+  +(no?`<input class="i pfnote" value="${esc(f.note||'')}" maxlength="500" autocomplete="off" placeholder="설명 (복사할 때 괄호로 붙어요)" aria-label="${esc(f.label)} 설명">`:'')+`</div>`}
+const feOrder=A=>{const nameF=A.find(f=>f.label==='이름');return pfGroups(A).flatMap((g,gi)=>[...(g.h?[g.h]:[]),...(gi===0&&nameF?[nameF]:[]),...g.it.filter(f=>f.k!=='l'&&f!==nameF),...g.it.filter(f=>f.k==='l')])};
+const FEC={prof:{arr:()=>pfF,set:a=>{pfF.splice(0,pfF.length,...a)},pre:()=>readPf(),render:()=>renderPf(),save:()=>{}},
+  tpl:{arr:()=>tplF||[],set:a=>{tplF=a},pre:()=>{},render:()=>renderSet(),save:()=>saveTpl()}};
+var feAt=0;function feOpen(btn,html){feAt=Date.now();const m=$('#feMenu');m.innerHTML=html;m.hidden=false;const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px'}
+function feClose(){$('#feMenu').hidden=true}
+document.addEventListener('click',e=>{if(!$('#feMenu').hidden&&!e.target.closest('#feMenu')&&!e.target.closest('[data-fe],[data-ptm]'))feClose()},true);
+document.addEventListener('scroll',e=>{if(!$('#feMenu').hidden&&Date.now()-feAt>400&&!e.target.closest?.('#feMenu'))feClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#feMenu').hidden){e.stopPropagation();feClose()}},true);
+function feAct(mode,e){const b=e.target.closest('[data-fe]');if(!b)return false;const C=FEC[mode];C.pre();const a=b.dataset.fe;
+  if(a==='fold'){const k=b.dataset.gk;pfFold.has(k)?pfFold.delete(k):pfFold.add(k);b.closest('.pfg').classList.toggle('fold',pfFold.has(k));b.setAttribute('aria-expanded',!pfFold.has(k));return true}
+  if(a==='menu'){const f=C.arr().find(x=>x.id===b.dataset.fid);if(!f)return true;feT={mode,fid:f.id};const isH=f.k==='h',isN=f.label==='이름'&&!isH;
+    feOpen(b,`<div class="fmh"><b>${esc(f.label||'이름 없음')}</b> · ${FEK[f.k]}</div>${isN?'':'<button type="button" data-fm="rename">이름 바꾸기</button>'}${mode==='prof'&&(f.k==='s'||f.k==='c')?`<button type="button" data-fm="note">${f.note||pfNO.has(f.id)?'설명 지우기':'+ 설명 붙이기'}</button>`:''}${f.k==='c'?'<button type="button" data-fm="opts">보기 고치기</button>':''}${isH||isN?'':`<div class="fmk">${['s','c','l'].map(k=>`<button type="button" data-fm="kind" data-k="${k}" aria-pressed="${f.k===k}">${FEK[k]}</button>`).join('')}</div>`}${isN?'':`<div class="fmr"><button type="button" data-fm="up">← 앞으로</button><button type="button" data-fm="down">뒤로 →</button></div><button type="button" data-fm="del" class="red">${isH?'소제목 지우기':'지우기'}</button>`}${isN?'<div class="fmh">이름 칸은 고정이에요</div>':''}`);return true}
+  if(a==='plus'){feT={mode,g:+b.dataset.g,after:b.dataset.after||''};feOpen(b,`<button type="button" data-fm="add" data-k="s">짧은 칸<small>이름·나이처럼 한 줄</small></button><button type="button" data-fm="add" data-k="c">선택<small>보기 중에서 고르기</small></button><button type="button" data-fm="add" data-k="l">긴 항목<small>성격·외관처럼 여러 줄</small></button><button type="button" data-fm="add" data-k="h">소제목<small>아래 항목 묶기</small></button>`);return true}
+  return false}
+$('#feMenu').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!feT)return;const T0=feT;feClose();
+  if(b.dataset.tm){const T=ptpls(),i=T0.i,t=T[i];if(!t)return;const a=b.dataset.tm;
+    if(a==='rename'){const n=(prompt('템플릿 이름',t.name)||'').trim().slice(0,30);if(!n)return;ptEdit(L=>{L[i].name=n})}
+    else if(a==='dup'){ptEdit(L=>{L.push({id:uid(),name:((t.name||'템플릿')+' 복사').slice(0,30),fields:t.fields.map(cpF)})})}
+    else if(a==='first'){ptEdit(L=>{L.unshift(L.splice(i,1)[0])});if(ptView===i){ptView=0;renderSet()}}
+    else if(a==='del'){if(!await ask(`‘${t.name||'템플릿'}’ 템플릿을 지울까요? 이미 만든 프로필은 남아요.`,'지우기'))return;ptView='list';tplF=null;ptEdit(L=>{L.splice(i,1)})}
+    return}
+  const C=FEC[T0.mode],A=C.arr(),a=b.dataset.fm,f=A.find(x=>x.id===T0.fid);
+  if(a==='add'){const k=b.dataset.k,n=(prompt(k==='h'?'소제목 이름':'항목 이름','')||'').trim().slice(0,30);if(!n)return;if(n==='이름'){toast('‘이름’ 칸은 이미 있어요');return}
+    const nf={id:uid(),label:n,k,val:''};if(k==='c')nf.opts=parseOpts(prompt('고를 것을 쉼표로 나눠 적어 주세요',''));
+    const arr=feOrder(A);let at;if(T0.after){at=arr.findIndex(x=>x.id===T0.after)+1}else at=arr.length;arr.splice(at,0,nf);C.set(arr);C.render();C.save();return}
+  if(!f)return;
+  if(a==='rename'){const n=(prompt('새 이름',f.label)||'').trim().slice(0,30);if(!n||n===f.label)return;if(n==='이름'){toast('‘이름’ 칸은 이미 있어요');return}f.label=n}
+  else if(a==='note'){if(f.note||pfNO.has(f.id)){f.note='';pfNO.delete(f.id)}else pfNO.add(f.id)}
+  else if(a==='opts'){const r=prompt('고를 것을 쉼표로 나눠 적어 주세요',(f.opts||[]).join(', '));if(r===null)return;f.opts=parseOpts(r)}
+  else if(a==='kind'){const k=b.dataset.k;if(k===f.k)return;if(k==='c'&&!f.opts)f.opts=parseOpts(prompt('고를 것을 쉼표로 나눠 적어 주세요',''));f.k=k;if(k!=='c')delete f.opts;if(k==='l')delete f.note}
+  else if(a==='up'||a==='down'){const D=feOrder(A),i=D.indexOf(f),j=i+(a==='up'?-1:1),nm=D.find(x=>x.label==='이름'&&x.k!=='h');if(j<0||j>=D.length||D[j]===nm)return;[D[i],D[j]]=[D[j],D[i]];C.set(D)}
+  else if(a==='del'){if(f.k!=='h'&&(f.val||'').trim()&&!await ask(`‘${f.label}’ 칸을 지울까요?`,'지우기'))return;C.set(A.filter(x=>x!==f))}
+  C.render();C.save();if(a==='note'&&pfNO.has(f.id)){const x=$(`#pfBody [data-fid="${f.id}"] .pfnote`);if(x)x.focus()}});
+$('#pfBody').addEventListener('click',async e=>{if(feAct('prof',e))return;const c=e.target.closest('[data-pc]');if(c){readPf();pfCat=c.dataset.pc;renderPf();return}
   const vt=e.target.closest('[data-pvi]');if(vt){readPf();pfVi=+vt.dataset.pvi;pfF=pfV[pfVi].fields;renderPf();return}
   const co=e.target.closest('[data-pco]');if(co){readPf();const f=pfF.find(x=>x.id===co.closest('[data-fid]').dataset.fid);if(!f)return;const v=co.dataset.pco;
     if(v==='@cu'){if(pfCU.has(f.id)||(f.val&&!(f.opts||[]).includes(f.val))){pfCU.delete(f.id);f.val=''}else{pfCU.add(f.id);if((f.opts||[]).includes(f.val))f.val=''}renderPf();const x=$(`#pfBody [data-fid="${f.id}"] .pfval`);if(x)x.focus();return}
@@ -903,7 +957,7 @@ $('#qTagSug').addEventListener('click',e=>{const b=e.target.closest('[data-qg]')
 function openQ(id,tpl){qId=id;const o=id?S.oocs[id]:null;qC=o?o.cells.map(c=>({...c})):(QTPL[tpl]||QTPL.one).map(c=>({id:uid(),name:c.name,body:''}));qCat=o?o.cat:(F.cat&&F.cat!=='@none'?F.cat:'');qTags=o?[...o.tags]:({char:['인물'],unote:['유저노트'],mem:['기억']}[tpl]||(F.tag?[F.tag]:[]));{const bk=tpl==='unote'||tpl==='mem';$('#qTitle').placeholder=bk?'예: ○○ 대화방':'예: 서윤 기본';$('#qMemo').placeholder=bk?'예: 캐릭터 이름 · 백업한 시점':'예: 겨울 교복 / NAI용'}$('#qTagIn').value='';renderQTags();
   $('#qT').textContent=o?'프롬프트 편집':'새 프롬프트';$('#qTitle').value=o?o.title:'';$('#qMemo').value=o?o.note:'';renderQ();$('#qOv').hidden=false}
 function readQ(){document.querySelectorAll('#qCells [data-ci]').forEach(d=>{const c=qC[+d.dataset.ci];if(!c)return;c.name=d.querySelector('.epname').value;c.body=d.querySelector('textarea').value})}
-function renderQ(){$('#qCats').innerHTML=catChipsHtml('prompt',qCat);
+function renderQ(){$('#qCats').innerHTML=catSelHtml('prompt',qCat,'qCatSel');
   $('#qCells').innerHTML=qC.map((c,i)=>`<div class="epart" data-ci="${i}"><div class="eph"><input class="epname" value="${esc(c.name)}" placeholder="칸 이름" maxlength="40" autocomplete="off" aria-label="칸 ${i+1} 이름"><button type="button" class="pic" data-q="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-q="down" aria-label="아래로"${i<qC.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-q="del" aria-label="칸 ${i+1} 지우기"${qC.length>1?'':' disabled'}>×</button></div><textarea class="i${/[가-힣]/.test(c.body)?'':' qmono'}" maxlength="20000" autocomplete="off" spellcheck="false" placeholder="프롬프트">${esc(c.body)}</textarea></div>`).join('')+`<button type="button" class="b" data-q="add" style="margin-top:8px">+ 칸 추가</button>`}
 $('#qOv').addEventListener('click',async e=>{const c=e.target.closest('[data-pc]');if(c){readQ();qCat=c.dataset.pc;renderQ();return}
   const b=e.target.closest('[data-q]');if(!b)return;readQ();const a=b.dataset.q,i=+((b.closest('[data-ci]')||{}).dataset?.ci??-1);
@@ -1083,8 +1137,9 @@ $('#eLink').addEventListener('click',async()=>{if(!UID)return;const ok=await cop
 function renderTools(){const used=slots({title:'',body:eParts?[...document.querySelectorAll('#eParts .ept,#eParts .epname')].map(t=>t.value).join('\n'):ta.value}),max=Math.max(2,...used);
   $('#eTools').innerHTML=`<div class="trow"><span class="tl">인물</span>`+Array.from({length:max},(_,i)=>`<button data-ins="{인물${i+1}}">{인물${i+1}}</button>`).join('')+`<button data-ins="{인물${max+1}}">+ 인물${max+1}</button></div>`+(S.snippets.length?`<div class="trow"><span class="tl">문구</span>`+S.snippets.map(s=>`<button data-sn="${esc(s.id)}">${esc(s.label||s.key||'문구')}</button>`).join('')+`</div>`:'')}
 function fillCat(cur){const cats=allCats();if(cur&&!cats.includes(cur))cats.push(cur);
-  $('#eCat').innerHTML=`<option value="">없음</option>`+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('#eCat').value=cur||'';$('#eCatNewRow').hidden=true;$('#eCatNew').value='';renderCatChips()}
+  $('#eCat').innerHTML=`<option value="">카테고리 없음</option>`+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="@new">+ 새 카테고리…</option>';$('#eCat').dataset.prev=cur||'';$('#eCat').value=cur||'';$('#eCatNewRow').hidden=true;$('#eCatNew').value='';renderCatChips()}
 function renderCatChips(){const v=$('#eCat').value;$('#eCats').innerHTML=[...$('#eCat').options].map(op=>`<button type="button" class="ecat${op.value?'':' none'}" data-ec="${esc(op.value)}" aria-pressed="${op.value===v}">${esc(op.textContent)}</button>`).join('')}
+$('#eCat').addEventListener('change',e=>{const t=e.target;if(t.value!=='@new'){t.dataset.prev=t.value;return}const n=(prompt('새 카테고리 이름')||'').trim().slice(0,40);if(!n){t.value=t.dataset.prev||'';return}if(!S.cats.includes(n)){S.cats.push(n);saveSettings()}fillCat(n)});
 $('#eCats').addEventListener('click',e=>{const b=e.target.closest('[data-ec]');if(!b)return;$('#eCat').value=b.dataset.ec;renderCatChips()});
 function addCat(){const n=$('#eCatNew').value.trim();if(!n)return false;if(!S.cats.includes(n)){S.cats.push(n);saveSettings()}fillCat(n);return true}
 $('#eCatAdd').addEventListener('click',()=>{const r=$('#eCatNewRow');r.hidden=!r.hidden;if(!r.hidden)$('#eCatNew').focus()});
@@ -1141,8 +1196,17 @@ $('#eSave').addEventListener('click',async()=>{readParts();let eP=eParts?eParts.
   toast(o.vis==='private'?'저장했어요':'저장하고 공개했어요',o.vis!=='private'?'링크 복사':'',async()=>toast(await copyText(oocUrl(o.pubBase||eBase))?'링크를 복사했어요':'복사가 막혔어요'))});
 
 /* ---------- 설정 ---------- */
+var ptView='list',tplF=null,ptPrev=false,feT=null;
+function openTpl(i){const t=ptpls()[i];if(!t)return;ptView=i;ptPrev=false;tplF=t.fields.map(f=>({...cpF(f),id:uid(),val:''}));if(!tplF.some(f=>f.label==='이름'&&f.k!=='h'))tplF.unshift({id:uid(),label:'이름',k:'s',val:''})}
+function saveTpl(){if(typeof ptView!=='number'||!tplF)return;const T=ptpls().map(t=>({...t,fields:t.fields.map(cpF)}));if(!T[ptView])return;T[ptView].fields=tplF.filter(f=>f.label.trim()).map(f=>({label:f.label.trim().slice(0,30),k:f.k,...(f.k==='c'?{opts:[...(f.opts||[])]}:{})}));S.ptpls=T;saveSettings()}
+function tplSum(t){let o='',sep='';t.fields.forEach(f=>{if(f.k==='h'){o+=`${sep}<b>${esc(f.label)}</b> › `;sep=''}else{o+=sep+esc(f.label);sep=' · '}});return o}
+function pfSample(fl){return {fields:fl.map(f=>({label:f.label,k:f.k,val:f.k==='h'?'':({'이름':'한서윤','성별':'여','나이':'27','키':'165cm','성격':'차분하지만 고집이 세요.\n말수가 적고 관찰을 잘해요.','외관':'긴 흑발, 갈색 눈'}[f.label]||(f.k==='l'?'…':f.k==='c'&&f.opts&&f.opts[0]||'○○'))}))}}
+$('#setBody').addEventListener('click',e=>{if(setTab!=='pfmt')return;if(feAct('tpl',e))return;const m=e.target.closest('[data-ptm]');if(m){const i=+m.dataset.ptm,T=ptpls(),t=T[i];if(!t)return;feT={mode:'ptm',i};feOpen(m,`<div class="fmh"><b>${esc(t.name||'템플릿')}</b></div><button type="button" data-tm="rename">이름 바꾸기</button><button type="button" data-tm="dup">복제해서 새 템플릿</button>${i>0?'<button type="button" data-tm="first">맨 앞으로 (새 프로필 기본값)</button>':''}${T.length>1?'<button type="button" data-tm="del" class="red">템플릿 지우기<small>만든 프로필은 남아요</small></button>':''}`);return}
+  const o=e.target.closest('[data-pto]');if(o){openTpl(+o.dataset.pto);renderSet();$('#setOv .sheet').scrollTop=0;return}
+  const v=e.target.closest('[data-ptv]');if(v){ptView=v.dataset.ptv;tplF=null;ptPrev=false;renderSet();return}
+  if(e.target.closest('[data-ptprev]')){ptPrev=!ptPrev;renderSet()}});
 function ptEdit(fn){const T=ptpls().map(t=>({...t,fields:t.fields.map(cpF)}));ptSel=Math.min(ptSel,T.length-1);fn(T,T[ptSel]);S.ptpls=T;saveSettings();renderSet()}
-function openSet(t){setTab=t||setTab;if(setTab==='pub')setTab='acct';$('#setOv').hidden=false;renderSet()}
+function openSet(t){setTab=t||setTab;if(t==='pfmt'){ptView='list';tplF=null}if(setTab==='pub')setTab='acct';$('#setOv').hidden=false;renderSet()}
 const GRP={acct:'acc',pub:'acc',bk:'acc',opts:'ooc',snips:'ooc',copy:'ooc',cats:'ooc',imp:'ooc',pfmt:'pq',pcat:'pq',qset:'pq'};
 function defLbl(){const n=defSel?S.snippets.filter(x=>defSel.has(x.id)).length:0;return `체크한 ${n}개를 기본 문구로 저장`}
 function renderSet(){if(isAdm()&&fdb&&defSel===null){defSel=new Set();getDefaults().then(d=>{defSel=new Set(d.map(x=>String(x&&x.id)));if(!$('#setOv').hidden)renderSet()})}
@@ -1173,20 +1237,17 @@ const g=GRP[setTab]||'acc';document.querySelectorAll('#setGrp button').forEach(b
 <p class="hint" style="margin-top:6px">[OOC: 바로 위에 <b>제목:</b> · <b>카테고리:</b> · <b>#태그 #태그</b> 줄을 쓰면 그 OOC에 들어가요. 제목은 없어도 돼요.</p>
 <div id="impPrev"></div><div class="foot" style="justify-content:flex-start"><button class="b pri" data-imp="go" id="impGo" disabled>넣기</button></div>`;
 
-  if(setTab==='pfmt'){const T=ptpls();ptSel=Math.min(ptSel,T.length-1);const tp=T[ptSel],F=pfFmt(),fl=tp.fields,ch=(k,v,l)=>`<button type="button" class="chip" data-pfo="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`;
-    const sample={fields:fl.map(f=>({label:f.label,k:f.k,val:f.k==='h'?'':({'이름':'한서윤','성별':'여','나이':'27','키':'165cm','성격':'차분하지만 고집이 세요.\n말수가 적고 관찰을 잘해요.','외관':'긴 흑발, 갈색 눈'}[f.label]||(f.k==='l'?'…':f.k==='c'&&f.opts&&f.opts[0]||'○○'))}))};
-    h=`<div class="sec">템플릿</div><p class="hint">새 프로필을 만들 때 고를 틀이에요. 두 개 이상이면 시작할 때 고르는 창이 떠요. 이미 만든 프로필은 바뀌지 않아요.</p>
-    <div class="tabs ptabs">${T.map((t,i)=>`<button type="button" class="chip" data-pts="${i}" aria-pressed="${i===ptSel}">${esc(t.name||'템플릿 '+(i+1))}</button>`).join('')}<button type="button" class="chip" data-pta="new">+ 새 템플릿</button></div>
-    <div class="srow"><input class="i" id="ptName" value="${esc(tp.name)}" maxlength="30" placeholder="템플릿 이름" autocomplete="off" style="flex:1"><button class="x" data-pta="dup">복제</button><button class="x" data-pta="del"${T.length<2?' disabled':''}>삭제</button></div>
-    <div id="pfRows">${fl.map((f,i)=>`<div class="srow pfrow${f.k==='h'?' h':fl.slice(0,i).some(x=>x.k==='h')?' sub':''}" data-i="${i}"><input class="i pfl3" value="${esc(f.label)}" maxlength="30" autocomplete="off" aria-label="항목 이름"${f.label==='이름'?' disabled':''}><button class="x pk" data-pfk="${i}"${f.label==='이름'||f.k==='h'?' disabled':''}>${f.k==='h'?'소제목':f.k==='l'?'긴 항목':f.k==='c'?'선택':'짧은 칸'}</button><button class="x mv" data-pfm="-1" data-i="${i}" aria-label="위로"${i?'':' disabled'}>↑</button><button class="x mv" data-pfm="1" data-i="${i}" aria-label="아래로"${i<fl.length-1?'':' disabled'}>↓</button><button class="x" data-pfx="${i}"${f.label==='이름'?' disabled':''}>삭제</button></div>${f.k==='c'?`<div class="srow pfoptr"><input class="i pfopts" data-i="${i}" value="${esc((f.opts||[]).join(', '))}" maxlength="400" placeholder="고를 것을 쉼표로 나눠 적어요" autocomplete="off" aria-label="${esc(f.label)} 보기"></div>`:''}`).join('')}</div>
-    <div class="row2" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="b" data-pfa="s">+ 짧은 칸</button><button class="b" data-pfa="c">+ 선택</button><button class="b" data-pfa="l">+ 긴 항목</button><button class="b" data-pfa="h">+ 소제목</button><button class="b" data-pfa="reset">처음대로</button></div>
-    <div class="sec" style="margin-top:16px">출력 모양</div>
+  if(setTab==='pfmt'){const T=ptpls(),F=pfFmt(),ch=(k,v,l)=>`<button type="button" class="chip" data-pfo="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`,back='<div class="ptop"><button type="button" class="lnk" data-ptv="list">‹ 프로필 양식</button>';
+    if(typeof ptView==='number'&&T[ptView]){const t=T[ptView];if(!tplF)openTpl(ptView);
+      h=`${back}<button type="button" class="pic2 ptm" data-ptm="${ptView}" aria-label="템플릿 메뉴">⋯</button></div><div class="pttl">${esc(t.name||'템플릿')}</div><p class="hint">새 프로필을 만들 때 이 칸들이 미리 들어가요. 항목 이름을 누르면 고치고, 줄 사이 +로 추가해요. 바로 저장돼요.</p><div class="tplb">${feHtml(tplF,'tpl')}</div><div class="pfend"><button type="button" class="b" data-ptprev="1">${ptPrev?'복사될 모양 접기':'복사될 모양 보기'}</button></div>${ptPrev?`<pre class="pout">${esc(profOut(pfSample(tplF),F))}</pre>`:''}`}
+    else if(ptView==='out'){h=`${back}</div><div class="pttl">출력 모양</div><p class="hint">모든 템플릿에 똑같이 적용돼요.</p>
     <div class="pfopt"><span>형식</span><div>${ch('f','md','마크다운')}${ch('f','yaml','YAML')}${ch('f','br','대괄호')}</div></div>
     <div class="pfopt"><span>이름 줄</span><div>${ch('name','h',F.f==='yaml'?'이름: 값':F.f==='br'?'[이름]':'# 이름')}${ch('name','kv','기본 정보에')}${ch('name','none','안 씀')}</div></div>
     <div class="pfopt"><span>짧은 칸</span><div>${ch('short','lines','줄마다')}${ch('short','inline','한 줄에')}</div></div>
     ${F.f==='yaml'?'':`<div class="pfopt"><span>긴 항목 제목</span><div>${ch('head','h2','## 제목')}${ch('head','bold','**제목**')}${ch('head','br','[제목]')}</div></div>`}
     <div class="pfopt"><span>항목 이름</span><div>${ch('en',false,'그대로')}${ch('en',true,'영어로')}</div></div>
-    <div class="sec" style="margin-top:14px">미리 보기</div><pre class="pout">${esc(profOut(sample,F))}</pre>`}
+    <div class="sec" style="margin-top:14px">미리 보기</div><pre class="pout">${esc(profOut(pfSample(T[0].fields),F))}</pre>`}
+    else{ptView='list';h=`<p class="hint">새 프로필을 만들 때 고를 틀이에요. 두 개 이상이면 시작할 때 고르는 창이 떠요. 이미 만든 프로필은 바뀌지 않아요.</p>${T.map((t,i)=>`<div class="tcard" data-pto="${i}" role="button" tabindex="0"><div class="tcr"><b>${esc(t.name||'템플릿')}</b>${i===0&&T.length>1?'<span class="fhint">새 프로필 기본값</span>':''}<button type="button" class="pic2 ptm" data-ptm="${i}" aria-label="템플릿 메뉴">⋯</button></div><div class="tcf">${tplSum(t)}</div></div>`).join('')}<button type="button" class="tcard add" data-pta="new">+ 새 템플릿</button><button type="button" class="ptout" data-ptv="out"><span>출력 모양</span><span class="fhint">${{md:'마크다운',yaml:'YAML',br:'대괄호'}[F.f]} ›</span></button>`}}
   if(setTab==='pcat'||setTab==='qset'){const k=setTab==='pcat'?'prof':'prompt',L=allCats(k);
     h=`${k==='prompt'?`<div class="sec">복사 형식</div><p class="hint">칸을 복사할 때 앞뒤에 붙일 글자예요. 비워 두면 그대로 복사해요.</p><div class="srow"><input class="i" id="qwPre" value="${esc(S.qwrap.pre)}" placeholder="앞" maxlength="40" autocomplete="off" style="flex:1"><input class="i" id="qwPost" value="${esc(S.qwrap.post)}" placeholder="뒤" maxlength="40" autocomplete="off" style="flex:1"></div><div class="sec" style="margin-top:16px">카테고리</div>`:'<div class="sec">카테고리</div>'}
     <p class="hint">${k==='prof'?'예: 범용, 판타지, 현대물처럼 페르소나를 나눠 보세요.':'예: 캐릭터별, 작품별로 나눠 보세요. 인물 · 상황 · 의상 같은 종류는 아래 추천 태그로 붙여요.'}</p>
@@ -1279,7 +1340,7 @@ $('#setBody').addEventListener('change',async e=>{
 $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(setTab==='pfmt'){const d=b.dataset;
     if(d.pts!=null){ptSel=+d.pts;renderSet();return}
-    if(d.pta==='new'){const n=(prompt('새 템플릿 이름 (예: 판타지 캐릭터)')||'').trim().slice(0,30);if(!n)return;ptEdit(T=>{T.push({id:uid(),name:n,fields:PFIELDS0.map(f=>({...f}))});ptSel=T.length-1});return}
+    if(d.pta==='new'){const n=(prompt('새 템플릿 이름 (예: 판타지 캐릭터)')||'').trim().slice(0,30);if(!n)return;ptEdit(T=>{T.push({id:uid(),name:n,fields:PFIELDS0.map(f=>({...f}))})});openTpl(ptpls().length-1);renderSet();return}
     if(d.pta==='dup'){ptEdit((T,t)=>{T.push({id:uid(),name:((t.name||'템플릿')+' 복사').slice(0,30),fields:t.fields.map(cpF)});ptSel=T.length-1});return}
     if(d.pta==='del'){const T0=ptpls();if(T0.length<2)return;if(!await ask(`‘${T0[ptSel].name||'템플릿'}’ 템플릿을 지울까요? 이미 만든 프로필은 남아요.`,'지우기'))return;ptEdit(T=>{T.splice(ptSel,1);ptSel=0});return}
     if(d.pfo){const F=pfFmt(),v=d.v==='true'?true:d.v==='false'?false:d.v;F[d.pfo]=v;if(d.pfo==='f')F.head=v==='br'?'br':'h2';S.pfmt=F;saveSettings();renderSet();return}
