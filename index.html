@@ -1073,7 +1073,7 @@ function renderD(){const o=getItem(viewing);if(!o)return closeD();const sl=slots
   $('#dRoles').innerHTML=sl.length&&!o.gone?`<div class="rchips">${sl.map(n=>{const w=word(o,n);return `<button type="button" class="rchip${w?'':' miss'}" data-rn="${n}" aria-label="인물${n}: ${esc(w||'비어 있음')}, 바꾸기"><small>${n}</small><span>${esc(w||'비어 있음')}</span></button>`}).join('')}<span class="sp"></span>${sl.length>1?`<button type="button" class="b ic rswap" id="dSwap" aria-label="${sl.length===2?'맞바꾸기':'돌리기'}" title="${sl.length===2?'맞바꾸기':'돌리기'}">${IC_SWAP}</button>`:''}</div><div class="rpop" id="rPop" hidden></div>`:'';
   renderPrev();
   let f='';
-  if(!o._pub)f=`<button class="b dng" data-d="del">삭제</button><span class="gap"></span>${mode!=='db'?'<button class="b" data-d="slink">링크로 보내기</button>':''}<button class="b" data-d="edit">편집</button><button class="b pri" data-d="copy">복사</button>`;
+  if(!o._pub)f=`<button class="b dng" data-d="del">삭제</button><span class="gap"></span>${mode==='db'&&o.vis!=='private'&&o.pubBase?'<button class="b" data-d="plink">링크 복사</button>':'<button class="b" data-d="slink">링크로 보내기</button>'}<button class="b" data-d="edit">편집</button><button class="b pri" data-d="copy">복사</button>`;
   else if(o.gone)f=`<span class="gap"></span><button class="b" data-d="save">저장 해제</button>`;
   else{const on=!!SAVED[o.id];f=`${!o.anon&&V!=='author'?'<button class="lnk" data-d="au">작성자 서랍 보기</button>':''}<span class="gap"></span>${o.snap?'':`<button class="b${on?' on':''}" data-d="save">${BM(on,13)}${on?'저장됨':'저장'}</button>`}<button class="b" data-d="imp">${o.snap?'내 OOC로 가져오기':'가져오기'}</button><button class="b pri" data-d="copy">복사</button>`}
   if(PARTS(o)&&o.mode==='ser')f=f.replace('<button class="b pri" data-d="copy">복사</button>','');
@@ -1116,7 +1116,7 @@ $('#dRoles').addEventListener('input',e=>{if(e.target.id==='rIn'){const n=+e.tar
 $('#dRoles').addEventListener('keydown',e=>{if(e.target.id==='rIn'&&e.key==='Enter'){e.preventDefault();closeRPop();renderD()}});
 document.addEventListener('pointerdown',e=>{const p=$('#rPop');if(p&&!p.hidden&&!e.target.closest('#rPop')&&!e.target.closest('.rchip'))closeRPop()});
 $('#dFoot').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;const o=getItem(viewing);if(!o)return;const a=b.dataset.d;
-  if(a==='copy')return copyO(o);if(a==='slink')return snapLink(o);if(a==='save')return toggleSave(o);if(a==='imp')return importO(o);if(a==='au')return openAuthor(o.owner);
+  if(a==='copy')return copyO(o);if(a==='slink')return snapLink(o);if(a==='plink'){const ok=await copyText(oocUrl(o.pubBase));return toast(ok?(o.pwh?'링크를 복사했어요 · 비밀번호가 걸려 있어요':'링크를 복사했어요'):'복사가 막혔어요')}if(a==='save')return toggleSave(o);if(a==='imp')return importO(o);if(a==='au')return openAuthor(o.owner);
   if(a==='edit'){const id=viewing;closeD();return openEd(id)}
   if(a==='dup'){closeD();const n=await dupO(o);return openD(n.id)}
   if(a==='del'){if(!await ask(o.title?`‘${o.title}’을(를) 삭제할까요?`:'이 OOC를 삭제할까요?'))return;const keep={...o,pubId:'',pubBase:''};clearTimeout(roleTimer);roleTimer=null;$('#dOv').hidden=true;viewing=null;await delO(o.id);toast('삭제했어요','되돌리기',()=>putO(keep))}});
