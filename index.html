@@ -813,9 +813,9 @@ function profOutH(o,F){const all=(o.fields||[]).filter(f=>f.k==='h'?f.label.trim
     return out.join('\n')}
   const hd=l=>F.head==='h2'?`## ${l}`:F.head==='bold'?`**${l}**`:`[${l}]`;
   if(nameF&&F.name==='h')out.push(md?`# ${nameF.val.trim()}`:`[${nameF.val.trim()}]`);
-  G.forEach((g,gi)=>{const sh=[...(gi===0&&F.name==='kv'&&nameF?[nameF]:[]),...g.it.filter(f=>f.k!=='l'&&f!==nameF)],lg=g.it.filter(f=>f.k==='l');if(!sh.length&&!lg.length)return;const b=[];
-    if(sh.length)b.push(F.short==='lines'?sh.map(f=>`${md?'- ':''}${lab(f.label,F)}: ${sv(f)}`).join('\n'):sh.map(f=>`${lab(f.label,F)}: ${sv(f)}`).join(md?' · ':' / '));
-    lg.forEach(f=>b.push(`${lab(f.label,F)}:\n${lv(f)}`));
+  G.forEach((g,gi)=>{const it=[...(gi===0&&F.name==='kv'&&nameF?[nameF]:[]),...g.it.filter(f=>f!==nameF)];if(!it.length)return;const b=[];let run=[];
+    const fl=()=>{if(run.length){b.push(F.short==='lines'?run.map(f=>`${md?'- ':''}${lab(f.label,F)}: ${sv(f)}`).join('\n'):run.map(f=>`${lab(f.label,F)}: ${sv(f)}`).join(md?' · ':' / '));run=[]}};
+    it.forEach(f=>{if(f.k==='l'){fl();b.push(`${lab(f.label,F)}:\n${lv(f)}`)}else run.push(f)});fl();
     out.push((g.h?hd(lab(g.h.label,F))+'\n':'')+b.join('\n\n'))});
   return out.join('\n\n')}
 const pvOf=o=>(o.pvers&&o.pvers.length?o.pvers:[{id:'v0',name:'',fields:o.fields||[]}]);
@@ -884,9 +884,11 @@ function feHtml(fs,mode){const P=mode==='prof',nameF=fs.find(f=>f.label==='이�
     const fold=`<button type="button" class="pff" data-fe="fold" data-gk="${gk}" aria-expanded="${!fo}" aria-label="접기/펴기">▾</button>`;
     const head=gi===0?(G.length>1?`<div class="pfh pfh0">${fold}<span class="pfh0t">기본 정보</span></div>`:''):`<div class="pfh">${fold}<button type="button" class="fel feh" data-fe="menu" data-fid="${g.h.id}">${esc(g.h.label||'소제목')}<span class="felc">⌄</span></button></div>`;
     const name=gi===0&&nameF?`<div class="pfname" data-fid="${nameF.id}"><label class="pfl">이름</label>${P?`<input class="i pfval" value="${esc(nameF.val)}" placeholder="이름" maxlength="80" autocomplete="off">`:'<div class="feph"></div>'}</div>`:'';
-    const cells=sh.map(f=>feCell(f,P,lbl)).join('');
-    const longs=lg.map(f=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh">${lbl(f)}</div>${P?`<textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea>`:'<div class="feph big"></div>'}</div>${plus(gi,f.id)}`).join('');
-    return `<section class="pfg${fo?' fold':''}">${head}<div class="pfgb">${name}${cells?`<div class="pfgrid">${cells}</div>`:''}${plus(gi,(sh[sh.length-1]||(gi===0?nameF:g.h)||{}).id)}${longs}</div></section>`}).join('')}
+    const longH=f=>`<div class="pfl2" data-fid="${f.id}"><div class="pflh">${lbl(f)}</div>${P?`<textarea class="i pfval" maxlength="8000" autocomplete="off" placeholder="비워 두면 복사할 때 빠져요" aria-label="${esc(f.label)}">${esc(f.val)}</textarea>`:'<div class="feph big"></div>'}</div>`;
+    const it=g.it.filter(f=>f!==nameF);let body='',run=[];const flush=()=>{if(run.length){body+=`<div class="pfgrid">${run.map(f=>feCell(f,P,lbl)).join('')}</div>`+plus(gi,run[run.length-1].id);run=[]}};
+    it.forEach(f=>{if(f.k==='l'){flush();body+=longH(f)+plus(gi,f.id)}else run.push(f)});flush();
+    if(!it.length)body=plus(gi,(gi===0?nameF:g.h||{}).id);
+    return `<section class="pfg${fo?' fold':''}">${head}<div class="pfgb">${name}${body}</div></section>`}).join('')}
 function feCell(f,P,lbl){const c=f.k==='c',op=f.opts||[];
   if(!P)return `<div class="pfs${c?' wide':''}" data-fid="${f.id}"><div class="pflr">${lbl(f)}</div>${c?`<div class="pfch">${op.map(v=>`<span class="ecat">${esc(v)}</span>`).join('')||'<span class="fhint">보기를 정해 주세요</span>'}</div>`:'<div class="feph"></div>'}</div>`;
   const cu=c&&((f.val&&!op.includes(f.val))||pfCU.has(f.id)),no=!!(f.note&&f.note.trim())||pfNO.has(f.id);
@@ -894,7 +896,7 @@ function feCell(f,P,lbl){const c=f.k==='c',op=f.opts||[];
   +(c?`<div class="pfch">${op.map(v=>`<button type="button" class="ecat" data-pco="${esc(v)}" aria-pressed="${f.val===v}">${esc(v)}</button>`).join('')}<button type="button" class="ecat none" data-pco="@cu" aria-pressed="${cu}">직접 입력</button></div>${cu?`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" placeholder="직접 입력" aria-label="${esc(f.label)}">`:''}`
     :`<input class="i pfval" value="${esc(f.val)}" maxlength="200" autocomplete="off" aria-label="${esc(f.label)}">`)
   +(no?`<input class="i pfnote" value="${esc(f.note||'')}" maxlength="500" autocomplete="off" placeholder="설명 (복사할 때 괄호로 붙어요)" aria-label="${esc(f.label)} 설명">`:'')+`</div>`}
-const feOrder=A=>{const nameF=A.find(f=>f.label==='이름');return pfGroups(A).flatMap((g,gi)=>[...(g.h?[g.h]:[]),...(gi===0&&nameF?[nameF]:[]),...g.it.filter(f=>f.k!=='l'&&f!==nameF),...g.it.filter(f=>f.k==='l')])};
+const feOrder=A=>{const nameF=A.find(f=>f.label==='이름'&&f.k!=='h');return nameF?[nameF,...A.filter(f=>f!==nameF)]:[...A]};
 const FEC={prof:{arr:()=>pfF,set:a=>{pfF.splice(0,pfF.length,...a)},pre:()=>readPf(),render:()=>renderPf(),save:()=>{}},
   tpl:{arr:()=>tplF||[],set:a=>{tplF=a},pre:()=>{},render:()=>renderSet(),save:()=>saveTpl()}};
 var feAt=0;function feOpen(btn,html){feAt=Date.now();const m=$('#feMenu');m.innerHTML=html;m.hidden=false;const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
