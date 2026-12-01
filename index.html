@@ -175,6 +175,7 @@ select.b{background:var(--bg);padding:0 8px;max-width:9em}
 .snip .srow input{margin-top:0}
 .x{height:32px;padding:0 10px;border-radius:8px;font-size:12px;color:var(--mute);border:1px solid var(--line);flex:none}
 #bk{min-height:160px;font-size:12px;font-family:ui-monospace,monospace}
+#boot{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .2s}#boot[hidden]{display:none}#boot.out{opacity:0}.bootc{text-align:center;color:var(--mute);font-size:13px}.bootc svg{display:block;margin:0 auto 14px;border-radius:16px;animation:bootp 1.2s ease-in-out infinite alternate}@keyframes bootp{from{opacity:.55}to{opacity:1}}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 14px;display:flex;gap:12px;align-items:center;font-size:13px;max-width:92vw}
 .toast[hidden]{display:none}
 .toast button{font-weight:600;text-decoration:underline}
@@ -391,6 +392,8 @@ textarea.qmono{font-size:13px!important}
 </style>
 </head>
 <body>
+<div id="boot" hidden aria-live="polite"><div class="bootc"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141414"/><g fill="#fff"><rect x="130" y="150" width="20" height="212" rx="6"/><rect x="130" y="150" width="60" height="20" rx="6"/><rect x="130" y="342" width="60" height="20" rx="6"/><rect x="362" y="150" width="20" height="212" rx="6"/><rect x="322" y="150" width="60" height="20" rx="6"/><rect x="322" y="342" width="60" height="20" rx="6"/><rect x="180" y="215" width="150" height="14" rx="7"/><rect x="180" y="249" width="165" height="14" rx="7"/><rect x="180" y="283" width="110" height="14" rx="7"/></g></svg><p>불러오는 중…</p></div></div>
+<script>try{if(localStorage.getItem('ooc-last-uid'))document.getElementById('boot').hidden=false}catch(e){}</script>
 <header><div class="wrap">
   <div class="hrow"><h1>OOC 서랍</h1><button class="b" id="authBtn" hidden>로그인</button><button class="b nick" id="acctBtn" hidden></button><button class="b ic" id="helpBtn" aria-label="사용법">?</button><button class="b" id="openSet">설정</button><button class="b pri" id="newBtn" aria-label="새 OOC">+<span class="ntx"> 새 OOC</span></button></div>
   <p class="st" id="st"></p>
@@ -1416,7 +1419,7 @@ async function login(){if(!FB){toast('아직 로그인 설정이 안 된 파일�
 function authErr(e){const c=e&&e.code||'';if(!c||c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   toast(c==='auth/unauthorized-domain'?'이 사이트 주소가 Firebase에 등록되지 않았어요 — 가이드의 ‘승인된 도메인’ 단계를 확인해 주세요':c==='auth/operation-not-allowed'?'Firebase에서 구글 로그인이 꺼져 있어요':c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요':'로그인하지 못했어요 ('+c+')')}
 async function logout(){if(!await ask('로그아웃할까요? 이 기기에서는 계정의 OOC가 보이지 않게 돼요. 계정에 저장된 OOC는 그대로 남아요.','로그아웃'))return;
-  try{localStorage.removeItem(LK+':'+UID)}catch(_){}try{await firebase.auth().signOut()}catch(_){}$('#setOv').hidden=true;toast('로그아웃했어요')}
+  try{localStorage.removeItem(LK+':'+UID);localStorage.removeItem('ooc-last-uid')}catch(_){}try{await firebase.auth().signOut()}catch(_){}$('#setOv').hidden=true;toast('로그아웃했어요')}
 function startCloud(u){if(UID===u.uid)return;stopCloud(true);UID=u.uid;
   let cached=null;try{cached=JSON.parse(localStorage.getItem(LK+':'+UID)||'null')}catch(e){}
   if(cached){S=norm(cached);ensure()}
@@ -1467,8 +1470,10 @@ function subscribe(){let gs=false,go=false,seenO=false,lastS=null;const MO={incl
 /* ---------- 시작 ---------- */
 mode='local';
 if(CFG&&window.firebase){try{FB=firebase.initializeApp(CFG);const RK=(typeof RECAPTCHA_SITE_KEY!=='undefined'&&RECAPTCHA_SITE_KEY)||'';if(RK&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RK):RK,true)}catch(e){console.warn('App Check',e)}}fdb=firebase.firestore();try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}catch(e){console.warn(e);FB=null;fdb=null}}
-loadLocal();ensure();fixLegacy();if(mode!=='db')migQ();status();route();if(FB&&!S.seeded)setTimeout(()=>{if(mode!=='db')seedDefaults()},1500);
-if(FB){firebase.auth().onAuthStateChanged(u=>{CUR=u;if(u)startCloud(u);else stopCloud();renderAll()});firebase.auth().getRedirectResult().catch(authErr)}
+var AUTHWAIT=!!FB&&!$('#boot').hidden;function endBoot(){AUTHWAIT=false;const b=$('#boot');if(b.hidden)return;b.classList.add('out');setTimeout(()=>{b.hidden=true;b.classList.remove('out')},220)}
+if(AUTHWAIT)setTimeout(endBoot,8000);else $('#boot').hidden=true;
+loadLocal();ensure();fixLegacy();if(mode!=='db'&&!AUTHWAIT)migQ();status();route();if(FB&&!S.seeded)setTimeout(()=>{if(mode!=='db'&&!AUTHWAIT)seedDefaults()},1500);
+if(FB){firebase.auth().onAuthStateChanged(u=>{CUR=u;try{u?localStorage.setItem('ooc-last-uid',u.uid):localStorage.removeItem('ooc-last-uid')}catch(_){}if(u)startCloud(u);else stopCloud();renderAll();endBoot()});firebase.auth().getRedirectResult().catch(authErr)}
 renderAuth();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
