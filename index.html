@@ -91,7 +91,7 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
   #cols{display:inline-block}
   .lay{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start}
   #side{display:block;position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto;padding-bottom:20px}
-  .bar #cats,.bar #tags{display:none}
+  .bar #cats,#acats,.bar #tags{display:none!important}
   .list.cv{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
   .list.cv.one{max-width:760px}
 }
@@ -304,6 +304,7 @@ body.mini-on .mini{transform:none}.bar{transition:top .2s ease}body.mini-on .bar
 .ecat{flex:none;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);font-size:13px;color:var(--ink);background:var(--bg)}
 .ecat.none{color:var(--mute)}.ecat[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #eCats,#eCatAdd{display:none!important}.fsl{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.fsel{max-width:160px}.pdsec{display:flex;align-items:center;justify-content:space-between;gap:8px}.pdsec .csel{height:28px;font-size:12px}
+#acats{display:flex;flex-wrap:wrap;gap:18px;border-bottom:1px solid var(--line);margin:14px 0 4px}#acats[hidden]{display:none}#acats .chip.c{height:auto;padding:7px 0;border:0;border-radius:0;background:none;color:var(--mute);font-size:13px;border-bottom:1.5px solid transparent;margin-bottom:-1px}#acats .chip.c[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}#acats .chip.c.sys{font-size:12px}#acats .cdiv{width:1px;background:var(--line);margin:8px -6px}
 .lockb{color:var(--mute);font-size:13px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.shead h2{margin:0!important;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.shead .csel{height:30px;max-width:150px}
 .metab{display:flex;gap:8px;align-items:flex-start;margin:14px 0 8px}.metab>span{display:contents}.metab .csel{flex:none;margin-top:0}.mtag{flex:1;min-height:32px;margin-top:0;padding:2px 6px;background:none}.mtag input{flex:1;min-width:6em;border:0;background:none;font-size:13px!important;height:26px!important;outline:0;color:var(--ink)}.metab+.tsug{margin:-2px 0 8px}
@@ -541,7 +542,7 @@ function cleanO0(x){return{id:String(x.id||uid()).replace(/[^\w\-.~:@+]/g,'')||u
   vis:VIS.includes(x.vis)?x.vis:(x.pub?'link':'private'),anon:!!x.anon,pwh:String(x.pwh||'').replace(/[^0-9a-f]/g,'').slice(0,40),pubT:!!x.pubT,pubId:String(x.pubId||'').slice(0,200),pubBase:String(x.pubBase||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40),note:String(x.note??''),uses:+x.uses||0,
   roles:cleanRoles(x.roles),created:+x.created||Date.now(),updated:+x.updated||Date.now()}}
 function normPub(id,d){d=d||{};const o=normPub0(id,d);const cp=Array.isArray(d.parts)?d.parts.filter(p=>p&&typeof p==='object').slice(0,30).map(p=>({id:String(p.id||''),name:String(p.name??''),body:String(p.body??'')})):[];if(cp.length>1){o.parts=cp;o.mode=d.mode==='ser'?'ser':'ver'}o.vswap=d.vswap!==false;return o}
-function normPub0(id,d){return{id,pid:id,_pub:true,owner:String(d.owner||''),anon:!!d.anon,title:String(d.title??''),body:String(d.body??''),tags:Array.isArray(d.tags)?d.tags.map(String):[],note:String(d.note??''),roles:cleanRoles(d.roles),saves:+d.saves||0,listed:!!d.listed,locked:!!d.locked,cat:'',pinned:false,created:+d.created||+d.updated||0,updated:+d.updated||0}}
+function normPub0(id,d){return{id,pid:id,_pub:true,owner:String(d.owner||''),anon:!!d.anon,title:String(d.title??''),body:String(d.body??''),tags:Array.isArray(d.tags)?d.tags.map(String):[],note:String(d.note??''),roles:cleanRoles(d.roles),saves:+d.saves||0,listed:!!d.listed,locked:!!d.locked,cat:String(d.cat||'').slice(0,40),pinned:false,created:+d.created||+d.updated||0,updated:+d.updated||0}}
 function loadLocal(){try{S=norm(JSON.parse(localStorage.getItem(LK)||'null'))}catch(e){}}
 function saveLocal(){try{localStorage.setItem(mode==='db'&&UID?LK+':'+UID:LK,JSON.stringify(S))}catch(e){}}
 function ensure(){if(!S.sets.length){S.sets=[{name:'NPC/PC',words:['NPC','PC']},{name:'{{char}}/{{user}}',words:['{{char}}','{{user}}']}];S.active=0}S.active=Math.max(0,Math.min(S.active|0,S.sets.length-1))}
@@ -560,7 +561,7 @@ function saveSettings(){dirty=true;saveLocal();if(mode!=='db'){dirty=false;retur
 async function flush(){if(writing){again=true;return}writing=true;
   try{await setRef.set({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,pcats:S.pcats,qcats:S.qcats,qtags:S.qtags,qmig:S.qmig,ptpls:S.ptpls||null,pfields:S.pfields||null,pfmt:S.pfmt||null,qwrap:S.qwrap,pub:S.pub,nick:S.nick,wrap:S.wrap,seeded:S.seeded});writeProfile()}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'설정 저장 실패')}
   writing=false;if(again){again=false;flush()}else dirty=false}
-function writeProfile(){if(mode!=='db'||!UID)return;try{const c=pcLoad();delete c[UID];pcSave()}catch(e){}const p={nick:S.nick||'',name:S.pub.name||'',intro:S.pub.intro||''};PROF[UID]={...(PROF[UID]||{}),...p};PROF[UID]=p;fdb.doc('profiles/'+UID).set(p).catch(()=>{})}
+function writeProfile(){if(mode!=='db'||!UID)return;try{const c=pcLoad();delete c[UID];pcSave()}catch(e){}const p={nick:S.nick||'',name:S.pub.name||'',intro:S.pub.intro||'',cats:(S.cats||[]).slice(0,50)};PROF[UID]={...(PROF[UID]||{}),...p};PROF[UID]=p;fdb.doc('profiles/'+UID).set(p).catch(()=>{})}
 async function putO(o,quiet,noSync){S.oocs[o.id]=o;saveLocal();if(!quiet)renderAll();
   if(mode==='db'){try{await oocCol.doc(o.id).set(o);if(!noSync&&(o.vis!=='private'||o.pubId))await syncPub(o)}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'저장 실패')}}}
 async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderAll();
@@ -568,15 +569,16 @@ async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderA
 async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await fdb.doc('users/'+UID+'/owned/'+pid).delete().catch(()=>{})}
 /* 공개: OOC마다 pub/{무작위 ID}(--비밀번호 해시) 문서로 올라가요. 익명이면 문서에 작성자 정보가 전혀 남지 않고,
    주인 확인은 내 비공개 영역의 users/{uid}/owned/{문서 ID}로 해요. */
+async function pubCatMig(){const k='ooc-pubcat-'+UID;try{if(localStorage.getItem(k))return}catch(_){return}const L=Object.values(S.oocs).filter(o=>o.vis!=='private'&&o.pubId&&o.cat);for(const o of L){await syncPub(o)}if(L.length){profDone=true;writeProfile()}try{localStorage.setItem(k,'1')}catch(_){}}
 async function syncPub(o){BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
   const lockAll=o.vis==='all'&&!!o.pwh,want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
   try{if(old&&old!==want)await unpub(old);
     if(want){if(!profDone){profDone=true;writeProfile()}
-      const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,title:o.title,body:o.body,parts:PARTS(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
+      const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',title:o.title,body:o.body,parts:PARTS(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
       if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);await b.commit()}
       else{d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
-    if(lockAll){const t={listed:true,locked:true,anon:!!o.anon,title:o.title,body:'',parts:[],mode:'',tags:o.tags,roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
+    if(lockAll){const t={listed:true,locked:true,anon:!!o.anon,cat:o.cat||'',title:o.title,body:'',parts:[],mode:'',tags:o.tags,roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
       if(!pubT||o.pubBase!==base){if(!o.anon)t.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+base),{at:Date.now()});b.set(fdb.doc('pub/'+base),t);await b.commit();pubT=true}
       else{t.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+base).set(t,{merge:true})}}
     else if(pubT){await unpub(o.pubBase||base);pubT=false}
@@ -617,7 +619,7 @@ function filtered(){const q=F.q.trim().toLowerCase(),tq=q.startsWith('#')?q.slic
   return sortItems(viewItems().filter(o=>(!CATV()||!F.cat||(F.cat==='@none'?!o.cat:o.cat===F.cat))&&(!F.tag||o.tags.includes(F.tag))&&(V!=='mine'||!F.pin||o.pinned)
     &&(!q||(tq!==null?o.tags.some(x=>x.toLowerCase().startsWith(tq)):(allText(o)+'\n'+o.tags.join(' ')+'\n'+(o._pub?whoOf(o):'')).toLowerCase().includes(q)))))}
 function allCats(k){k=k||'ooc';const base=k==='prof'?S.pcats:k==='prompt'?S.qcats:S.cats;const s=new Set(base);Object.values(S.oocs).forEach(o=>(o.kind||'ooc')===k&&o.cat&&s.add(o.cat));return[...s]}
-const KV=()=>V==='prof'?'prof':V==='prompt'?'prompt':'ooc';const CATV=()=>V==='mine'||V==='prof'||V==='prompt';
+const KV=()=>V==='prof'?'prof':V==='prompt'?'prompt':'ooc';const CATV=()=>V==='mine'||V==='prof'||V==='prompt'||V==='author';
 
 function renderTop(){const pub=V==='browse'||V==='author'||V==='one';
   document.querySelectorAll('#dsw button,#bnav button').forEach(b=>b.setAttribute('aria-pressed',document.body.classList.contains('settab')?b.dataset.k==='set':b.dataset.k===KV()));{const nl={ooc:'새 OOC',prof:'새 프로필',prompt:'새 프롬프트'}[KV()];const nt=document.querySelector('#newBtn .ntx');if(nt)nt.textContent=' '+nl;const mn=document.querySelector('#mini [data-m=new]');if(mn)mn.textContent='+ '+nl;$('#newBtn').setAttribute('aria-label',nl)}
@@ -628,11 +630,13 @@ function renderTop(){const pub=V==='browse'||V==='author'||V==='one';
   let h='';
   if(V==='author'&&AUTH){const p=PROF[AUTH.uid]||{},nm=p.name||((p.nick||'이름 없음')+'의 OOC 서랍'),n=(AUTH.items||[]).length;
     h=`<button class="aback" data-ah="back"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>둘러보기</button><div class="ah ahu"><span class="av2">${esc((p.nick||'?').slice(0,1))}</span><div class="grow"><h2>${esc(nm)}</h2>${p.intro?`<p class="ahi">${esc(p.intro)}</p>`:''}<p class="ahc">전체 공개 OOC ${n}개</p></div></div><div class="ahbtns"><button class="b" data-ah="link">서랍 링크 복사</button>${CUR&&n?'<button class="b pri" data-ah="all">전부 저장</button>':''}</div>`}
+  if(V==='author'&&AUTH)h+=`<div class="chips acats" id="acats" hidden></div>`;
   if(V==='one')h=`<div class="ah"><button class="b ic" data-ah="home" aria-label="내 서랍으로"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><div class="grow"><p>링크로 공유받은 OOC예요.</p></div></div>`;
   $('#ahead').innerHTML=h}
+function authCats(items){const ord=((AUTH&&PROF[AUTH.uid])||{}).cats||[],s=new Set();items.forEach(o=>o.cat&&s.add(o.cat));return [...s].sort((a,b)=>{const i=ord.indexOf(a),j=ord.indexOf(b);return (i<0?999:i)-(j<0?999:j)||a.localeCompare(b)})}
 function renderFilters(){const items=viewItems();
-  const cats=CATV()?allCats(KV()):[];if(F.cat&&F.cat!=='@none'&&!cats.includes(F.cat))F.cat='';const nn=items.filter(o=>!o.cat).length;if(F.cat==='@none'&&!nn)F.cat='';const cc={};items.forEach(o=>{if(o.cat)cc[o.cat]=(cc[o.cat]||0)+1});
-  $('#cats').innerHTML=CATV()?`${V==='mine'?`<button class="chip c pinT" data-pin aria-pressed="${F.pin}" aria-label="즐겨찾기만">★</button>`:''}<button class="chip c sys" data-c="" aria-pressed="${!F.cat}">전체</button>${cats.length?'<span class="cdiv" aria-hidden="true"></span>':''}`+cats.map(c=>`<button class="chip c" data-c="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)}</button>`).join('')+(nn&&cats.length?`<span class="cdiv" aria-hidden="true"></span><button class="chip c sys" data-c="@none" aria-pressed="${F.cat==='@none'}">미분류</button>`:''):'';$('#cats').hidden=!CATV();
+  const cats=V==='author'?authCats(items):CATV()?allCats(KV()):[];if(F.cat&&F.cat!=='@none'&&!cats.includes(F.cat))F.cat='';const nn=items.filter(o=>!o.cat).length;if(F.cat==='@none'&&!nn)F.cat='';const cc={};items.forEach(o=>{if(o.cat)cc[o.cat]=(cc[o.cat]||0)+1});
+  $('#cats').innerHTML=CATV()?`${V==='mine'?`<button class="chip c pinT" data-pin aria-pressed="${F.pin}" aria-label="즐겨찾기만">★</button>`:''}<button class="chip c sys" data-c="" aria-pressed="${!F.cat}">전체</button>${cats.length?'<span class="cdiv" aria-hidden="true"></span>':''}`+cats.map(c=>`<button class="chip c" data-c="${esc(c)}" aria-pressed="${F.cat===c}">${esc(c)}</button>`).join('')+(nn&&cats.length?`<span class="cdiv" aria-hidden="true"></span><button class="chip c sys" data-c="@none" aria-pressed="${F.cat==='@none'}">미분류</button>`:''):'';$('#cats').hidden=!CATV()||V==='author';{const ac=$('#acats');if(ac){ac.innerHTML=V==='author'&&cats.length?$('#cats').innerHTML:'';ac.hidden=!(V==='author'&&cats.length)}}
   const cnt={};items.forEach(o=>o.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));const tags=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(F.tag&&!cnt[F.tag])F.tag='';
   const tagBtns=tags.map(t=>`<button class="chip t" data-g="${esc(t)}" aria-pressed="${F.tag===t}">#${esc(t)}</button>`).join('');
   $('#tags').innerHTML=(V==='mine'?'':`<button class="chip t" data-g="" aria-pressed="${!F.tag}">전체</button>`)+tagBtns;$('#tags').hidden=!tags.length;
@@ -686,7 +690,7 @@ function clearHash(){if(location.hash)history.replaceState(null,'',location.path
 function setView(v){if(v!=='mine')SEL=null;V=v;if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat='';F.tag='';viewing=null;
   if(v==='mine'||v==='saved'||v==='browse'||v==='prof'||v==='prompt')clearHash();if(v==='browse')loadBrowse();if(v==='saved')loadSaved();window.scrollTo(0,0);renderAll()}
 function route(){const h=location.hash;let m;SEL=null;
-  if((m=h.match(/^#u=([A-Za-z0-9]{6,64})$/))){V='author';loadAuthor(m[1])}
+  if((m=h.match(/^#u=([A-Za-z0-9]{6,64})$/))){V='author';F.cat='';loadAuthor(m[1])}
   else if((m=h.match(/^#o=([A-Za-z0-9]{8,64})$/))){V='one';loadOne(m[1])}
   else if((m=h.match(/^#s=([zu][A-Za-z0-9_-]+)$/))){V='one';loadSnap(m[1])}
   else if(V==='author'||V==='one')V='mine';
@@ -1045,6 +1049,7 @@ $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&
 $('#side').addEventListener('click',e=>{const v=e.target.closest('[data-v]'),c=e.target.closest('[data-c]'),g=e.target.closest('[data-g]'),au=e.target.closest('[data-au]');
   if(v)return setView(v.dataset.v);if(au)return openAuthor(au.dataset.au);
   if(c){F.cat=c.dataset.c;renderFilters();renderList()}if(g){F.tag=F.tag===g.dataset.g?'':g.dataset.g;renderFilters();renderList()}});
+$('#ahead').addEventListener('click',e=>{const b=e.target.closest('#acats [data-c]');if(b){F.cat=b.dataset.c;renderFilters();renderList()}});
 $('#cats').addEventListener('click',e=>{if(e.target.closest('[data-pin]')){F.pin=!F.pin;$('#pinOnly').setAttribute('aria-pressed',F.pin);renderFilters();renderList();return}const b=e.target.closest('[data-c]');if(b){F.cat=b.dataset.c;renderFilters();renderList()}});
 $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){F.tag=!b.dataset.g||F.tag===b.dataset.g?'':b.dataset.g;renderFilters();renderList()}});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;renderList()});
@@ -1479,12 +1484,12 @@ function subscribe(){let gs=false,go=false,seenO=false,lastS=null;const MO={incl
       if(!sn.metadata.fromCache&&!profDone){profDone=true;writeProfile()}}
     else if(!sn.metadata.fromCache&&!migrated&&(migrated=true)){if(S.snippets.length||S.cats.length||Object.keys(S.oocs).length){saveSettings();Object.values(S.oocs).forEach(o=>oocCol.doc(o.id).set(o).catch(()=>{}))}if(!S.seeded)seedDefaults()}},fail));
   unsubs.push(oocCol.onSnapshot(MO,sn=>{if(!sn.metadata.fromCache){go=true;done()}
-    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub()}return}seenO=true;
+    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig()}return}seenO=true;
     if(sn.empty&&sn.metadata.fromCache)return;if(sn.empty&&Object.keys(S.oocs).length&&!gs)return;
     const m={};sn.docs.forEach(d=>{const o=cleanO({...d.data(),id:d.id});m[o.id]=o});
     if(viewing&&roleTimer&&S.oocs[viewing])m[viewing]=S.oocs[viewing];
     S.oocs=m;saveLocal();renderAll();
-    if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub()}},fail));
+    if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig()}},fail));
   unsubs.push(fdb.collection('users/'+UID+'/saved').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{m[d.id]=d.data()});SAVED=m;if(V==='saved')loadSaved();else renderAll()},()=>{}))}
 
 /* ---------- 시작 ---------- */
