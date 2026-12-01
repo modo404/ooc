@@ -247,7 +247,7 @@ h1{white-space:nowrap}
 .impi input{margin:3px 0 0;accent-color:var(--ink);flex:none}.impi span{min-width:0;display:flex;flex-direction:column}.impi b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.impi small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .impm{display:flex;flex-wrap:wrap;gap:6px 14px}.mapi{display:inline-flex;align-items:center;gap:6px;font-size:12px}.mapi code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:12px}.mapi span{color:var(--mute)}.mapi select{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:12px;padding:0 4px;color:var(--ink)}
 #selVis{min-width:120px;width:auto;padding-right:28px}
-#qOv .i,#pfOv .i,#pfOv .pfval{font-size:14px}#qOv input.i,#pfOv input.i{height:36px}#qOv textarea.i:not(.qmono),#pfOv textarea{font-size:14px;line-height:1.65}.sheet input::placeholder,.sheet textarea::placeholder{font-size:13px}.qmono::placeholder{font-family:inherit}
+#qOv .i,#pfOv .i,#pfOv .pfval{font-size:13px}#qOv input.i,#pfOv input.i{height:34px}#qOv textarea.i:not(.qmono),#pfOv textarea{font-size:13px;line-height:1.6}#pfOv textarea,#qCells textarea{resize:none;overflow:hidden;max-height:60vh}#pfOv textarea.agx,#qCells textarea.agx{overflow-y:auto}.sheet input::placeholder,.sheet textarea::placeholder{font-size:13px}.qmono::placeholder{font-family:inherit}
 #edOv .i{font-size:14px}#edOv input.i{height:36px}#edOv textarea.i{font-size:14px;line-height:1.65}#edOv .i::placeholder,#edOv .tagbox input::placeholder{font-size:13px}
 #edOv .tagbox input{font-size:14px}#edOv #eNote{font-size:13px}#edOv .chk{font-size:13px}#edOv .ewp{font-size:12px}
 .tl{width:auto!important;min-width:30px;white-space:nowrap;margin-right:4px}
@@ -351,7 +351,7 @@ textarea.qmono{font-size:13px!important}
 .pfadd{border:1px dashed var(--line);border-radius:8px;font-size:12px;color:var(--mute);min-height:34px;align-self:end;height:34px}
 .pfl2{margin-top:14px}.pflh{display:flex;align-items:center;gap:4px;margin-bottom:5px}
 .pflh .pflab{font-size:13px;font-weight:600;color:var(--ink)}
-.pfl2 textarea.i{min-height:84px}
+.pfl2 textarea.i{min-height:76px}
 .qtp{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;text-align:left}.qtp:hover{border-color:var(--ink)}
 .qtg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.qtg2 .qtp{margin-top:0;min-height:68px}.qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
 .qtp b{font-size:14px}.qtp small{font-size:12px;color:var(--mute);margin-top:2px}
@@ -868,7 +868,7 @@ $('#ptOv').addEventListener('click',e=>{if(e.target===$('#ptOv')||e.target.close
 function openPf(id,tid){pfId=id;pfNO=new Set();pfCU=new Set();const o=id?S.oocs[id]:null,T=ptpls(),tp=T.find(t=>t.id===tid)||T[0];pfFmtV=o?(o.fmt||''):(tp.fmt||'');pfV=o?pvOf(o).map(v=>({...v,fields:v.fields.map(cpF)})):[{id:uid(),name:'',fields:tp.fields.map(f=>({...cpF(f),id:uid(),val:''}))}];pfVi=o?pvIdx(o):0;pfF=pfV[pfVi].fields;pfMemo=o?o.note:'';
   pfV.forEach(v=>{if(!v.fields.some(f=>f.label==='이름'))v.fields.unshift({id:uid(),label:'이름',k:'s',val:''})});pfCat=o?o.cat:'';$('#pfT').textContent=o?'프로필 편집':'새 프로필';renderPf();$('#pfOv').hidden=false;setTimeout(()=>{const n=$('#pfBody .pfname input');if(n&&!id)n.focus()},50)}
 function readPf(){const m=$('#pfMemo');if(m)pfMemo=m.value;const vn=$('#pfVName');if(vn&&pfV[pfVi])pfV[pfVi].name=vn.value;document.querySelectorAll('#pfBody [data-fid]').forEach(el=>{const f=pfF.find(x=>x.id===el.dataset.fid);if(!f)return;const l=el.querySelector('.pflab'),v=el.querySelector('.pfval'),nt=el.querySelector('.pfnote');if(l)f.label=l.value;if(v)f.val=v.value;if(nt)f.note=nt.value})}
-function renderPf(){$('#pfCatW').innerHTML=catSelHtml('prof',pfCat,'pfCatSel');const nameF=pfF.find(f=>f.label==='이름'),G=pfGroups(pfF);
+function renderPf(){setTimeout(()=>agrowAll($('#pfBody')),0);$('#pfCatW').innerHTML=catSelHtml('prof',pfCat,'pfCatSel');const nameF=pfF.find(f=>f.label==='이름'),G=pfGroups(pfF);
   $('#pfBody').innerHTML=`
   <label class="f">한 줄 메모 <span class="fhint">목록에서 구분용으로 보여요 · 복사되지 않아요</span><input class="i" id="pfMemo" value="${esc(pfMemo)}" maxlength="80" placeholder="예: 판타지 AU용 / 영어 버전 있음" autocomplete="off"></label>
   <div class="pvbar"><div class="pvtabs" role="tablist" aria-label="버전">${pfV.map((v,i)=>`<button type="button" role="tab" data-pvi="${i}" aria-selected="${i===pfVi}">${esc(v.name||(pfV.length>1?'버전 '+(i+1):'기본'))}</button>`).join('')}<button type="button" class="pvadd" data-pf="addv">+ 버전</button></div></div>
@@ -889,6 +889,9 @@ function feHtml(fs,mode){const P=mode==='prof',nameF=fs.find(f=>f.label==='이�
     it.forEach(f=>{if(f.k==='l'){flush();body+=longH(f)+plus(gi,f.id)}else run.push(f)});flush();
     if(!it.length)body=plus(gi,(gi===0?nameF:g.h||{}).id);
     return `<section class="pfg${fo?' fold':''}">${head}<div class="pfgb">${name}${body}</div></section>`}).join('')}
+function agrow(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';const mx=innerHeight*0.6,h=t.scrollHeight+2;t.style.height=Math.min(h,mx)+'px';t.classList.toggle('agx',h>mx)}
+function agrowAll(root){root&&root.querySelectorAll('textarea').forEach(agrow)}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#pfBody,#qCells'))agrow(e.target)});
 function feCell(f,P,lbl){const c=f.k==='c',op=f.opts||[];
   if(!P)return `<div class="pfs${c?' wide':''}" data-fid="${f.id}"><div class="pflr">${lbl(f)}</div>${c?`<div class="pfch">${op.map(v=>`<span class="ecat">${esc(v)}</span>`).join('')||'<span class="fhint">보기를 정해 주세요</span>'}</div>`:'<div class="feph"></div>'}</div>`;
   const cu=c&&((f.val&&!op.includes(f.val))||pfCU.has(f.id)),no=!!(f.note&&f.note.trim())||pfNO.has(f.id);
@@ -976,7 +979,7 @@ $('#qTagSug').addEventListener('click',e=>{const b=e.target.closest('[data-qg]')
 function openQ(id,tpl){qId=id;const o=id?S.oocs[id]:null;qC=o?o.cells.map(c=>({...c})):(QTPL[tpl]||QTPL.one).map(c=>({id:uid(),name:c.name,body:''}));qCat=o?o.cat:(F.cat&&F.cat!=='@none'?F.cat:'');qTags=o?[...o.tags]:({char:['인물'],unote:['유저노트'],mem:['기억']}[tpl]||(F.tag?[F.tag]:[]));{const bk=tpl==='unote'||tpl==='mem';$('#qTitle').placeholder=bk?'예: ○○ 대화방':'예: 서윤 기본';$('#qMemo').placeholder=bk?'예: 캐릭터 이름 · 백업한 시점':'예: 겨울 교복 / NAI용'}$('#qTagIn').value='';renderQTags();
   $('#qT').textContent=o?'프롬프트 편집':'새 프롬프트';$('#qTitle').value=o?o.title:'';$('#qMemo').value=o?o.note:'';renderQ();$('#qOv').hidden=false}
 function readQ(){document.querySelectorAll('#qCells [data-ci]').forEach(d=>{const c=qC[+d.dataset.ci];if(!c)return;c.name=d.querySelector('.epname').value;c.body=d.querySelector('textarea').value})}
-function renderQ(){$('#qCats').innerHTML=catSelHtml('prompt',qCat,'qCatSel');
+function renderQ(){setTimeout(()=>agrowAll($('#qCells')),0);$('#qCats').innerHTML=catSelHtml('prompt',qCat,'qCatSel');
   $('#qCells').innerHTML=qC.map((c,i)=>`<div class="epart" data-ci="${i}"><div class="eph"><input class="epname" value="${esc(c.name)}" placeholder="칸 이름" maxlength="40" autocomplete="off" aria-label="칸 ${i+1} 이름"><button type="button" class="pic" data-q="up" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" class="pic" data-q="down" aria-label="아래로"${i<qC.length-1?'':' disabled'}>↓</button><button type="button" class="pic" data-q="del" aria-label="칸 ${i+1} 지우기"${qC.length>1?'':' disabled'}>×</button></div><textarea class="i${/[가-힣]/.test(c.body)?'':' qmono'}" maxlength="20000" autocomplete="off" spellcheck="false" placeholder="프롬프트">${esc(c.body)}</textarea></div>`).join('')+`<button type="button" class="b" data-q="add" style="margin-top:8px">+ 칸 추가</button>`}
 $('#qOv').addEventListener('click',async e=>{const c=e.target.closest('[data-pc]');if(c){readQ();qCat=c.dataset.pc;renderQ();return}
   const b=e.target.closest('[data-q]');if(!b)return;readQ();const a=b.dataset.q,i=+((b.closest('[data-ci]')||{}).dataset?.ci??-1);
