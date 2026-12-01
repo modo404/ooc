@@ -308,7 +308,7 @@ body.mini-on .mini{transform:none}.bar{transition:top .2s ease}body.mini-on .bar
 .warnb{color:#b25a00;font-size:13px}.wmk{color:#b25a00;font-size:12px;margin-right:4px}.ewarn{display:flex;align-items:center;gap:6px;margin-top:8px}.ewarn .i{flex:1}.wic{color:#b25a00;font-size:15px;flex:none}#eWarnRow{margin-top:8px}
 .ewarn[hidden],.wpre[hidden],#eWarnRow[hidden],#eWarnAdd[hidden]{display:none!important}
 .wpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wpre .ecat{height:28px;font-size:12px}
-.wgate{margin:10px 0 4px}.wgt{display:flex;gap:10px;align-items:flex-start;background:#fff6e8;border:1px solid #f0d5a8;border-radius:10px;padding:10px 12px;color:#5a3a00}.wgt b{font-size:13px;display:block}.wgt p{margin:2px 0 0;font-size:13px;line-height:1.5;color:#5a3a00}.wgate .b{margin-top:10px;width:100%}.gated{display:none!important}
+.wgate{margin:14px 0 4px}.wg2{background:var(--soft);border-radius:10px;padding:18px 16px;text-align:center}.wg2h{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600}.wg2 p{margin:6px 0 14px;font-size:13px;color:var(--mute);line-height:1.55}.wg2 .b{height:34px;padding:0 16px}.wpill{color:#b25a00!important;background:#fff6e8;border-radius:10px;padding:0 8px;font-size:11px;line-height:18px}.wgt{display:flex;gap:10px;align-items:flex-start;background:#fff6e8;border:1px solid #f0d5a8;border-radius:10px;padding:10px 12px;color:#5a3a00}.wgt b{font-size:13px;display:block}.wgt p{margin:2px 0 0;font-size:13px;line-height:1.5;color:#5a3a00}.wgate .b{margin-top:10px;width:100%}.gated{display:none!important}
 .lockb{color:var(--mute);font-size:13px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.shead h2{margin:0!important;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.shead .csel{height:30px;max-width:150px}
 .metab{display:flex;gap:8px;align-items:flex-start;margin:14px 0 8px}.metab>span{display:contents}.metab .csel{flex:none;margin-top:0}.mtag{flex:1;min-height:32px;margin-top:0;padding:2px 6px;background:none}.mtag input{flex:1;min-width:6em;border:0;background:none;font-size:13px!important;height:26px!important;outline:0;color:var(--ink)}.metab+.tsug{margin:-2px 0 8px}
@@ -420,9 +420,9 @@ textarea.qmono{font-size:13px!important}
 <div class="ov" id="dOv" hidden><div class="sheet" role="dialog" aria-labelledby="dT">
   <div class="meta" id="dMeta"></div>
   <h2 id="dT" style="margin-top:4px"></h2>
-  <div class="wgate" id="dWarn" hidden></div>
   <div class="note" id="dNote" hidden></div>
   <div id="dRoles"></div>
+  <div class="wgate" id="dWarn" hidden></div>
   <div class="sec" id="dPrevSec">미리보기</div>
   <div class="prev" id="dPrev"></div>
   <div class="foot" id="dFoot"></div>
@@ -1106,7 +1106,8 @@ function renderD(){const o=getItem(viewing);if(!o)return closeD();const sl=slots
   $('#dT').innerHTML=tokHtml(o,o.title||'');$('#dT').hidden=!o.title;
   $('#dNote').hidden=!o.note;$('#dNote').innerHTML=o.note?`<b>코멘트</b>${esc(o.note)}`:'';
   $('#dRoles').innerHTML=sl.length&&!o.gone?`<div class="rchips">${sl.map(n=>{const w=word(o,n);return `<button type="button" class="rchip${w?'':' miss'}" data-rn="${n}" aria-label="인물${n}: ${esc(w||'비어 있음')}, 바꾸기"><small>${n}</small><span>${esc(w||'비어 있음')}</span></button>`}).join('')}<span class="sp"></span>${sl.length>1?`<button type="button" class="b ic rswap" id="dSwap" aria-label="${sl.length===2?'맞바꾸기':'돌리기'}" title="${sl.length===2?'맞바꾸기':'돌리기'}">${IC_SWAP}</button>`:''}</div><div class="rpop" id="rPop" hidden></div>`:'';
-  const gate=o._pub&&o.warn&&!WACK.has(o.id);$('#dWarn').hidden=!o.warn;$('#dWarn').innerHTML=o.warn?`<div class="wgt"><span class="wic">⚠</span><div><b>주의</b><p>${esc(o.warn)}</p></div></div>${gate?'<button type="button" class="b pri" id="dWarnOk">확인하고 보기</button>':''}`:'';
+  const gate=!!(o._pub&&o.warn&&!WACK.has(o.id));$('#dWarn').hidden=!gate;$('#dWarn').innerHTML=gate?`<div class="wg2"><div class="wg2h"><span class="wic">⚠</span>주의 문구가 있는 OOC예요</div><p>${esc(o.warn)}</p><button type="button" class="b" id="dWarnOk">확인하고 보기</button></div>`:'';
+  if(o.warn&&!gate)$('#dMeta').insertAdjacentHTML('beforeend',`<span class="wpill" title="주의 문구">⚠ ${esc(o.warn)}</span>`);
   renderPrev();['dNote','dRoles','dPrevSec','dPrev'].forEach(k=>$('#'+k).classList.toggle('gated',gate));
   let f='';
   if(!o._pub)f=`<button class="b dng" data-d="del">삭제</button><span class="gap"></span>${mode==='db'&&o.vis!=='private'&&o.pubBase?'<button class="b" data-d="plink">링크 복사</button>':'<button class="b" data-d="slink">링크로 보내기</button>'}<button class="b" data-d="edit">편집</button><button class="b pri" data-d="copy">복사</button>`;
