@@ -306,6 +306,7 @@ body.mini-on .mini{transform:none}.bar{transition:top .2s ease}body.mini-on .bar
 #eCats,#eCatAdd{display:none!important}.fsl{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.fsel{max-width:160px}.pdsec{display:flex;align-items:center;justify-content:space-between;gap:8px}.pdsec .csel{height:28px;font-size:12px}
 #acats{display:flex;flex-wrap:wrap;gap:18px;border-bottom:1px solid var(--line);margin:14px 0 4px}#acats[hidden]{display:none}#acats .chip.c{height:auto;padding:7px 0;border:0;border-radius:0;background:none;color:var(--mute);font-size:13px;border-bottom:1.5px solid transparent;margin-bottom:-1px}#acats .chip.c[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}#acats .chip.c.sys{font-size:12px}#acats .cdiv{width:1px;background:var(--line);margin:8px -6px}
 .warnb{color:#b25a00;font-size:13px}.wmk{color:#b25a00;font-size:12px;margin-right:4px}.ewarn{display:flex;align-items:center;gap:6px;margin-top:8px}.ewarn .i{flex:1}.wic{color:#b25a00;font-size:15px;flex:none}#eWarnRow{margin-top:8px}
+.wpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wpre .ecat{height:28px;font-size:12px}
 .wgate{margin:10px 0 4px}.wgt{display:flex;gap:10px;align-items:flex-start;background:#fff6e8;border:1px solid #f0d5a8;border-radius:10px;padding:10px 12px;color:#5a3a00}.wgt b{font-size:13px;display:block}.wgt p{margin:2px 0 0;font-size:13px;line-height:1.5;color:#5a3a00}.wgate .b{margin-top:10px;width:100%}.gated{display:none!important}
 .lockb{color:var(--mute);font-size:13px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.shead h2{margin:0!important;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.shead .csel{height:30px;max-width:150px}
@@ -444,7 +445,7 @@ textarea.qmono{font-size:13px!important}
     <p class="hint" id="eVisHint" style="margin:6px 0 8px"></p>
     <div class="crow" id="ePwRow"><input class="i" id="ePw" type="password" autocomplete="new-password" placeholder="비밀번호 (선택)" aria-label="이 OOC 비밀번호"><button class="b" type="button" id="ePwClr" hidden>비밀번호 해제</button></div>
     <div class="crow" id="eOptRow"><label class="chk" style="margin:0;flex:1"><input type="checkbox" id="eAnon"> 익명으로 올리기</label><button class="b" type="button" id="eLink">이 OOC 링크 복사</button></div>
-    <div id="eWarnRow" hidden><button type="button" class="lnk" id="eWarnAdd">+ 주의 문구 붙이기</button><div class="ewarn" id="eWarnBox" hidden><span class="wic" aria-hidden="true">⚠</span><input class="i" id="eWarn" maxlength="120" autocomplete="off" placeholder="예: 유혈 묘사, 수위 높음, 스포일러" aria-label="주의 문구"><button type="button" class="pic" id="eWarnX" aria-label="주의 문구 지우기">×</button></div></div>
+    <div id="eWarnRow" hidden><button type="button" class="lnk" id="eWarnAdd">+ 주의 문구 붙이기</button><div class="ewarn" id="eWarnBox" hidden><span class="wic" aria-hidden="true">⚠</span><input class="i" id="eWarn" maxlength="120" autocomplete="off" placeholder="예: 유혈 묘사, 수위 높음, 스포일러" aria-label="주의 문구"><button type="button" class="pic" id="eWarnX" aria-label="주의 문구 지우기">×</button></div><div class="wpre" id="eWarnPre" hidden></div></div>
   </div>
   <div class="foot"><button class="b" id="eCancel">취소</button><button class="b pri" id="eSave">저장</button></div>
 </div></div>
@@ -1172,8 +1173,12 @@ function renderVis(){const can=mode==='db';
   $('#eVisHint').textContent=!can?(FB?'로그인하지 않아도 저장한 뒤 카드를 눌러 「링크로 보내기」로 나눌 수 있어요(보낸 순간의 내용이 링크에 담겨요). 공개·비밀번호·둘러보기는 로그인하면 쓸 수 있어요.':'공개 기능은 로그인 설정이 된 버전에서 쓸 수 있어요.'):eVisVal==='private'?'나만 볼 수 있어요.':eVisVal==='link'?'링크를 받은 사람만 볼 수 있어요. 둘러보기와 내 공개 서랍에는 나오지 않아요. 익명으로 올리면 작성자 정보가 남지 않아요.':'링크로도 보이고, 둘러보기와 내 공개 서랍에도 올라가요. 익명으로 올리면 작성자 정보가 남지 않아요.';
   const has=!!(editing&&S.oocs[editing]&&S.oocs[editing].pwh)&&!eClearPw;
   $('#ePwRow').hidden=!(can&&eVisVal!=='private');$('#ePw').placeholder=has?'비밀번호 설정됨 · 바꾸려면 새로 입력':'비밀번호 (선택, 4글자 이상)';$('#ePwClr').hidden=!has;
-  $('#eOptRow').hidden=!(can&&eVisVal!=='private');$('#eWarnRow').hidden=!(can&&eVisVal!=='private');const wv=$('#eWarn').value.trim()||eWarnOpen;$('#eWarnBox').hidden=!wv;$('#eWarnAdd').hidden=!!wv}
-var eWarnOpen=false;
+  $('#eOptRow').hidden=!(can&&eVisVal!=='private');$('#eWarnRow').hidden=!(can&&eVisVal!=='private');const wv=$('#eWarn').value.trim()||eWarnOpen;$('#eWarnBox').hidden=!wv;$('#eWarnPre').hidden=!wv;$('#eWarnAdd').hidden=!!wv;renderWarnPre()}
+var eWarnOpen=false;const WPRE=['성적 묘사 (R18)','성적 암시 (R15)','유혈·폭력','고어·신체 훼손','사망 소재','자해·자살 언급','학대 소재','약물·음주','공포','스포일러','불쾌할 수 있는 소재'];
+const wSplit=v=>v.split(/\s*[,，]\s*/).map(x=>x.trim()).filter(Boolean);
+function renderWarnPre(){const cur=wSplit($('#eWarn').value);$('#eWarnPre').innerHTML=WPRE.map(w=>`<button type="button" class="ecat" data-wp="${esc(w)}" aria-pressed="${cur.includes(w)}">${esc(w)}</button>`).join('')}
+$('#eWarnPre').addEventListener('click',e=>{const b=e.target.closest('[data-wp]');if(!b)return;const w=b.dataset.wp,cur=wSplit($('#eWarn').value),i=cur.indexOf(w);if(i>=0)cur.splice(i,1);else cur.push(w);$('#eWarn').value=cur.join(', ').slice(0,120);renderWarnPre()});
+$('#eWarn').addEventListener('input',renderWarnPre);
 $('#eWarnAdd').addEventListener('click',()=>{eWarnOpen=true;renderVis();$('#eWarn').focus()});
 $('#eWarnX').addEventListener('click',()=>{$('#eWarn').value='';eWarnOpen=false;renderVis()});
 $('#eVis').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(b&&!b.disabled){eVisVal=b.dataset.vis;renderVis()}});
