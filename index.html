@@ -106,9 +106,9 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 .li .ltags{font-size:11px;color:var(--mute);max-width:28%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .li .acts{margin:0}.li .pin{margin:0}
 @media(max-width:600px){.li .ltags{display:none}}
-.lock{max-width:340px;margin:40px auto;text-align:center}
+.lock{max-width:340px;width:100%;margin:28px auto;text-align:center;border:1px solid var(--line);border-radius:16px;padding:26px 22px 20px;box-sizing:border-box}.lkic{width:44px;height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--ink)}.lkt{font-size:17px;margin:0 0 4px;line-height:1.4}.lktg{font-size:12px;color:var(--mute);margin-bottom:4px}.lock .wgt{text-align:left;margin:14px 0 0}.lock form{margin-top:16px}.lkm{font-size:12px;margin:10px 0 0!important}.lkm.bad{color:#c33!important}
 .lock p{color:var(--mute);margin:0 0 12px}
-.lock form{display:flex;gap:6px}.lock input{flex:1}
+.lock form{display:flex;flex-direction:column;gap:8px}.lock form .i,.lock form .b{height:42px;width:100%;box-sizing:border-box}.lock form .b{justify-content:center}.lock input{flex:1}
 main{padding:14px 0 40px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;align-items:start}
 .card{position:relative;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
@@ -672,7 +672,7 @@ function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:
   if(V==='saved')return CUR?w('저장한 OOC가 없어요','둘러보기에서 마음에 드는 OOC의 「저장」을 눌러 보세요.','<button class="b" data-a="go-browse">둘러보기</button>'):w('로그인이 필요해요','로그인하면 둘러보기에서 저장한 OOC를 여기서 모아 볼 수 있어요.','<button class="b pri" data-a="login">구글로 로그인</button>');
   if(V==='browse')return BROWSE===null?w('불러오는 중…',''):w('아직 전체 공개된 OOC가 없어요','편집 화면에서 「전체 공개」로 올리면 여기에 보여요.');
   if(V==='author')return AUTH&&AUTH.loading?w('불러오는 중…',''):w('공개된 OOC가 없어요','이 사람이 전체 공개로 올린 OOC가 아직 없어요.');
-  if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return `<div class="lock" style="grid-column:1/-1">${ONE.warn?`<div class="wgt" style="margin-bottom:14px;text-align:left"><span class="wic">⚠</span><div><b>주의</b><p>${esc(ONE.warn)}</p></div></div>`:''}<p>${ONE.bad?'비밀번호가 맞지 않거나 OOC가 내려갔어요.':'비밀번호가 걸린 OOC예요. 받은 비밀번호를 넣어 주세요.'}</p><form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri">열기</button></form></div>`;
+  if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return `<div class="lock" style="grid-column:1/-1"><div class="lkic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>${ONE.title?`<h2 class="lkt">${esc(ONE.title)}</h2>`:'<h2 class="lkt">비밀번호가 걸린 OOC</h2>'}${ONE.tags&&ONE.tags.length?`<div class="lktg">${ONE.tags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}${ONE.warn?`<div class="wgt"><span class="wic">⚠</span><div><b>주의</b><p>${esc(ONE.warn)}</p></div></div>`:''}<form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri">열기</button></form><p class="lkm${ONE.bad?' bad':''}">${ONE.bad?'비밀번호가 맞지 않거나 OOC가 내려갔어요.':'받은 비밀번호를 넣으면 내용이 열려요.'}</p></div>`;
     return w('OOC를 찾을 수 없어요',ONE.err||'링크가 잘렸거나 내려간 OOC예요.')}return''}
 function renderList(){renderMore();if(V==='prof'||V==='prompt')return renderPQ();const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
   if(!viewItems().length){$('#list').innerHTML=emptyHtml();const f=$('#pwForm');if(f)bindPw(f);return}
@@ -771,14 +771,14 @@ async function snapLink(o){const url=location.origin+location.pathname+'#s='+awa
   toast(ok?(url.length>6000?'링크를 복사했어요 · 길어서 일부 메신저에서 잘릴 수 있어요':'링크를 복사했어요 · 지금 내용이 그대로 담겨요'):'복사가 막혔어요')}
 async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid,err:'이 파일에는 로그인 설정이 없어요.'};return renderAll()}
   try{let id=pid,sn=await fdb.doc('pub/'+pid).get();
-    let tw='';if(sn.exists&&sn.data().locked){tw=String(sn.data().warn||'');sn={exists:false}}
+    let tw='',tt='',tg=[];if(sn.exists&&sn.data().locked){const td=sn.data();tw=String(td.warn||'');tt=String(td.title||'');tg=Array.isArray(td.tags)?td.tags.map(String).slice(0,10):[];sn={exists:false}}
     if(!sn.exists){let h='';try{h=sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){}if(h){id=pid+'--'+h;sn=await fdb.doc('pub/'+id).get()}}
-    if(!sn.exists){ONE={pid,need:true,warn:tw};return renderAll()}
+    if(!sn.exists){ONE={pid,need:true,warn:tw,title:tt,tags:tg};return renderAll()}
     const it=normPub(id,sn.data());PUB[id]=it;ONE={pid,item:it};await fetchProfiles([it.owner]);renderAll();openD(id)}
   catch(e){ONE={pid,err:'불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'};renderAll()}}
 function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.preventDefault();const v=$('#pwIn').value.trim();if(!v||!ONE)return;
   const pid=ONE.pid,h=await sha(pid+':'+v);
-  const w=ONE.warn||'';try{const sn=await fdb.doc('pub/'+pid+'--'+h).get();if(!sn.exists){ONE={pid,need:true,bad:true,warn:w};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}if(w)wAck(pid+'--'+h);loadOne(pid)}catch(_){ONE={pid,need:true,bad:true,warn:w};renderAll()}})}
+  const w=ONE.warn||'',tt=ONE.title||'',tg=ONE.tags||[];try{const sn=await fdb.doc('pub/'+pid+'--'+h).get();if(!sn.exists){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}if(w)wAck(pid+'--'+h);loadOne(pid)}catch(_){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};renderAll()}})}
 /* 저장함 OOC 내용은 10분 동안 기기에 기억해요 */
 const SCKEY='ooc-saved-v1',SCTTL=10*60*1000;
 async function loadSaved(){if(!fdb)return;let sc={};try{sc=JSON.parse(localStorage.getItem(SCKEY)||'{}')||{}}catch(e){}const now=Date.now();
