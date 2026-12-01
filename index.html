@@ -1176,7 +1176,7 @@ function renderVis(){const can=mode==='db';
   const has=!!(editing&&S.oocs[editing]&&S.oocs[editing].pwh)&&!eClearPw;
   $('#ePwRow').hidden=!(can&&eVisVal!=='private');$('#ePw').placeholder=has?'비밀번호 설정됨 · 바꾸려면 새로 입력':'비밀번호 (선택, 4글자 이상)';$('#ePwClr').hidden=!has;
   $('#eOptRow').hidden=!(can&&eVisVal!=='private');$('#eWarnRow').hidden=!(can&&eVisVal!=='private');const wv=$('#eWarn').value.trim()||eWarnOpen;$('#eWarnBox').hidden=!wv;$('#eWarnPre').hidden=!wv;$('#eWarnAdd').hidden=!!wv;renderWarnPre()}
-var eWarnOpen=false;const WPRE=['성적 묘사 (R18)','성적 암시 (R15)','유혈·폭력','고어·신체 훼손','사망 소재','자해·자살 언급','학대 소재','약물·음주','공포','스포일러','불쾌할 수 있는 소재'];
+var eWarnOpen=false;const WPRE=['성적 묘사 (R18)','성적 암시 (R15)','유혈','폭력','사망 소재','약물','공포','스포일러','불쾌할 수 있는 소재'];
 const wSplit=v=>v.split(/\s*[,，]\s*/).map(x=>x.trim()).filter(Boolean);
 function renderWarnPre(){const cur=wSplit($('#eWarn').value);$('#eWarnPre').innerHTML=WPRE.map(w=>`<button type="button" class="ecat" data-wp="${esc(w)}" aria-pressed="${cur.includes(w)}">${esc(w)}</button>`).join('')}
 $('#eWarnPre').addEventListener('click',e=>{const b=e.target.closest('[data-wp]');if(!b)return;const w=b.dataset.wp,cur=wSplit($('#eWarn').value),i=cur.indexOf(w);if(i>=0)cur.splice(i,1);else cur.push(w);$('#eWarn').value=cur.join(', ').slice(0,120);renderWarnPre()});
