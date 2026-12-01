@@ -534,6 +534,8 @@ function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[]
   if(Array.isArray(j.snippets))o.snippets=j.snippets.filter(v=>v&&typeof v==='object').map(v=>({id:String(v.id||uid()),label:String(v.label??''),key:String(v.key??''),text:String(v.text??'')}));
   if(Array.isArray(j.cats))o.cats=[...new Set(j.cats.map(String).filter(Boolean))];
   (Array.isArray(j.oocs)?j.oocs:Object.values(j.oocs||{})).forEach(x=>{if(x&&typeof x==='object'){const c=cleanO(x);o.oocs[c.id]=c}});return o}
+/* 남의 OOC: 인물1·2는 보는 사람 기본값(NPC/PC 등), 인물3부터는 작성자가 정한 대로 */
+function pubRoles(src){const r=cleanRoles(src);delete r['1'];delete r['2'];return r}
 function cleanRoles(src){const roles={};if(src&&typeof src==='object')for(const k in src){const r=src[k];if(/^\d{1,2}$/.test(k)&&r&&typeof r==='object')roles[k]={src:String(r.src??''),val:String(r.val??'')}}return roles}
 function cleanO(x){const o=cleanO1(x);o.kind=x.kind==='prof'||x.kind==='prompt'?x.kind:'ooc';
   if(o.kind!=='ooc'){o.vis='private';o.parts=[];o.mode=''}
@@ -548,7 +550,7 @@ function cleanO0(x){return{id:String(x.id||uid()).replace(/[^\w\-.~:@+]/g,'')||u
   vis:VIS.includes(x.vis)?x.vis:(x.pub?'link':'private'),anon:!!x.anon,pwh:String(x.pwh||'').replace(/[^0-9a-f]/g,'').slice(0,40),pubT:!!x.pubT,warn:String(x.warn||'').slice(0,120),pubId:String(x.pubId||'').slice(0,200),pubBase:String(x.pubBase||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40),note:String(x.note??''),uses:+x.uses||0,
   roles:cleanRoles(x.roles),created:+x.created||Date.now(),updated:+x.updated||Date.now()}}
 function normPub(id,d){d=d||{};const o=normPub0(id,d);const cp=Array.isArray(d.parts)?d.parts.filter(p=>p&&typeof p==='object').slice(0,30).map(p=>({id:String(p.id||''),name:String(p.name??''),body:String(p.body??'')})):[];if(cp.length>1){o.parts=cp;o.mode=d.mode==='ser'?'ser':'ver'}o.vswap=d.vswap!==false;return o}
-function normPub0(id,d){return{id,pid:id,_pub:true,owner:String(d.owner||''),anon:!!d.anon,title:String(d.title??''),body:String(d.body??''),tags:Array.isArray(d.tags)?d.tags.map(String):[],note:String(d.note??''),roles:cleanRoles(d.roles),saves:+d.saves||0,listed:!!d.listed,locked:!!d.locked,warn:String(d.warn||'').slice(0,120),cat:String(d.cat||'').slice(0,40),pinned:false,created:+d.created||+d.updated||0,updated:+d.updated||0}}
+function normPub0(id,d){return{id,pid:id,_pub:true,owner:String(d.owner||''),anon:!!d.anon,title:String(d.title??''),body:String(d.body??''),tags:Array.isArray(d.tags)?d.tags.map(String):[],note:String(d.note??''),roles:pubRoles(d.roles),saves:+d.saves||0,listed:!!d.listed,locked:!!d.locked,warn:String(d.warn||'').slice(0,120),cat:String(d.cat||'').slice(0,40),pinned:false,created:+d.created||+d.updated||0,updated:+d.updated||0}}
 function loadLocal(){try{S=norm(JSON.parse(localStorage.getItem(LK)||'null'))}catch(e){}}
 function saveLocal(){try{localStorage.setItem(mode==='db'&&UID?LK+':'+UID:LK,JSON.stringify(S))}catch(e){}}
 function ensure(){if(!S.sets.length){S.sets=[{name:'NPC/PC',words:['NPC','PC']},{name:'{{char}}/{{user}}',words:['{{char}}','{{user}}']}];S.active=0}S.active=Math.max(0,Math.min(S.active|0,S.sets.length-1))}
@@ -764,7 +766,7 @@ async function packO(o){const p=PARTS(o);const d={v:1,t:o.title||'',g:o.tags||[]
   return 'u'+b64u(raw)}
 async function unpackO(s){const k=s[0],u=ub64(s.slice(1));let raw=u;if(k==='z')raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(k!=='u')throw new Error('bad');return JSON.parse(new TextDecoder().decode(raw))}
 function snapItem(d){const parts=Array.isArray(d.p)?d.p.slice(0,30).map((x,i)=>({id:'s'+i,name:String((x&&x[0])||'').slice(0,60),body:String((x&&x[1])||'').slice(0,20000)})):[];
-  return{...normPub('snap',{title:String(d.t||'').slice(0,200),body:parts.length?parts[0].body:String(d.b||'').slice(0,20000),tags:Array.isArray(d.g)?d.g.map(String).slice(0,30):[],roles:d.r&&typeof d.r==='object'?d.r:{},note:String(d.o||'').slice(0,2000),anon:true,parts,mode:d.m,vswap:d.s!==0}),snap:true}}
+  return{...normPub('snap',{title:String(d.t||'').slice(0,200),body:parts.length?parts[0].body:String(d.b||'').slice(0,20000),tags:Array.isArray(d.g)?d.g.map(String).slice(0,30):[],roles:pubRoles(d.r),note:String(d.o||'').slice(0,2000),anon:true,parts,mode:d.m,vswap:d.s!==0}),snap:true}}
 async function loadSnap(code){ONE={pid:'snap',loading:true};renderAll();
   try{const it=snapItem(await unpackO(code));PUB.snap=it;ONE={pid:'snap',item:it};renderAll();openD('snap')}
   catch(e){ONE={pid:'snap',err:'링크가 잘렸거나 망가졌어요. 보낸 사람에게 다시 받아 주세요.'};renderAll()}}
