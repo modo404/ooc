@@ -557,7 +557,7 @@ function cleanO(x){const o=cleanO1(x);o.kind=x.kind==='prof'||x.kind==='prompt'?
 function cleanO1(x){const o=cleanO0(x),cp=Array.isArray(x.parts)?x.parts.filter(p=>p&&typeof p==='object').slice(0,30).map(p=>({id:String(p.id||uid()).replace(/[^\w-]/g,'').slice(0,24)||uid(),name:String(p.name??'').slice(0,60),body:String(p.body??'').slice(0,20000)})):[];
   if(cp.length>1){o.parts=cp;o.mode=x.mode==='ser'?'ser':'ver';o.body=cp[0].body}else{o.parts=[];o.mode=''}o.vswap=x.vswap!==false;o.vsel=Math.max(0,+x.vsel||0);o.done=Array.isArray(x.done)?x.done.map(String).slice(0,30):[];return o}
 function cleanO0(x){return{id:String(x.id||uid()).replace(/[^\w\-.~:@+]/g,'')||uid(),title:String(x.title??''),body:String(x.body??''),cat:String(x.cat??''),tags:Array.isArray(x.tags)?x.tags.map(String):[],pinned:!!x.pinned,
-  vis:VIS.includes(x.vis)?x.vis:(x.pub?'link':'private'),anon:!!x.anon,pwh:String(x.pwh||'').replace(/[^0-9a-f]/g,'').slice(0,40),pubT:!!x.pubT,warn:String(x.warn||'').slice(0,120),pubId:String(x.pubId||'').slice(0,200),pubBase:String(x.pubBase||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40),note:String(x.note??''),uses:+x.uses||0,
+  vis:VIS.includes(x.vis)?x.vis:(x.pub?'link':'private'),anon:!!x.anon,pwh:String(x.pwh||'').replace(/[^0-9a-f]/g,'').slice(0,40),pubT:!!x.pubT,pubAt:+x.pubAt||0,warn:String(x.warn||'').slice(0,120),pubId:String(x.pubId||'').slice(0,200),pubBase:String(x.pubBase||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40),note:String(x.note??''),uses:+x.uses||0,
   roles:cleanRoles(x.roles),created:+x.created||Date.now(),updated:+x.updated||Date.now()}}
 function normPub(id,d){d=d||{};const o=normPub0(id,d);const cp=Array.isArray(d.parts)?d.parts.filter(p=>p&&typeof p==='object').slice(0,30).map(p=>({id:String(p.id||''),name:String(p.name??''),body:String(p.body??'')})):[];if(cp.length>1){o.parts=cp;o.mode=d.mode==='ser'?'ser':'ver'}o.vswap=d.vswap!==false;return o}
 function normPub0(id,d){return{id,pid:id,_pub:true,owner:String(d.owner||''),anon:!!d.anon,title:String(d.title??''),body:String(d.body??''),tags:Array.isArray(d.tags)?d.tags.map(String):[],note:String(d.note??''),roles:pubRoles(d.roles),saves:+d.saves||0,listed:!!d.listed,locked:!!d.locked,warn:String(d.warn||'').slice(0,120),cat:String(d.cat||'').slice(0,40),pinned:false,created:+d.created||+d.updated||0,updated:+d.updated||0}}
@@ -587,6 +587,8 @@ async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderA
 async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await fdb.doc('users/'+UID+'/owned/'+pid).delete().catch(()=>{})}
 /* 공개: OOC마다 pub/{무작위 ID}(--비밀번호 해시) 문서로 올라가요. 익명이면 문서에 작성자 정보가 전혀 남지 않고,
    주인 확인은 내 비공개 영역의 users/{uid}/owned/{문서 ID}로 해요. */
+/* 공개 내용이 서버에 제대로 안 올라간 OOC가 있으면(앱이 꺼졌거나 연결이 끊겼을 때) 다시 올려요 */
+async function pubHeal(){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'&&o.vis!=='private'&&(o.pubAt||0)<(o.updated||0));for(const o of L){await syncPub(o)}}
 async function pubCatMig(){const k='ooc-pubcat-'+UID;try{if(localStorage.getItem(k))return}catch(_){return}const L=Object.values(S.oocs).filter(o=>o.vis!=='private'&&o.pubId&&o.cat);for(const o of L){await syncPub(o)}if(L.length){profDone=true;writeProfile()}try{localStorage.setItem(k,'1')}catch(_){}}
 async function syncPub(o){BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
@@ -600,7 +602,7 @@ async function syncPub(o){BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(m
       if(!pubT||o.pubBase!==base){if(!o.anon)t.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+base),{at:Date.now()});b.set(fdb.doc('pub/'+base),t);await b.commit();pubT=true}
       else{t.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+base).set(t,{merge:true})}}
     else if(pubT){await unpub(o.pubBase||base);pubT=false}
-    if(old!==want||base!==o.pubBase||pubT!==!!o.pubT){const cur=S.oocs[o.id];if(cur){const n={...cur,pubId:want,pubBase:base,pubT};S.oocs[o.id]=n;saveLocal();await oocCol.doc(o.id).set(n)}}
+    {const cur=S.oocs[o.id];if(cur){const n={...cur,pubId:want,pubBase:base,pubT,pubAt:want?Date.now():0};S.oocs[o.id]=n;saveLocal();await oocCol.doc(o.id).set(n)}}
   }catch(e){toast(e&&e.code==='permission-denied'?'공개하지 못했어요 — Firestore 규칙을 확인해 주세요':'공개하지 못했어요')}}
 /* 예전 방식(사용자 ID가 들어간 주소)으로 공개된 OOC를 새 방식으로 옮겨요 */
 async function migratePub(){let locked=0;
@@ -1516,12 +1518,12 @@ function subscribe(){let gs=false,go=false,seenO=false,lastS=null;const MO={incl
       if(!sn.metadata.fromCache&&!profDone){profDone=true;writeProfile()}}
     else if(!sn.metadata.fromCache&&!migrated&&(migrated=true)){if(S.snippets.length||S.cats.length||Object.keys(S.oocs).length){saveSettings();Object.values(S.oocs).forEach(o=>oocCol.doc(o.id).set(o).catch(()=>{}))}if(!S.seeded)seedDefaults()}},fail));
   unsubs.push(oocCol.onSnapshot(MO,sn=>{if(!sn.metadata.fromCache){go=true;done()}
-    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig()}return}seenO=true;
+    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig().then(pubHeal)}return}seenO=true;
     if(sn.empty&&sn.metadata.fromCache)return;if(sn.empty&&Object.keys(S.oocs).length&&!gs)return;
     const m={};sn.docs.forEach(d=>{const o=cleanO({...d.data(),id:d.id});m[o.id]=o});
     if(viewing&&roleTimer&&S.oocs[viewing])m[viewing]=S.oocs[viewing];
     S.oocs=m;saveLocal();renderAll();
-    if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig()}},fail));
+    if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig().then(pubHeal)}},fail));
   unsubs.push(fdb.collection('users/'+UID+'/saved').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{m[d.id]=d.data()});SAVED=m;if(V==='saved')loadSaved();else renderAll()},()=>{}))}
 
 /* ---------- 시작 ---------- */
