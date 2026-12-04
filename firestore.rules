@@ -83,9 +83,14 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/fbt/$(me())).data.last == request.time
         && (!exists(/databases/$(database)/documents/fbt/$(me()))
             || get(/databases/$(database)/documents/fbt/$(me())).data.last < request.time - duration.value(60, 's'));
-      allow read, delete: if isAdmin();
+      // 관리자는 전부, 보낸 사람은 자기 의견만 볼 수 있어요
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow delete: if isAdmin();
+      // 관리자만 읽음 표시와 답장을 달 수 있어요
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','reply','repliedAt'])
+        && (!('reply' in request.resource.data)
+            || (request.resource.data.reply is string && request.resource.data.reply.size() <= 1000));
     }
 
     // 의견 1분 제한용 (마지막으로 보낸 시각만 적어 둠)
