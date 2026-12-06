@@ -659,7 +659,7 @@ const getItem=id=>(V==='mine'||V==='prof'||V==='prompt')?S.oocs[id]:PUB[id];
 function sortItems(L){const s=P.sort==='grp'&&V!=='mine'?'new':P.sort,t=o=>(o.title||o.body||'').toLowerCase();
   if(s==='grp'){const co=allCats('ooc'),ix=c=>c?(co.indexOf(c)+1||999):1000;L.sort((a,b)=>ix(a.cat)-ix(b.cat)||(b.created||0)-(a.created||0));return L}
   if(s==='old')L.sort((a,b)=>(a.created||0)-(b.created||0));else if(s==='name')L.sort((a,b)=>t(a).localeCompare(t(b),'ko'));
-  else if(s==='pop')L.sort((a,b)=>((b._pub?b.saves:b.uses)||0)-((a._pub?a.saves:a.uses)||0));else L.sort((a,b)=>(b.created||0)-(a.created||0));
+  else if(s==='pop'){const sv=o=>o._pub?(+o.saves||0):mySv(o);L.sort((a,b)=>sv(b)-sv(a)||(b.created||0)-(a.created||0))}else L.sort((a,b)=>(b.created||0)-(a.created||0));
   return L}
 function filtered(){const q=F.q.trim().toLowerCase(),tq=q.startsWith('#')?q.slice(1):null;
   return sortItems(viewItems().filter(o=>wfOk(o)&&(!CATV()||!F.cat||(F.cat==='@none'?!o.cat:o.cat===F.cat))&&(!F.tag||o.tags.includes(F.tag))&&(V!=='mine'||!F.pin||o.pinned)
