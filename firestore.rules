@@ -26,6 +26,24 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if signedIn() && me() == uid;
 
+      // ===== 캐릭터 서랍 (본인만) =====
+      match /chars/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /charimg/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /charmeta/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      // ===== 로그 저장소 (본인만) — 목록 정보와 본문 조각 =====
+      match /logs/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /logbody/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+
       match /oocs/{id} {
         allow read, write: if signedIn() && me() == uid;
       }
