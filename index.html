@@ -723,7 +723,7 @@ function visIc0(o){const t=(o.vis==='all'?'전체 공개':'링크 공개')+(o.pw
 function actsHtml(o){if(V==='mine')return SEL?'':`<button class="b" data-a="edit">편집</button><button class="b" data-a="copy">복사</button>`;
   if(o.gone)return `<button class="b" data-a="save">저장 해제</button>`;if(o.loading)return'';if(o.locked)return `<button class="b" data-a="open">열기</button>`;if(o._pub&&o.warn&&!WACK.has(o.id))return `<button class="b" data-a="open">열기</button>`;
   if(V==='saved')return `<button class="b ic on" data-a="save" aria-label="저장 해제">${BM(true)}</button><button class="b" data-a="imp">가져오기</button><button class="b" data-a="copy">복사</button>`;
-  if(o.snap)return `<button class="b" data-a="imp">가져오기</button><button class="b" data-a="copy">복사</button>`;const on=!!SAVED[o.id];return `<button class="b${on?' on':''}" data-a="save">${BM(on)}${on?'저장됨':'저장'}</button><button class="b" data-a="copy">복사</button>`}
+  const on=!!SAVED[o.id];if(o.snap)return `<button class="b${on?' on':''}" data-a="save">${BM(on)}${on?'저장됨':'저장'}</button><button class="b" data-a="imp">가져오기</button><button class="b" data-a="copy">복사</button>`;return `<button class="b${on?' on':''}" data-a="save">${BM(on)}${on?'저장됨':'저장'}</button><button class="b" data-a="copy">복사</button>`}
 function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:1/-1"><b>${b}</b>${t}${x?`<div class="row2">${x}</div>`:''}</div>`;
   if(V==='mine')return w('아직 OOC가 없어요','자주 쓰는 외전·소재 명령어를 모아 두세요.','<button class="b pri" data-a="new">+ 새 OOC</button><button class="b" data-a="demo">예시 불러오기</button><button class="b" data-a="help">사용법</button>');
   if(V==='saved')return CUR?w('저장한 OOC가 없어요','둘러보기에서 마음에 드는 OOC의 「저장」을 눌러 보세요.','<button class="b" data-a="go-browse">둘러보기</button>'):w('로그인이 필요해요','로그인하면 둘러보기에서 저장한 OOC를 여기서 모아 볼 수 있어요.','<button class="b pri" data-a="login">구글로 로그인</button>');
@@ -833,10 +833,10 @@ async function packJ(d){
   if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}catch(e){}}
   return 'u'+b64u(raw)}
 async function unpackO(s){const k=s[0],u=ub64(s.slice(1));let raw=u;if(k==='z')raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(k!=='u')throw new Error('bad');return JSON.parse(new TextDecoder().decode(raw))}
-function snapItem(d){const parts=Array.isArray(d.p)?d.p.slice(0,30).map((x,i)=>({id:'s'+i,name:String((x&&x[0])||'').slice(0,60),body:String((x&&x[1])||'').slice(0,20000),...(x&&+x[2]>0?{b:+x[2]|0}:{})})):[];
-  return{...normPub('snap',{title:String(d.t||'').slice(0,200),body:parts.length?parts[0].body:String(d.b||'').slice(0,20000),tags:Array.isArray(d.g)?d.g.map(String).slice(0,30):[],roles:pubRoles(d.r),note:String(d.o||'').slice(0,2000),anon:true,parts,mode:d.m,bn:d.n,vswap:d.s!==0}),snap:true}}
+function snapItem(d,id){const parts=Array.isArray(d.p)?d.p.slice(0,30).map((x,i)=>({id:'s'+i,name:String((x&&x[0])||'').slice(0,60),body:String((x&&x[1])||'').slice(0,20000),...(x&&+x[2]>0?{b:+x[2]|0}:{})})):[];
+  return{...normPub(id||'snap',{title:String(d.t||'').slice(0,200),body:parts.length?parts[0].body:String(d.b||'').slice(0,20000),tags:Array.isArray(d.g)?d.g.map(String).slice(0,30):[],roles:pubRoles(d.r),note:String(d.o||'').slice(0,2000),anon:true,parts,mode:d.m,bn:d.n,vswap:d.s!==0}),snap:true}}
 async function loadSnap(code){ONE={pid:'snap',loading:true};renderAll();
-  try{const it=snapItem(await unpackO(code));PUB.snap=it;ONE={pid:'snap',item:it};renderAll();openD('snap')}
+  try{const sid='sn'+hsh(code),it=snapItem(await unpackO(code),sid);it._code=code;PUB.snap=it;PUB[sid]=it;ONE={pid:'snap',item:it};renderAll();openD('snap')}
   catch(e){ONE={pid:'snap',err:'링크가 잘렸거나 망가졌어요. 보낸 사람에게 다시 받아 주세요.'};renderAll()}}
 async function snapLink(o){const url=location.origin+location.pathname+'#s='+await packO(o);const ok=await copyText(url);
   toast(ok?(url.length>6000?'링크를 복사했어요 · 길어서 일부 메신저에서 잘릴 수 있어요':'링크를 복사했어요 · 지금 내용이 그대로 담겨요'):'복사가 막혔어요')}
@@ -854,7 +854,8 @@ function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.pr
 const SCKEY='ooc-saved-v1',SCTTL=10*60*1000;
 async function loadSaved(){if(!fdb)return;let sc={};try{sc=JSON.parse(localStorage.getItem(SCKEY)||'{}')||{}}catch(e){}const now=Date.now();
   Object.keys(SAVED).forEach(id=>{if(!PUB[id]&&sc[id]&&now-sc[id].at<SCTTL){PUB[id]=sc[id].d?normPub(id,sc[id].d):{...normPub(id,{title:(SAVED[id]||{}).title}),gone:true}}});
-  const ids=Object.keys(SAVED).filter(id=>!PUB[id]);
+  await Promise.all(Object.keys(SAVED).filter(id=>SAVED[id].snap&&!PUB[id]).map(id=>unpackO(SAVED[id].snap).then(d=>{const it=snapItem(d,id);it._code=SAVED[id].snap;PUB[id]=it}).catch(()=>{PUB[id]={...normPub(id,{title:SAVED[id].title}),gone:true}})));
+  const ids=Object.keys(SAVED).filter(id=>!PUB[id]&&!SAVED[id].snap);
   await Promise.all(ids.map(id=>fdb.doc('pub/'+id).get().then(s=>{const m=SAVED[id]||{};PUB[id]=s.exists?normPub(id,s.data()):{...normPub(id,{title:m.title}),gone:true};sc[id]={d:s.exists?s.data():null,at:Date.now()}}).catch(()=>{})));
   try{for(const k in sc)if(!SAVED[k]||now-sc[k].at>SCTTL*4)delete sc[k];localStorage.setItem(SCKEY,JSON.stringify(sc))}catch(e){}
   await fetchProfiles(Object.keys(SAVED).map(id=>PUB[id]&&!PUB[id].anon?PUB[id].owner:''));if(V==='saved')renderAll()}
@@ -1134,10 +1135,11 @@ async function copyO(o,idx){const p=PARTS(o),i=idx==null?curIdx(o):idx,t=resolve
 async function dupO(o){const n={...o,parts:(o.parts||[]).map(p=>({...p})),done:[],tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),id:uid(),title:o.title?o.title+' (복제)':'',pinned:false,vis:'private',pubId:'',pubBase:'',pwh:'',uses:0,created:Date.now(),updated:Date.now()};await putO(n);toast('복제했어요','편집',()=>openEd(n.id));return n}
 async function importO(o){const n=cleanO({title:o.title,body:o.body,parts:o.parts||[],bn:o.bn||[],mode:o.mode,vswap:o.vswap,tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),note:o.note,id:uid(),created:Date.now(),updated:Date.now()});
   await putO(n,true);toast('내 OOC로 가져왔어요','열기',()=>{setView('mine');openD(n.id)})}
+const svMeta=o=>({pid:o.id,title:o.title,who:o.snap?'링크로 받은 OOC':o.anon?'익명':whoOf(o),at:Date.now(),...(o.snap&&o._code?{snap:o._code}:{})});
 async function toggleSave(o){if(!CUR||!fdb){toast('저장하려면 로그인해 주세요','로그인',login);return}
   const on=!!SAVED[o.id],ref=fdb.doc('users/'+UID+'/saved/'+o.id);
-  try{if(on){await ref.delete();delete SAVED[o.id]}else{const m={pid:o.id,title:o.title,who:o.anon?'익명':whoOf(o),at:Date.now()};await ref.set(m);SAVED[o.id]=m}
-    if(!o.gone)fdb.doc('pub/'+o.id).update({saves:firebase.firestore.FieldValue.increment(on?-1:1)}).then(()=>{o.saves=Math.max(0,(o.saves||0)+(on?-1:1))}).catch(()=>{});
+  try{if(on){await ref.delete();delete SAVED[o.id]}else{const m=svMeta(o);await ref.set(m);SAVED[o.id]=m}
+    if(!o.gone&&!o.snap)fdb.doc('pub/'+o.id).update({saves:firebase.firestore.FieldValue.increment(on?-1:1)}).then(()=>{o.saves=Math.max(0,(o.saves||0)+(on?-1:1))}).catch(()=>{});
     toast(on?'저장을 해제했어요':'저장했어요 · 저장함에서 볼 수 있어요');renderAll();if(viewing&&!$('#dOv').hidden)renderD()}
   catch(e){toast('저장하지 못했어요')}}
 function openAuthor(u){if(!u)return;$('#dOv').hidden=true;viewing=null;location.hash='#u='+u}
@@ -1174,8 +1176,8 @@ $('#selBtn').addEventListener('click',()=>{SEL=SEL?null:new Set();renderAll()});
 $('#selX').addEventListener('click',()=>{SEL=null;renderAll()});
 async function bulkSave(add){if(!CUR||!fdb){toast('저장하려면 로그인해 주세요','로그인',login);return}const ids=[...SEL];if(!add&&!await ask(`선택한 ${ids.length}개의 저장을 해제할까요?`,'해제'))return;let n=0;
   for(const id of ids){const o=getItem(id);if(!o||o.loading)continue;if(!!SAVED[o.id]===add)continue;const ref=fdb.doc('users/'+UID+'/saved/'+o.id);
-    try{if(add){const m={pid:o.id,title:o.title,who:o.anon?'익명':whoOf(o),at:Date.now()};await ref.set(m);SAVED[o.id]=m}else{await ref.delete();delete SAVED[o.id]}
-      if(!o.gone)fdb.doc('pub/'+o.id).update({saves:firebase.firestore.FieldValue.increment(add?1:-1)}).then(()=>{o.saves=Math.max(0,(o.saves||0)+(add?1:-1))}).catch(()=>{});n++}catch(e){}}
+    try{if(add){const m=svMeta(o);await ref.set(m);SAVED[o.id]=m}else{await ref.delete();delete SAVED[o.id]}
+      if(!o.gone&&!o.snap)fdb.doc('pub/'+o.id).update({saves:firebase.firestore.FieldValue.increment(add?1:-1)}).then(()=>{o.saves=Math.max(0,(o.saves||0)+(add?1:-1))}).catch(()=>{});n++}catch(e){}}
   toast(add?(n?`${n}개를 저장했어요 · 저장함에서 볼 수 있어요`:'이미 모두 저장돼 있어요'):`${n}개의 저장을 해제했어요`);SEL=null;renderAll()}
 $('#selSave').addEventListener('click',()=>bulkSave(true));
 $('#selVis').addEventListener('change',async e=>{const v=e.target.value;if(v==='@'||!SEL||!SEL.size)return;const ids=[...SEL].filter(id=>S.oocs[id]);const L={private:'비공개',link:'링크 공개',all:'전체 공개'}[v];
@@ -1210,7 +1212,7 @@ function renderD(){const o=getItem(viewing);if(!o)return closeD();const sl=slots
   let f='';
   if(!o._pub)f=`<button class="b dng" data-d="del">삭제</button><span class="gap"></span>${mode==='db'&&o.vis!=='private'&&o.pubBase?'<button class="b" data-d="plink">링크 복사</button>':'<button class="b" data-d="slink">링크로 보내기</button>'}<button class="b" data-d="edit">편집</button><button class="b pri" data-d="copy">복사</button>`;
   else if(o.gone)f=`<span class="gap"></span><button class="b" data-d="save">저장 해제</button>`;
-  else{const on=!!SAVED[o.id];f=`${!o.anon&&V!=='author'?'<button class="lnk" data-d="au">작성자 서랍 보기</button>':''}<span class="gap"></span>${o.snap?'':`<button class="b${on?' on':''}" data-d="save">${BM(on,13)}${on?'저장됨':'저장'}</button>`}<button class="b" data-d="imp">${o.snap?'내 OOC로 가져오기':'가져오기'}</button><button class="b pri" data-d="copy">복사</button>`}
+  else{const on=!!SAVED[o.id];f=`${!o.anon&&V!=='author'?'<button class="lnk" data-d="au">작성자 서랍 보기</button>':''}<span class="gap"></span><button class="b${on?' on':''}" data-d="save">${BM(on,13)}${on?'저장됨':'저장'}</button><button class="b" data-d="imp">가져오기</button><button class="b pri" data-d="copy">복사</button>`}
   if(PARTS(o)&&o.mode==='ser')f=f.replace('<button class="b pri" data-d="copy">복사</button>','');
   $('#dFoot').innerHTML=gate?'<span class="gap"></span>':f;$('#dShare').style.display=o._pub&&!o.gone&&!o.snap?'':'none';$('#dSetB').style.display=!o.gone&&!o.snap&&!o.locked?'':'none'}
 var WACK=new Set();try{JSON.parse(sessionStorage.getItem('ooc-wack')||'[]').forEach(x=>WACK.add(x))}catch(_){}
