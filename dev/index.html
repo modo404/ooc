@@ -93,11 +93,11 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 @media(min-width:900px){
   .srch input{flex:0 1 340px}
   #cols{display:inline-block}
-  .lay{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start}
+  .lay{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start}body.vsets .lay>.lcol{grid-column:1/-1}
   #side{display:block;position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto;padding-bottom:20px}
   .bar #cats,#acats,.bar #tags{display:none!important}
   .list.cv{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
-  .list.cv.one{max-width:760px}
+  .list.cv.one{max-width:760px}.list.cv.sl{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 }
 .list.lv{display:block;border-top:1px solid var(--line)}
 .li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -1565,7 +1565,7 @@ function stCur(){return STV==='@t'?STSH:S.oocs[STV]}
 let STSH=null;
 async function stPutSet(st){if(st.id==='@t'){STSH=st;return}await putO({...st,updated:Date.now()},true)}
 function renderSets(){const q=F.q.trim().toLowerCase(),L=Object.values(S.oocs).filter(o=>o.kind==='set'&&(!q||(o.title+' '+o.note+' '+o.items.map(itTitle).join(' ')).toLowerCase().includes(q))).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  $('#lcnt').textContent=L.length+'개';const l=$('#list');l.className='list cv one';
+  $('#lcnt').textContent=L.length+'개';const l=$('#list');l.className='list cv sl';
   if(!L.length){l.innerHTML=`<div class="empty" style="grid-column:1/-1"><b>${q?'찾는 세트가 없어요':'아직 세트가 없어요'}</b>${q?'':'<p>같이 돌리면 재밌는 OOC를 묶어 두고 하나씩 꺼내 써요. 내 OOC든 둘러보기의 OOC든, 상세창 위쪽 <b>세트 아이콘</b>으로 넣을 수 있어요.</p><button class="b pri" data-sa="mk">+ 새 세트</button>'}</div>`;return}
   $('#mswO').textContent=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc').length;
   l.innerHTML=L.map(st=>{const n=st.items.length;return `<article class="card stc sc2 nob" data-set="${esc(st.id)}" tabindex="0"><h3>${esc(st.title||'이름 없는 세트')}<span class="stn">${n}개${st.vis==='all'?' · 전체 공개':st.vis==='link'?' · 링크 공개':''}</span></h3>${st.note?`<p class="stl snote">${esc(st.note)}</p>`:''}<p class="body stl">${n?st.items.slice(0,3).map(i=>esc(itTitle(i,st))).join(' · ')+(n>3?` 외 ${n-3}개`:''):'아직 비어 있어요'}</p></article>`}).join('');
@@ -1640,7 +1640,7 @@ async function loadPubSet(pid,pre){let o=pre;if(!o){if(typeof fdb==='undefined'|
   if(o.owner&&!PROF[o.owner])fetchProfiles([o.owner]).then(()=>{if(STV==='@t'&&!$('#stOv').hidden)renderSt()}).catch(()=>{});
   PUB[pid]=o;STSH=cleanO({id:'@t',kind:'set',title:o.title.slice(0,60),note:o.note.slice(0,80),items:o.items||[]});STSH.id='@t';STSH.src={pid,owner:o.owner,snap:!!o.snap};openSt('@t')}
 function renderBSets(){const q=F.q.trim().toLowerCase(),L=(BROWSE||[]).filter(o=>o.kind==='set'&&(!q||(o.title+' '+o.note+' '+(o.items||[]).map(i=>i.ti).join(' ')+' '+whoOf(o)).toLowerCase().includes(q))).sort((a,b)=>(b.created||0)-(a.created||0));
-  $('#lcnt').textContent=L.length+'개';const l=$('#list');l.className='list cv one';
+  $('#lcnt').textContent=L.length+'개';const l=$('#list');l.className='list cv sl';
   if(!L.length){l.innerHTML=BROWSE===null?'<div class="empty" style="grid-column:1/-1"><b>불러오는 중…</b></div>':`<div class="empty" style="grid-column:1/-1"><b>${q?'찾는 세트가 없어요':'아직 전체 공개된 세트가 없어요'}</b>${q?'':'<p>세트 편집에서 「전체 공개」로 바꾸면 여기에 올라가요.</p>'}</div>`;return}
   const ow=[...new Set(L.map(o=>o.owner).filter(u=>u&&!PROF[u]))];if(ow.length)fetchProfiles(ow).then(()=>{if(V==='browse'&&BSUB==='set')renderBSets()}).catch(()=>{});
   l.innerHTML=L.map(o=>{const n=(o.items||[]).length;return `<article class="card stc sc2 nob" data-bset="${esc(o.id)}" tabindex="0"><h3>${esc(o.title||'이름 없는 세트')}<span class="stn">${n}개 · ${esc(whoOf(o))}</span></h3>${o.note?`<p class="stl snote">${esc(o.note)}</p>`:''}<p class="body stl">${n?o.items.slice(0,3).map(i=>esc(i.ti||'제목 없음')).join(' · ')+(n>3?` 외 ${n-3}개`:''):'비어 있어요'}</p></article>`}).join('')}
