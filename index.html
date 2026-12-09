@@ -582,7 +582,14 @@ function cleanO1(x){const o=cleanO0(x),cp=Array.isArray(x.parts)?x.parts.filter(
 function cleanO0(x){return{id:String(x.id||uid()).replace(/[^\w\-.~:@+]/g,'')||uid(),title:String(x.title??''),body:String(x.body??''),cat:String(x.cat??''),tags:Array.isArray(x.tags)?x.tags.map(String):[],pinned:!!x.pinned,
   vis:VIS.includes(x.vis)?x.vis:(x.pub?'link':'private'),anon:!!x.anon,pwh:String(x.pwh||'').replace(/[^0-9a-f]/g,'').slice(0,40),pubT:!!x.pubT,pubAt:+x.pubAt||0,warn:String(x.warn||'').slice(0,120),pubId:String(x.pubId||'').slice(0,200),pubBase:String(x.pubBase||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40),note:String(x.note??''),uses:+x.uses||0,
   roles:cleanRoles(x.roles),created:+x.created||Date.now(),updated:+x.updated||Date.now()}}
-function normPub(id,d){d=d||{};const o=normPub0(id,d);const cp=Array.isArray(d.parts)?d.parts.filter(p=>p&&typeof p==='object').slice(0,30).map(p=>({id:String(p.id||''),name:String(p.name??''),body:String(p.body??''),...(+p.b>0?{b:Math.min(6,+p.b|0)}:{})})):[];if(cp.length>1){o.parts=cp;o.mode=d.mode==='ser'?'ser':'ver';brFix(o,d.bn)}o.vswap=d.vswap!==false;if(d.kind==='set'){o.kind='set';o.items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x==='object'&&x.id).slice(0,60).map(x=>({t:'p',id:String(x.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,200),ti:String(x.ti||'').slice(0,200),who:String(x.who||'').slice(0,40)}))}return o}
+/* 남의 OOC(공개·링크·받은 링크)에서 고른 버전·갈래와 연작 진행은 이 기기에 따로 기억해요 */
+const PSTK='oocPST';let PST={};try{PST=JSON.parse(localStorage.getItem(PSTK)||'{}')||{}}catch(e){PST={}}
+function pstApply(o){const r=PST[String(o.id).split('--')[0]];if(!r||!o.parts)return;if(Array.isArray(r.d))o.done=r.d.filter(x=>o.parts.some(p=>p.id===x));if(r.b!=null)o.bsel=r.b|0;if(r.v!=null)o.vsel=r.v|0}
+function pstSave(o){if(!o||!o._pub||!o.parts)return;const k=String(o.id).split('--')[0],r={d:(o.done||[]).slice(0,30),b:o.bsel|0,v:o.vsel|0,at:Date.now()};
+  if(!r.d.length&&!r.b&&!r.v)delete PST[k];else PST[k]=r;const ks=Object.keys(PST);if(ks.length>300)ks.sort((a,b)=>(PST[a].at||0)-(PST[b].at||0)).slice(0,ks.length-300).forEach(x=>delete PST[x]);
+  try{localStorage.setItem(PSTK,JSON.stringify(PST))}catch(e){}
+  [PUB,SPUB].forEach(M=>Object.values(M).forEach(x=>{if(x&&x!==o&&x._pub&&x.parts&&String(x.id).split('--')[0]===k){x.done=o.done;x.bsel=o.bsel;x.vsel=o.vsel}}))}
+function normPub(id,d){d=d||{};const o=normPub0(id,d);const cp=Array.isArray(d.parts)?d.parts.filter(p=>p&&typeof p==='object').slice(0,30).map(p=>({id:String(p.id||''),name:String(p.name??''),body:String(p.body??''),...(+p.b>0?{b:Math.min(6,+p.b|0)}:{})})):[];if(cp.length>1){o.parts=cp;o.mode=d.mode==='ser'?'ser':'ver';brFix(o,d.bn)}o.vswap=d.vswap!==false;pstApply(o);if(d.kind==='set'){o.kind='set';o.items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&typeof x==='object'&&x.id).slice(0,60).map(x=>({t:'p',id:String(x.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,200),ti:String(x.ti||'').slice(0,200),who:String(x.who||'').slice(0,40)}))}return o}
 function normPub0(id,d){return{id,pid:id,_pub:true,owner:String(d.owner||''),anon:!!d.anon,title:String(d.title??''),body:String(d.body??''),tags:Array.isArray(d.tags)?d.tags.map(String):[],note:String(d.note??''),roles:pubRoles(d.roles),saves:+d.saves||0,listed:!!d.listed,locked:!!d.locked,warn:String(d.warn||'').slice(0,120),cat:String(d.cat||'').slice(0,40),pinned:false,created:+d.created||+d.updated||0,updated:+d.updated||0}}
 function loadLocal(){try{S=norm(JSON.parse(localStorage.getItem(LK)||'null'))}catch(e){}}
 function saveLocal(){try{localStorage.setItem(mode==='db'&&UID?LK+':'+UID:LK,JSON.stringify(S))}catch(e){}}
@@ -1130,7 +1137,7 @@ async function copyO(o,idx){const p=PARTS(o),i=idx==null?curIdx(o):idx,t=resolve
   const what=p?(o.mode==='ser'?`${BN(o)&&p[i].b?bName(o,p[i].b-1)+' · ':''}${epNo(o,i)}편을 복사했어요`:`‘${resolve(o,p[i].name)||'버전 '+(i+1)}’을 복사했어요`):'복사했어요';
   toast(ok?(miss?`${what} · 비어 있는 자리 ${miss}개`:what):'복사가 막혔어요 — 길게 눌러 복사해 주세요');if(!ok)return;
   const done=p&&o.mode==='ser'?[...new Set([...(o.done||[]),p[i].id])]:null;
-  if(o._pub){if(done)o.done=done}else if(S.oocs[o.id]){const c=S.oocs[o.id];putO({...c,uses:(c.uses||0)+1,...(done?{done}:{})},true,true)}
+  if(o._pub){if(done){o.done=done;pstSave(o)}}else if(S.oocs[o.id]){const c=S.oocs[o.id];putO({...c,uses:(c.uses||0)+1,...(done?{done}:{})},true,true)}
   if(viewing===o.id&&!$('#dOv').hidden)renderPrev()}
 async function dupO(o){const n={...o,parts:(o.parts||[]).map(p=>({...p})),done:[],tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),id:uid(),title:o.title?o.title+' (복제)':'',pinned:false,vis:'private',pubId:'',pubBase:'',pwh:'',uses:0,created:Date.now(),updated:Date.now()};await putO(n);toast('복제했어요','편집',()=>openEd(n.id));return n}
 async function importO(o){const n=cleanO({title:o.title,body:o.body,parts:o.parts||[],bn:o.bn||[],mode:o.mode,vswap:o.vswap,tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),note:o.note,id:uid(),created:Date.now(),updated:Date.now()});
@@ -1231,9 +1238,9 @@ function renderPrev(){const o=getItem(viewing);if(!o)return;const w=S.wrap,el=$(
   if(B){el.innerHTML=p.map((x,i)=>x.b?'':prt(x,i)).join('')+`<div class="vtab2 btab" role="tablist" aria-label="갈래">${B.map((_,k)=>`<button type="button" role="tab" data-bi="${k}" aria-selected="${k+1===sb}">${esc(bName(o,k))}</button>`).join('')}</div><div class="bbr">`+p.map((x,i)=>x.b===sb?prt(x,i):'').join('')+'</div>'+rst;return}
   el.innerHTML=p.map((x,i)=>`<div class="spart${i===nx?' nx':''}"><div class="sph"><span class="spn">${i+1}편</span><b>${x.name?tokHtml(o,x.name):''}</b>${done.has(x.id)?'<span class="sdone">✓ 복사함</span>':''}<button type="button" class="b${i===nx?' pri':''}" data-pc="${i}">복사</button></div><div class="prev">${wrapH(tokHtml(o,x.body))}</div></div>`).join('')+(done.size?`<button type="button" class="lnk sreset" data-pc="reset">복사 표시 지우기</button>`:'')}
 $('#dPrev').addEventListener('click',e=>{const o=getItem(viewing);if(!o)return;const t=e.target.closest('[data-vi],[data-pc],[data-bi]');if(!t)return;
-  if(t.dataset.bi!=null){const bsel=+t.dataset.bi;if(o._pub||o.snap)o.bsel=bsel;else{S.oocs[o.id]={...o,bsel};putO(S.oocs[o.id],true)}renderPrev();return}
-  if(t.dataset.vi!=null){const vsel=+t.dataset.vi;if(o._pub)o.vsel=vsel;else{S.oocs[o.id]={...o,vsel};putO(S.oocs[o.id],true)}renderPrev();return}
-  if(t.dataset.pc==='reset'){if(o._pub)o.done=[];else{S.oocs[o.id]={...o,done:[]};putO(S.oocs[o.id],true)}renderPrev();return}
+  if(t.dataset.bi!=null){const bsel=+t.dataset.bi;if(o._pub||o.snap){o.bsel=bsel;pstSave(o)}else{S.oocs[o.id]={...o,bsel};putO(S.oocs[o.id],true)}renderPrev();return}
+  if(t.dataset.vi!=null){const vsel=+t.dataset.vi;if(o._pub){o.vsel=vsel;pstSave(o)}else{S.oocs[o.id]={...o,vsel};putO(S.oocs[o.id],true)}renderPrev();return}
+  if(t.dataset.pc==='reset'){if(o._pub){o.done=[];pstSave(o)}else{S.oocs[o.id]={...o,done:[]};putO(S.oocs[o.id],true)}renderPrev();return}
   copyO(o,+t.dataset.pc)});
 function setRole(n,patch,now){const o=getItem(viewing);if(!o)return;const r={...role(o,n),...patch};
   if(o._pub){o.roles={...o.roles,[n]:r};return}
@@ -1244,7 +1251,7 @@ $('#dRoles').addEventListener('input',e=>{if(e.target.tagName==='INPUT'){setRole
 function doSwap(){const o=getItem(viewing),sl=slots(o),rs=sl.map(n=>role(o,n));rs.unshift(rs.pop());
   const roles={...o.roles};sl.forEach((n,i)=>roles[n]={...rs[i]});clearTimeout(roleTimer);roleTimer=null;
   const p=PARTS(o);let vsel=o.vsel|0;if(p&&o.mode==='ver'&&o.vswap!==false)vsel=(curIdx(o)+1)%p.length;
-  if(o._pub){o.roles=roles;o.vsel=vsel}else{S.oocs[o.id]={...o,roles,vsel};putO(S.oocs[o.id],true)}renderD()}
+  if(o._pub){o.roles=roles;o.vsel=vsel;pstSave(o)}else{S.oocs[o.id]={...o,roles,vsel};putO(S.oocs[o.id],true)}renderD()}
 function rpopHtml(n){const o=getItem(viewing),r=role(o,n);return curWords().map((w,i)=>`<button type="button" data-rv="w${i}" aria-pressed="${r.src==='w'+i}">${esc(w||'(빈 말)')}</button>`).join('')+`<button type="button" data-rv="@custom" aria-pressed="${r.src==='@custom'}">직접 입력…</button>`+(r.src==='@custom'?`<input data-n="${n}" id="rIn" value="${esc(r.val)}" placeholder="이름" autocomplete="off" maxlength="40">`:'')}
 function openRPop(n,chip){const p=$('#rPop');if(!p)return;if(!p.hidden&&+p.dataset.n===n){closeRPop();return}
   p.dataset.n=n;p.innerHTML=rpopHtml(n);p.hidden=false;document.querySelectorAll('.rchip').forEach(c=>c.classList.toggle('on',c===chip));
