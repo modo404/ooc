@@ -675,7 +675,7 @@ function tokHtml(o,t){let out='',last=0;t.replace(TOK,(a,n,i)=>{out+=esc(t.slice
 const whoOf=o=>o.snap?'링크로 받은 OOC':o.anon?'익명':((PROF[o.owner]||{}).nick||(o.gone&&SAVED[o.id]&&SAVED[o.id].who)||'이름 없음');
 var DSRC='';
 function viewItems(){if(V==='mine')return Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc');if(V==='sets')return Object.values(S.oocs).filter(o=>o.kind==='set');if(V==='prof'||V==='prompt')return Object.values(S.oocs).filter(o=>o.kind===V);
-  if(V==='saved')return Object.keys(SAVED).map(id=>PUB[id]||{...normPub(id,{title:SAVED[id].title}),loading:true});
+  if(V==='saved')return Object.keys(SAVED).filter(id=>!isSvSet(id)).map(id=>PUB[id]||{...normPub(id,{title:SAVED[id].title}),loading:true});
   if(V==='browse')return (BROWSE||[]).filter(o=>o.kind!=='set');
   if(V==='author')return(AUTH&&AUTH.items)||[];
   if(V==='one')return ONE&&ONE.item?[ONE.item]:[];return[]}
@@ -1143,12 +1143,13 @@ async function copyO(o,idx){const p=PARTS(o),i=idx==null?curIdx(o):idx,t=resolve
 async function dupO(o){const n={...o,parts:(o.parts||[]).map(p=>({...p})),done:[],tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),id:uid(),title:o.title?o.title+' (복제)':'',pinned:false,vis:'private',pubId:'',pubBase:'',pwh:'',uses:0,created:Date.now(),updated:Date.now()};await putO(n);toast('복제했어요','편집',()=>openEd(n.id));return n}
 async function importO(o){const n=cleanO({title:o.title,body:o.body,parts:o.parts||[],bn:o.bn||[],mode:o.mode,vswap:o.vswap,tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),note:o.note,id:uid(),created:Date.now(),updated:Date.now()});
   await putO(n,true);toast('내 OOC로 가져왔어요','열기',()=>{setView('mine');openD(n.id)})}
-const svMeta=o=>({pid:o.id,title:o.title,who:o.snap?'링크로 받은 OOC':o.anon?'익명':whoOf(o),at:Date.now(),...(o.snap&&o._code?{snap:o._code}:{})});
+const isSvSet=id=>(SAVED[id]&&SAVED[id].kind==='set')||(PUB[id]&&PUB[id].kind==='set');
+const svMeta=o=>({...(o.kind==='set'?{kind:'set'}:{}),pid:o.id,title:o.title,who:o.snap?'링크로 받은 OOC':o.anon?'익명':whoOf(o),at:Date.now(),...(o.snap&&o._code?{snap:o._code}:{})});
 async function toggleSave(o){if(!CUR||!fdb){toast('저장하려면 로그인해 주세요','로그인',login);return}
   const on=!!SAVED[o.id],ref=fdb.doc('users/'+UID+'/saved/'+o.id);
   try{if(on){await ref.delete();delete SAVED[o.id]}else{const m=svMeta(o);await ref.set(m);SAVED[o.id]=m}
     if(!o.gone&&!o.snap)fdb.doc('pub/'+o.id).update({saves:firebase.firestore.FieldValue.increment(on?-1:1)}).then(()=>{o.saves=Math.max(0,(o.saves||0)+(on?-1:1))}).catch(()=>{});
-    toast(on?'저장을 해제했어요':'저장했어요 · 저장함에서 볼 수 있어요');renderAll();if(viewing&&!$('#dOv').hidden)renderD()}
+    toast(on?'저장을 해제했어요':'저장했어요 · 저장함에서 볼 수 있어요');renderAll();if(viewing&&!$('#dOv').hidden)renderD();if(STV==='@t'&&!$('#stOv').hidden)renderSt()}
   catch(e){toast('저장하지 못했어요')}}
 function openAuthor(u){if(!u)return;$('#dOv').hidden=true;viewing=null;location.hash='#u='+u}
 
@@ -1563,7 +1564,7 @@ function renderSt(){const st=stCur();if(!st){$('#stOv').hidden=true;return}const
     const ex=!STE&&STX===k&&o&&!gone&&!lk&&!loading;
     return `<div class="sti${gone?' gone':''}${ex?' op':''}" data-k="${esc(k)}"><span class="n">${ix+1}</span><div class="stx${!STE&&o&&!gone&&!lk&&!loading?' sxo':''}"${!STE&&o&&!gone&&!lk&&!loading?` data-sm="exp" role="button" tabindex="0" aria-expanded="${ex}"`:''}><b>${lk?'🔒 ':''}${esc(itTitle(i,st))}${o&&o.warn&&!gone?`<span class="lwb">⚠ ${esc(o.warn)}</span>`:''}</b><small>${gone?(i.t==='o'?'지운 OOC예요':'작성자가 내린 OOC예요'):loading?'불러오는 중…':esc([who,fm].filter(Boolean).join(' · '))}</small></div>${act}${ex?`<div class="stexp">${esc(resolve(stEff(st,o),curBody(o)))}</div><button type="button" class="stmore" data-sm="det">상세 열기</button>`:''}</div>`}).join('');
   $('#stBody').innerHTML=h;
-  $('#stFoot').innerHTML=sh?`<span class="gap"></span><button class="b" data-st="close">닫기</button><button class="b pri" data-st="take">내 세트로 저장</button>`:`<button class="b dng" data-st="del">삭제</button>${n?`<button class="b" data-st="link">${st.vis&&st.vis!=='private'&&st.pubBase?'링크 복사':'사본 링크'}</button>`:''}<span class="gap"></span>`}
+  $('#stFoot').innerHTML=sh?(st.src&&st.src.pid?(()=>{const on=!!SAVED[st.src.pid];return `<span class="gap"></span><button class="b${on?' on':''}" data-st="bm">${BM(on,13)}${on?'저장됨':'저장'}</button><button class="b" data-st="take">가져오기</button>`})():`<span class="gap"></span><button class="b pri" data-st="take">가져오기</button>`):`<button class="b dng" data-st="del">삭제</button>${n?`<button class="b" data-st="link">${st.vis&&st.vis!=='private'&&st.pubBase?'링크 복사':'사본 링크'}</button>`:''}<span class="gap"></span>`}
 let stRT=0;
 $('#stBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.sm==='exp'){e.preventDefault();e.target.click()}});
 function stVisHtml(st){const v=st.vis||'private',can=mode==='db'&&!!UID,sk=v!=='private'?st.items.length-setPubItems(st).length:0;
@@ -1586,7 +1587,8 @@ $('#stOv').addEventListener('click',async e=>{if(e.target===$('#stOv')){closeSt(
   if(a==='edit'){if(STE){clearTimeout(stRT);await stPutSet(stCur())}STE=!STE;renderSt();return}
   if(a==='close')return closeSt();
   if(a==='del'){if(!await ask(`「${st.title||'이 세트'}」를 지울까요? 안에 든 OOC는 그대로 남아요.`,'지우기'))return;closeSt();await delO(st.id);return}
-  if(a==='take'){const now=Date.now(),n=cleanO({...st,id:uid(),kind:'set',done:[],created:now,updated:now});await putO(n);closeSt();setView('sets');toast('내 세트에 저장했어요');return}
+  if(a==='take'){const now=Date.now(),n=cleanO({...st,id:uid(),kind:'set',done:[],created:now,updated:now});await putO(n);closeSt();setView('sets');toast('내 세트로 가져왔어요');return}
+  if(a==='bm'){const o=st.src&&PUB[st.src.pid];if(o)toggleSave(o);return}
   if(a==='vis'){const v=b.dataset.v;if(v===(st.vis||'private'))return;if(!(mode==='db'&&UID)){toast('공개는 로그인하면 쓸 수 있어요');return}clearTimeout(stRT);await stPutSet({...stCur(),vis:v});renderSt();if(V==='sets')renderSets();toast(v==='private'?'비공개로 바꿨어요':v==='link'?'링크 공개로 바꿨어요':'전체 공개로 올렸어요');return}
   if(a==='link'&&st.vis&&st.vis!=='private'&&st.pubBase){const ok=await copyText(location.origin+location.pathname+'#k='+st.pubBase),sk=st.items.length-setPubItems(st).length;toast(ok?(sk?`링크를 복사했어요 · 비공개 OOC ${sk}개는 빠져 보여요`:'링크를 복사했어요'):'복사가 막혔어요');return}
   if(a==='link'){const ids=[],skip=[];st.items.forEach(i=>{if(i.t==='p')ids.push([i.id.split('--')[0],itTitle(i)]);else{const o=S.oocs[i.id];if(o&&o.vis!=='private'&&o.pubBase)ids.push([o.pubBase,o.title]);else skip.push(i)}});
@@ -1598,7 +1600,7 @@ async function loadSetShare(code){try{const d=await unpackO(code),it=(Array.isAr
   STSH=cleanO({id:'@t',kind:'set',title:String(d.t||'').slice(0,60),note:String(d.o||'').slice(0,80),items:it});STSH.id='@t';openSt('@t')}catch(e){toast('링크가 잘렸거나 망가졌어요. 보낸 사람에게 다시 받아 주세요.')}}
 async function loadPubSet(pid,pre){let o=pre;if(!o){if(typeof fdb==='undefined'||!fdb){toast('세트를 불러오지 못했어요');return}try{const d=await fdb.doc('pub/'+pid).get();if(!d.exists||d.data().kind!=='set'){toast('내려갔거나 없는 세트예요');return}o=normPub(pid,d.data())}catch(e){toast('세트를 불러오지 못했어요');return}}
   if(o.owner&&!PROF[o.owner])fetchProfiles([o.owner]).then(()=>{if(STV==='@t'&&!$('#stOv').hidden)renderSt()}).catch(()=>{});
-  STSH=cleanO({id:'@t',kind:'set',title:o.title.slice(0,60),note:o.note.slice(0,80),items:o.items||[]});STSH.id='@t';STSH.src={pid,owner:o.owner};openSt('@t')}
+  PUB[pid]=o;STSH=cleanO({id:'@t',kind:'set',title:o.title.slice(0,60),note:o.note.slice(0,80),items:o.items||[]});STSH.id='@t';STSH.src={pid,owner:o.owner};openSt('@t')}
 function renderBSets(){const q=F.q.trim().toLowerCase(),L=(BROWSE||[]).filter(o=>o.kind==='set'&&(!q||(o.title+' '+o.note+' '+(o.items||[]).map(i=>i.ti).join(' ')+' '+whoOf(o)).toLowerCase().includes(q))).sort((a,b)=>(b.created||0)-(a.created||0));
   $('#lcnt').textContent=L.length+'개';const l=$('#list');l.className='list cv one';
   if(!L.length){l.innerHTML=BROWSE===null?'<div class="empty" style="grid-column:1/-1"><b>불러오는 중…</b></div>':`<div class="empty" style="grid-column:1/-1"><b>${q?'찾는 세트가 없어요':'아직 전체 공개된 세트가 없어요'}</b>${q?'':'<p>세트 편집에서 「전체 공개」로 바꾸면 여기에 올라가요.</p>'}</div>`;return}
@@ -1609,12 +1611,14 @@ $('#list').addEventListener('keydown',e=>{if(V==='browse'&&BSUB==='set'&&e.key==
 $('#msw').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||b.dataset.mv===V)return;SEL=null;V=b.dataset.mv;F.cat='';F.tag='';renderAll()});
 $('#bback').addEventListener('click',()=>{BSUB='ooc';window.scrollTo(0,0);renderAll()});
 $('#fsel').addEventListener('click',()=>{SEL=new Set();renderAll()});
-function renderBShelf(){const el=$('#bshelf');if(V!=='browse'||BSUB==='set'||SEL){el.hidden=true;return}
-  const q=F.q.trim().toLowerCase(),L=(BROWSE||[]).filter(o=>o.kind==='set'&&(o.items||[]).length&&(!q||(o.title+' '+o.note+' '+(o.items||[]).map(i=>i.ti).join(' ')+' '+whoOf(o)).toLowerCase().includes(q))).sort((a,b)=>(b.created||0)-(a.created||0));
+function renderBShelf(){const el=$('#bshelf'),sv=V==='saved';if(!(V==='browse'||sv)||(V==='browse'&&BSUB==='set')||SEL){el.hidden=true;return}
+  const q=F.q.trim().toLowerCase(),src=sv?Object.keys(SAVED).filter(isSvSet).map(id=>PUB[id]||{...normPub(id,{title:SAVED[id].title}),kind:'set',items:[],loading:true}):(BROWSE||[]).filter(o=>o.kind==='set'&&(o.items||[]).length);
+  const L=src.filter(o=>!q||(o.title+' '+(o.note||'')+' '+(o.items||[]).map(i=>i.ti).join(' ')+' '+whoOf(o)).toLowerCase().includes(q)).sort((a,b)=>sv?((SAVED[b.id]||{}).at||0)-((SAVED[a.id]||{}).at||0):(b.created||0)-(a.created||0));
   if(!L.length){el.hidden=true;return}el.hidden=false;
   const ow=[...new Set(L.map(o=>o.owner).filter(u=>u&&!PROF[u]))];if(ow.length)fetchProfiles(ow).then(()=>{if(V==='browse')renderBShelf()}).catch(()=>{});
-  el.innerHTML=`<div class="shh"><b>세트</b><span>${L.length}</span>${L.length>1?'<button type="button" data-bs="all">모두 보기</button>':''}</div><div class="shf">${L.slice(0,12).map(o=>`<button type="button" class="shc" data-bset="${esc(o.id)}"><b>${esc(o.title||'이름 없는 세트')}<span>${o.items.length}</span></b><small>${esc(o.note||o.items.slice(0,3).map(i=>i.ti||'제목 없음').join(' · '))}</small><em>${esc(whoOf(o))}</em></button>`).join('')}</div>`}
-$('#bshelf').addEventListener('click',e=>{if(e.target.closest('[data-bs=all]')){BSUB='set';window.scrollTo(0,0);renderAll();return}const c=e.target.closest('[data-bset]');if(!c)return;const o=(BROWSE||[]).find(x=>x.id===c.dataset.bset);if(o)loadPubSet(o.id,o)});
+  el.innerHTML=`<div class="shh"><b>${sv?'저장한 세트':'세트'}</b><span>${L.length}</span>${!sv&&L.length>1?'<button type="button" data-bs="all">모두 보기</button>':''}</div><div class="shf">${(sv?L:L.slice(0,12)).map(o=>`<button type="button" class="shc" data-bset="${esc(o.id)}"><b>${esc(o.title||'이름 없는 세트')}${o.gone||o.loading?'':`<span>${(o.items||[]).length}</span>`}</b><small>${o.gone?'작성자가 내린 세트예요':o.loading?'불러오는 중…':esc(o.note||(o.items||[]).slice(0,3).map(i=>i.ti||'제목 없음').join(' · '))}</small><em>${o.gone?esc((SAVED[o.id]||{}).who||''):o.loading?'':esc(whoOf(o))}</em></button>`).join('')}</div>`}
+$('#bshelf').addEventListener('click',async e=>{if(e.target.closest('[data-bs=all]')){BSUB='set';window.scrollTo(0,0);renderAll();return}const c=e.target.closest('[data-bset]');if(!c)return;const id=c.dataset.bset,o=V==='saved'?PUB[id]:(BROWSE||[]).find(x=>x.id===id);
+  if(V==='saved'&&(!o||o.gone)){if(o&&o.gone&&await ask('작성자가 내린 세트예요. 저장함에서 뺄까요?','빼기'))toggleSave(o);return}if(o&&!o.loading)loadPubSet(o.id,o)});
 new MutationObserver(()=>{if(!$('#dOv').hidden)return;DSRC='';if(STBACK){STBACK=false;if(STV&&stCur()){$('#stOv').hidden=false;renderSt()}}}).observe($('#dOv'),{attributes:true,attributeFilter:['hidden']});
 /* 세트에 넣기 */
 function saRef(o){return o._pub?{t:'p',id:o.pid||o.id,ti:o.title||'',who:o.anon?'익명':whoOf(o)}:{t:'o',id:o.id,ti:o.title||'',who:''}}
