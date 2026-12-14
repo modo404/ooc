@@ -5,7 +5,7 @@ const listeners=[];const notify=(p)=>listeners.slice().forEach(f=>{if(!p||p===f.
 function docSnap(path){const d=load();return{id:path.split('/').pop(),exists:path in d,data:()=>d[path]?JSON.parse(JSON.stringify(d[path])):undefined,metadata:{fromCache:false,hasPendingWrites:false}}}
 function collSnap(path){const d=load();const docs=Object.keys(d).filter(k=>k.startsWith(path+'/')&&k.slice(path.length+1).indexOf('/')<0).map(docSnap);return{docs,docChanges:()=>docs,empty:!docs.length,size:docs.length,metadata:{fromCache:false,hasPendingWrites:false}}}
 function DocRef(path){return{id:path.split('/').pop(),path,
- get:async()=>docSnap(path),
+ get:async()=>{await new Promise(r=>setTimeout(r,120));if(window.__failAll||(window.__failN>0&&window.__failN--)){const s=document.getElementById('devFail');if(s&&!window.__failAll&&!window.__failN)s.value='';throw Object.assign(new Error('개발판: 일부러 낸 실패'),{code:'unavailable'})}return docSnap(path)},
  set:async(v,o)=>{const d=load();if(window.__deny&&!path.startsWith('users/'+window.__uid)&&!path.startsWith('pages/'+window.__uid))throw{code:'permission-denied'};
    let nv=JSON.parse(JSON.stringify(v,(k,x)=>x&&x.__au?{__au:x.__au}:x));
    if(o&&o.merge&&d[path]){for(const k in nv){if(nv[k]&&nv[k].__au){const a=d[path][k]||[];nv[k].__au.forEach(e=>{if(!a.includes(e))a.push(e)});nv[k]=a}}nv={...d[path],...nv}}else{for(const k in nv)if(nv[k]&&nv[k].__au)nv[k]=nv[k].__au}
