@@ -423,7 +423,7 @@ textarea.qmono{font-size:13px!important}
 </head>
 <body>
 <!--DEV--><style>#devbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#fff3c4;border-bottom:1px solid #e8d48a;font-size:12px;color:#5c4a00}#devbar b{font-weight:800}#devbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#devbar button,#devbar a{flex:none;background:none;border:1px solid #d9c26a;border-radius:6px;height:24px;padding:0 8px;font-size:11.5px;color:#5c4a00;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}</style>
-<div id="devbar"><b>개발판</b><span>가짜 서버 · 실제 데이터와 따로 돌아요</span><button type="button" onclick="if(confirm('개발판 데이터를 샘플로 되돌릴까요?')){Object.keys(localStorage).filter(k=>k.startsWith('dev:')).forEach(k=>Storage.prototype.removeItem.call(localStorage,k.slice(4)));location.reload()}">샘플로 초기화</button><a href="../">본판</a></div><!--/DEV-->
+<div id="devbar"><b>개발판</b><span>가짜 서버 · 실제 데이터와 따로 돌아요</span><select id="devFail" title="불러오기 실패 흉내" onchange="window.__failN=this.value==='1'?2:0;window.__failAll=this.value==='all'" style="height:24px;border:1px solid #d9c26a;border-radius:6px;background:none;font-size:11.5px;color:#5c4a00"><option value="">실패 흉내 끔</option><option value="1">다음 2번 실패</option><option value="all">계속 실패</option></select><button type="button" onclick="if(confirm('개발판 데이터를 샘플로 되돌릴까요?')){Object.keys(localStorage).filter(k=>k.startsWith('dev:')).forEach(k=>Storage.prototype.removeItem.call(localStorage,k.slice(4)));location.reload()}">샘플로 초기화</button><a href="../">본판</a></div><!--/DEV-->
 <div id="boot" hidden aria-live="polite"><div class="bootc"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141414"/><g fill="#fff"><rect x="130" y="150" width="20" height="212" rx="6"/><rect x="130" y="150" width="60" height="20" rx="6"/><rect x="130" y="342" width="60" height="20" rx="6"/><rect x="362" y="150" width="20" height="212" rx="6"/><rect x="322" y="150" width="60" height="20" rx="6"/><rect x="322" y="342" width="60" height="20" rx="6"/><rect x="180" y="215" width="150" height="14" rx="7"/><rect x="180" y="249" width="165" height="14" rx="7"/><rect x="180" y="283" width="110" height="14" rx="7"/></g></svg><p>불러오는 중…</p></div></div>
 <script>try{if(localStorage.getItem('ooc-last-uid'))document.getElementById('boot').hidden=false}catch(e){}</script>
 <header><div class="wrap">
@@ -621,6 +621,8 @@ async function putO(o,quiet,noSync){S.oocs[o.id]=o;saveLocal();if(!quiet)renderA
   if(mode==='db'){try{await oocCol.doc(o.id).set(o);if(!noSync){if(o.kind==='set'){if(o.vis!=='private'||o.pubBase)await syncSetPub(o)}else if(o.vis!=='private'||o.pubId){await syncPub(o);if((o.kind||'ooc')==='ooc')for(const x of Object.values(S.oocs))if(x.kind==='set'&&x.vis!=='private'&&x.items.some(i=>i.t==='o'&&i.id===o.id))await syncSetPub(x)}}}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'저장 실패')}}}
 async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderAll();
   if(mode==='db'){try{await oocCol.doc(id).delete();if(o&&o.pubId)await unpub(o.pubId);if(o&&o.pubT&&o.pubBase)await unpub(o.pubBase);if(o&&o.kind==='set'&&o.pubBase)await unpub(o.pubBase)}catch(e){toast('삭제 실패')}}}
+/* 잠깐 끊겼을 때 알아서 두 번 더 불러와 봐요 (없는 문서는 다시 묻지 않아요) */
+async function getR(ref,n=3){let e0;for(let i=0;i<n;i++){try{return await ref.get()}catch(e){e0=e;if(e&&e.code==='permission-denied')break;await new Promise(r=>setTimeout(r,i?2000:800))}}throw e0}
 async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await fdb.doc('users/'+UID+'/owned/'+pid).delete().catch(()=>{})}
 /* 공개: OOC마다 pub/{무작위 ID}(--비밀번호 해시) 문서로 올라가요. 익명이면 문서에 작성자 정보가 전혀 남지 않고,
    주인 확인은 내 비공개 영역의 users/{uid}/owned/{문서 ID}로 해요. */
@@ -630,10 +632,10 @@ async function pubCatMig(){const k='ooc-pubcat-'+UID;try{if(localStorage.getItem
 async function syncPub(o){if(o.kind==='set')return syncSetPub(o);BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
   const lockAll=o.vis==='all'&&!!o.pwh,want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
-  try{if(old&&old!==want)await unpub(old);
+  try{if(old&&old!==want&&!want)await unpub(old);
     if(want){if(!profDone){profDone=true;writeProfile()}
       const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:o.body,parts:PARTS(o)||[],bn:BN(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
-      if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);await b.commit()}
+      if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);if(old){b.delete(fdb.doc('pub/'+old));b.delete(fdb.doc('users/'+UID+'/owned/'+old))}await b.commit()}
       else{d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
     if(lockAll){const t={listed:true,locked:true,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:'',parts:[],mode:'',tags:o.tags,roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
       if(!pubT||o.pubBase!==base){if(!o.anon)t.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+base),{at:Date.now()});b.set(fdb.doc('pub/'+base),t);await b.commit();pubT=true}
@@ -746,7 +748,7 @@ function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:
   if(V==='browse')return BROWSE===null?w('불러오는 중…',''):w('아직 전체 공개된 OOC가 없어요','편집 화면에서 「전체 공개」로 올리면 여기에 보여요.');
   if(V==='author')return AUTH&&AUTH.loading?w('불러오는 중…',''):w('공개된 OOC가 없어요','이 사람이 전체 공개로 올린 OOC가 아직 없어요.');
   if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return `<div class="lock" style="grid-column:1/-1"><div class="lkic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>${ONE.title?`<h2 class="lkt">${esc(ONE.title)}</h2>`:'<h2 class="lkt">비밀번호가 걸린 OOC</h2>'}${ONE.tags&&ONE.tags.length?`<div class="lktg">${ONE.tags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}${ONE.warn?`<div class="wgt"><span class="wic">⚠</span><div><b>주의</b><p>${esc(ONE.warn)}</p></div></div>`:''}<form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri">열기</button></form><p class="lkm${ONE.bad?' bad':''}">${ONE.bad?'비밀번호가 맞지 않거나 OOC가 내려갔어요.':'받은 비밀번호를 넣으면 내용이 열려요.'}</p></div>`;
-    return w('OOC를 찾을 수 없어요',ONE.err||'링크가 잘렸거나 내려간 OOC예요.')}return''}
+    return ONE.err?w('OOC를 불러오지 못했어요',ONE.err,'<button class="b pri" data-a="oneRetry">다시 시도</button>'):w('OOC를 찾을 수 없어요','링크가 잘렸거나 내려간 OOC예요.')}return''}
 let MYSV={},MYSVT=0;
 const mySv=o=>(o._pub||(o.kind||'ooc')!=='ooc'||!o.vis||o.vis==='private')?0:(MYSV[o.pubId]||0)+(o.pubBase&&o.pubBase!==o.pubId?(MYSV[o.pubBase]||0):0);
 async function loadMySaves(){if(!CUR||typeof fdb==='undefined'||!fdb||V!=='mine'||Date.now()-MYSVT<120000)return;MYSVT=Date.now();const ids=new Set();
@@ -857,12 +859,12 @@ async function loadSnap(code){ONE={pid:'snap',loading:true};renderAll();
 async function snapLink(o){const url=location.origin+location.pathname+'#s='+await packO(o);const ok=await copyText(url);
   toast(ok?(url.length>6000?'링크를 복사했어요 · 길어서 일부 메신저에서 잘릴 수 있어요':'사본 링크를 복사했어요 · 지금 내용 그대로 담기고, 나중에 고쳐도 안 바뀌어요'):'복사가 막혔어요')}
 async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid,err:'이 파일에는 로그인 설정이 없어요.'};return renderAll()}
-  try{let id=pid,sn=await fdb.doc('pub/'+pid).get();
+  try{let id=pid,sn=await getR(fdb.doc('pub/'+pid));
     let tw='',tt='',tg=[];if(sn.exists&&sn.data().locked){const td=sn.data();tw=String(td.warn||'');tt=String(td.title||'');tg=Array.isArray(td.tags)?td.tags.map(String).slice(0,10):[];sn={exists:false}}
-    if(!sn.exists){let h='';try{h=sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){}if(h){id=pid+'--'+h;sn=await fdb.doc('pub/'+id).get()}}
+    if(!sn.exists){let h='';try{h=sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){}if(h){id=pid+'--'+h;sn=await getR(fdb.doc('pub/'+id))}}
     if(!sn.exists){ONE={pid,need:true,warn:tw,title:tt,tags:tg};return renderAll()}
     const it=normPub(id,sn.data());PUB[id]=it;ONE={pid,item:it};await fetchProfiles([it.owner]);renderAll();openD(id)}
-  catch(e){ONE={pid,err:'불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'};renderAll()}}
+  catch(e){ONE={pid,err:'연결이 잠깐 불안했어요. 다시 시도해 주세요.'};renderAll()}}
 function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.preventDefault();const v=$('#pwIn').value.trim();if(!v||!ONE)return;
   const pid=ONE.pid,h=await sha(pid+':'+v);
   const w=ONE.warn||'',tt=ONE.title||'',tg=ONE.tags||[];try{const sn=await fdb.doc('pub/'+pid+'--'+h).get();if(!sn.exists){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}if(w)wAck(pid+'--'+h);loadOne(pid)}catch(_){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};renderAll()}})}
@@ -1162,7 +1164,7 @@ async function toggleSave(o){if(!CUR||!fdb){toast('저장하려면 로그인해 
 function openAuthor(u){if(!u)return;$('#dOv').hidden=true;viewing=null;location.hash='#u='+u}
 
 $('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]'),a=b&&b.dataset.a;
-  if(a==='new')return openEd(null);if(a==='demo')return loadDemo();if(a==='login')return login();if(a==='go-browse')return setView('browse');if(a==='help'){$('#hOv').hidden=false;return}
+  if(a==='oneRetry'&&ONE)return loadOne(ONE.pid);if(a==='new')return openEd(null);if(a==='demo')return loadDemo();if(a==='login')return login();if(a==='go-browse')return setView('browse');if(a==='help'){$('#hOv').hidden=false;return}
   const id=e.target.closest('[data-id]')?.dataset.id,o=id&&getItem(id);if(!o)return;
   if(!SEL&&SELV()&&a==='sel'){SEL=new Set([id]);renderAll();return}
   if(SEL&&SELV()){if(o.loading)return;SEL.has(id)?SEL.delete(id):SEL.add(id);renderList();renderSel();return}
@@ -1637,7 +1639,7 @@ function closeSt(){clearTimeout(stRT);const st=stCur();if(st&&st.id!=='@t'&&stRT
 function setSnapObj(d,code){const id='tk'+hsh(code),it=(Array.isArray(d.i)?d.i:[]).slice(0,60).filter(x=>Array.isArray(x)&&x[0]).map(x=>({t:'p',id:String(x[0]).replace(/[^A-Za-z0-9-]/g,'').slice(0,200),ti:String(x[1]||'').slice(0,200),who:''}));
   return{id,pid:id,_pub:true,snap:true,_code:code,kind:'set',owner:'',anon:false,title:String(d.t||'').slice(0,60),note:String(d.o||'').slice(0,80),tags:[],items:it}}
 async function loadSetShare(code){try{const o=setSnapObj(await unpackO(code),code);loadPubSet(o.id,o)}catch(e){toast('링크가 잘렸거나 망가졌어요. 보낸 사람에게 다시 받아 주세요.')}}
-async function loadPubSet(pid,pre){let o=pre;if(!o){if(typeof fdb==='undefined'||!fdb){toast('세트를 불러오지 못했어요');return}try{const d=await fdb.doc('pub/'+pid).get();if(!d.exists||d.data().kind!=='set'){toast('내려갔거나 없는 세트예요');return}o=normPub(pid,d.data())}catch(e){toast('세트를 불러오지 못했어요');return}}
+async function loadPubSet(pid,pre){let o=pre;if(!o){if(typeof fdb==='undefined'||!fdb){toast('세트를 불러오지 못했어요');return}try{const d=await getR(fdb.doc('pub/'+pid));if(!d.exists||d.data().kind!=='set'){toast('내려갔거나 없는 세트예요');return}o=normPub(pid,d.data())}catch(e){toast('세트를 불러오지 못했어요');return}}
   if(o.owner&&!PROF[o.owner])fetchProfiles([o.owner]).then(()=>{if(STV==='@t'&&!$('#stOv').hidden)renderSt()}).catch(()=>{});
   PUB[pid]=o;STSH=cleanO({id:'@t',kind:'set',title:o.title.slice(0,60),note:o.note.slice(0,80),items:o.items||[]});STSH.id='@t';STSH.src={pid,owner:o.owner,snap:!!o.snap};openSt('@t')}
 function renderBSets(){const q=F.q.trim().toLowerCase(),L=(BROWSE||[]).filter(o=>o.kind==='set'&&(!q||(o.title+' '+o.note+' '+(o.items||[]).map(i=>i.ti).join(' ')+' '+whoOf(o)).toLowerCase().includes(q))).sort((a,b)=>(b.created||0)-(a.created||0));
