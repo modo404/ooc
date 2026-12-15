@@ -622,8 +622,9 @@ async function putO(o,quiet,noSync){S.oocs[o.id]=o;saveLocal();if(!quiet)renderA
   if(mode==='db'){try{await oocCol.doc(o.id).set(o);if(!noSync){if(o.kind==='set'){if(o.vis!=='private'||o.pubBase)await syncSetPub(o)}else if(o.vis!=='private'||o.pubId){await syncPub(o);if((o.kind||'ooc')==='ooc')for(const x of Object.values(S.oocs))if(x.kind==='set'&&x.vis!=='private'&&x.items.some(i=>i.t==='o'&&i.id===o.id))await syncSetPub(x)}}}catch(e){toast(e&&e.code==='permission-denied'?'저장 권한이 없어요 — Firestore 규칙을 확인해 주세요':'저장 실패')}}}
 async function delO(id){const o=S.oocs[id];delete S.oocs[id];saveLocal();renderAll();
   if(mode==='db'){try{await oocCol.doc(id).delete();if(o&&o.pubId)await unpub(o.pubId);if(o&&o.pubT&&o.pubBase)await unpub(o.pubBase);if(o&&o.kind==='set'&&o.pubBase)await unpub(o.pubBase)}catch(e){toast('삭제 실패')}}}
-/* 잠깐 끊겼을 때 알아서 두 번 더 불러와 봐요 (없는 문서는 다시 묻지 않아요) */
-async function getR(ref,n=3){let e0;for(let i=0;i<n;i++){try{return await ref.get()}catch(e){e0=e;if(e&&e.code==='permission-denied')break;await new Promise(r=>setTimeout(r,i?2000:800))}}throw e0}
+/* 공개 링크는 늘 서버에 직접 물어봐요. 이 기기에 남은 예전 기록("없음")을 믿고 비밀번호 화면을 띄우지 않게요.
+   잠깐 끊겼을 때는 알아서 두 번 더 불러와 봐요 */
+async function getR(ref,n=3){let e0;for(let i=0;i<n;i++){try{return await ref.get({source:'server'})}catch(e){e0=e;if(e&&e.code==='permission-denied')break;await new Promise(r=>setTimeout(r,i?2000:800))}}throw e0}
 async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await fdb.doc('users/'+UID+'/owned/'+pid).delete().catch(()=>{})}
 /* 공개: OOC마다 pub/{무작위 ID}(--비밀번호 해시) 문서로 올라가요. 익명이면 문서에 작성자 정보가 전혀 남지 않고,
    주인 확인은 내 비공개 영역의 users/{uid}/owned/{문서 ID}로 해요. */
@@ -868,7 +869,7 @@ async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid
   catch(e){ONE={pid,err:'연결이 잠깐 불안했어요. 다시 시도해 주세요.'};renderAll()}}
 function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.preventDefault();const v=$('#pwIn').value.trim();if(!v||!ONE)return;
   const pid=ONE.pid,h=await sha(pid+':'+v);
-  const w=ONE.warn||'',tt=ONE.title||'',tg=ONE.tags||[];try{const sn=await fdb.doc('pub/'+pid+'--'+h).get();if(!sn.exists){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}if(w)wAck(pid+'--'+h);loadOne(pid)}catch(_){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};renderAll()}})}
+  const w=ONE.warn||'',tt=ONE.title||'',tg=ONE.tags||[];try{const sn=await getR(fdb.doc('pub/'+pid+'--'+h));if(!sn.exists){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};return renderAll()}try{sessionStorage.setItem('ooc-pw-'+pid,h)}catch(_){}if(w)wAck(pid+'--'+h);loadOne(pid)}catch(_){ONE={pid,need:true,bad:true,warn:w,title:tt,tags:tg};renderAll()}})}
 /* 저장함 OOC 내용은 10분 동안 기기에 기억해요 */
 const SCKEY='ooc-saved-v1',SCTTL=10*60*1000;
 async function loadSaved(){if(!fdb)return;let sc={};try{sc=JSON.parse(localStorage.getItem(SCKEY)||'{}')||{}}catch(e){}const now=Date.now();
