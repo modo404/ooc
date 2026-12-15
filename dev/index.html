@@ -38,7 +38,7 @@ const ADMIN_UID = "0xbb1PizWMNEsGYfd3dD3tKFDtY2";
 const RECAPTCHA_SITE_KEY = "6LesXDcuAAAAAJqwwjOjfuejb-bbxGHT3StizF93";
 /* ===== 여기까지 ===== */
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="dns-prefetch" href="https://www.google.com"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 /* VOICE: 조용한 작업 도구, 미니멀
@@ -425,7 +425,7 @@ textarea.qmono{font-size:13px!important}
 <!--DEV--><style>#devbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:8px;padding:6px 14px;background:#fff3c4;border-bottom:1px solid #e8d48a;font-size:12px;color:#5c4a00}#devbar b{font-weight:800}#devbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#devbar button,#devbar a{flex:none;background:none;border:1px solid #d9c26a;border-radius:6px;height:24px;padding:0 8px;font-size:11.5px;color:#5c4a00;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}</style>
 <div id="devbar"><b>개발판</b><span>가짜 서버 · 실제 데이터와 따로 돌아요</span><select id="devFail" title="불러오기 실패 흉내" onchange="window.__failN=this.value==='1'?2:0;window.__failAll=this.value==='all'" style="height:24px;border:1px solid #d9c26a;border-radius:6px;background:none;font-size:11.5px;color:#5c4a00"><option value="">실패 흉내 끔</option><option value="1">다음 2번 실패</option><option value="all">계속 실패</option></select><button type="button" onclick="if(confirm('개발판 데이터를 샘플로 되돌릴까요?')){Object.keys(localStorage).filter(k=>k.startsWith('dev:')).forEach(k=>Storage.prototype.removeItem.call(localStorage,k.slice(4)));location.reload()}">샘플로 초기화</button><a href="../">본판</a></div><!--/DEV-->
 <div id="boot" hidden aria-live="polite"><div class="bootc"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141414"/><g fill="#fff"><rect x="130" y="150" width="20" height="212" rx="6"/><rect x="130" y="150" width="60" height="20" rx="6"/><rect x="130" y="342" width="60" height="20" rx="6"/><rect x="362" y="150" width="20" height="212" rx="6"/><rect x="322" y="150" width="60" height="20" rx="6"/><rect x="322" y="342" width="60" height="20" rx="6"/><rect x="180" y="215" width="150" height="14" rx="7"/><rect x="180" y="249" width="165" height="14" rx="7"/><rect x="180" y="283" width="110" height="14" rx="7"/></g></svg><p>불러오는 중…</p></div></div>
-<script>try{if(localStorage.getItem('ooc-last-uid'))document.getElementById('boot').hidden=false}catch(e){}</script>
+<script>/* 공유 링크로 들어온 경우엔 로그인 확인을 기다리지 않고 바로 보여 줘요 */try{if(localStorage.getItem('ooc-last-uid')&&!/^#[oksqtu]=/.test(location.hash))document.getElementById('boot').hidden=false}catch(e){}</script>
 <header><div class="wrap">
   <div class="hrow"><h1>OOC 서랍</h1><button class="b" id="authBtn" hidden>로그인</button><button class="b nick" id="acctBtn" hidden></button><button class="b ic" id="helpBtn" aria-label="사용법">?</button><button class="b" id="openSet">설정</button><button class="b pri" id="newBtn" aria-label="새 OOC">+<span class="ntx"> 새 OOC</span></button></div>
   <p class="st" id="st"></p>
@@ -871,7 +871,8 @@ async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid
     let tw='',tt='',tg=[];if(sn.exists&&sn.data().locked){const td=sn.data();tw=String(td.warn||'');tt=String(td.title||'');tg=Array.isArray(td.tags)?td.tags.map(String).slice(0,10):[];sn={exists:false}}
     if(!sn.exists){let h='';try{h=sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){}if(h){id=pid+'--'+h;sn=await getR(fdb.doc('pub/'+id))}}
     if(!sn.exists){ONE={pid,need:true,warn:tw,title:tt,tags:tg};return renderAll()}
-    const it=normPub(id,sn.data());PUB[id]=it;ONE={pid,item:it};await fetchProfiles([it.owner]);renderAll();openD(id)}
+    const it=normPub(id,sn.data());PUB[id]=it;ONE={pid,item:it};renderAll();openD(id);
+    fetchProfiles([it.owner]).then(()=>{renderAll();if(viewing===id&&!$('#dOv').hidden)renderD()}).catch(()=>{})}
   catch(e){ONE={pid,err:'연결이 잠깐 불안했어요. 다시 시도해 주세요.'};renderAll()}}
 function bindPw(f){$('#pwIn').focus();f.addEventListener('submit',async e=>{e.preventDefault();const v=$('#pwIn').value.trim();if(!v||!ONE)return;
   const pid=ONE.pid,h=await sha(pid+':'+v);
