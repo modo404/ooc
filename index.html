@@ -536,7 +536,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.0';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.1';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -691,7 +691,7 @@ const whoOf=o=>o.snap?(o.kind==='set'?'사본 링크로 받은 세트':'링크�
 var DSRC='';
 function viewItems(){if(V==='mine')return Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc');if(V==='sets')return Object.values(S.oocs).filter(o=>o.kind==='set');if(V==='prof'||V==='prompt')return Object.values(S.oocs).filter(o=>o.kind===V);
   if(V==='saved')return Object.keys(SAVED).filter(id=>!isSvSet(id)).map(id=>PUB[id]||{...normPub(id,{title:SAVED[id].title}),loading:true});
-  if(V==='browse')return (BROWSE||[]).filter(o=>o.kind!=='set');
+  if(V==='browse'){if(!popOn())return (BROWSE||[]).filter(o=>o.kind!=='set');if(!BPOP)return[];const s=new Set(BPOP),L=BPOP.map(id=>PUB[id]).filter(Boolean);return (BPMORE?L:L.concat((BROWSE||[]).filter(o=>!s.has(o.id)))).filter(o=>o.kind!=='set')}
   if(V==='author')return(AUTH&&AUTH.items)||[];
   if(V==='one')return ONE&&ONE.item?[ONE.item]:[];return[]}
 const getItem=id=>DSRC==='own'?S.oocs[id]:DSRC==='pub'?(SPUB[id]||PUB[id]):(V==='mine'||V==='sets'||V==='prof'||V==='prompt')?S.oocs[id]:PUB[id];
@@ -752,7 +752,7 @@ function actsHtml(o){if(V==='mine')return SEL?'':`<button class="b" data-a="edit
 function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:1/-1"><b>${b}</b>${t}${x?`<div class="row2">${x}</div>`:''}</div>`;
   if(V==='mine')return w('아직 OOC가 없어요','자주 쓰는 외전·소재 명령어를 모아 두세요.','<button class="b pri" data-a="new">+ 새 OOC</button><button class="b" data-a="demo">예시 불러오기</button><button class="b" data-a="help">사용법</button>');
   if(V==='saved')return CUR?w('저장한 OOC가 없어요','둘러보기에서 마음에 드는 OOC의 「저장」을 눌러 보세요.','<button class="b" data-a="go-browse">둘러보기</button>'):w('로그인이 필요해요','로그인하면 둘러보기에서 저장한 OOC를 여기서 모아 볼 수 있어요.','<button class="b pri" data-a="login">구글로 로그인</button>');
-  if(V==='browse')return BROWSE===null?w('불러오는 중…',''):w('아직 전체 공개된 OOC가 없어요','편집 화면에서 「전체 공개」로 올리면 여기에 보여요.');
+  if(V==='browse')return BROWSE===null||(popOn()&&!BPOP)?w('불러오는 중…',''):w('아직 전체 공개된 OOC가 없어요','편집 화면에서 「전체 공개」로 올리면 여기에 보여요.');
   if(V==='author')return AUTH&&AUTH.loading?w('불러오는 중…',''):w('공개된 OOC가 없어요','이 사람이 전체 공개로 올린 OOC가 아직 없어요.');
   if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return `<div class="lock" style="grid-column:1/-1"><div class="lkic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>${ONE.title?`<h2 class="lkt">${esc(ONE.title)}</h2>`:'<h2 class="lkt">비밀번호가 걸린 OOC</h2>'}${ONE.tags&&ONE.tags.length?`<div class="lktg">${ONE.tags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}${ONE.warn?`<div class="wgt"><span class="wic">⚠</span><div><b>주의</b><p>${esc(ONE.warn)}</p></div></div>`:''}<form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri">열기</button></form><p class="lkm${ONE.bad?' bad':''}">${ONE.bad?'비밀번호가 맞지 않거나 OOC가 내려갔어요.':'받은 비밀번호를 넣으면 내용이 열려요.'}</p></div>`;
     return ONE.err?w('OOC를 불러오지 못했어요',ONE.err,'<button class="b pri" data-a="oneRetry">다시 시도</button>'):w('OOC를 찾을 수 없어요','없어졌거나 비공개로 바뀐 OOC예요.','<button class="b" data-a="onePw">비밀번호를 받았어요</button>')}return''}
@@ -765,7 +765,7 @@ function lSub(o){const m=[];if(o.cat&&!(P.sort==='grp'&&V==='mine'))m.push(`<spa
   if(o._pub&&V!=='author')m.push(esc(o.gone?'내려간 OOC':whoOf(o)));if(mySv(o))m.push(`<span class="msv">${BM(true,10)}${mySv(o)}</span>`);return m.join('<i class="lsep">·</i>')}
 function grpHtml(L,row){if(!(P.sort==='grp'&&V==='mine'))return L.map(row).join('');let h='',c=null;const n={};L.forEach(o=>{const k=o.cat||'';n[k]=(n[k]||0)+1});
   L.forEach(o=>{const k=o.cat||'';if(k!==c){c=k;h+=`<div class="lgrp">${esc(k||'카테고리 없음')} <span>${n[k]}</span></div>`}h+=row(o)});return h}
-function renderList(){renderMore();if(V==='sets')return renderSets();if(V==='browse'&&BSUB==='set')return renderBSets();if(V==='mine')setTimeout(loadMySaves,0);if(V==='prof'||V==='prompt')return renderPQ();const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';if(V==='mine')$('#mswO').textContent=L.length;const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
+function renderList(){if(popOn()&&!BPOP&&!BPBUSY)loadPop();renderMore();if(V==='sets')return renderSets();if(V==='browse'&&BSUB==='set')return renderBSets();if(V==='mine')setTimeout(loadMySaves,0);if(V==='prof'||V==='prompt')return renderPQ();const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';if(V==='mine')$('#mswO').textContent=L.length;const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
   if(!viewItems().length){$('#list').innerHTML=emptyHtml();const f=$('#pwForm');if(f)bindPw(f);return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 OOC가 없어요</b></div>`;return}
   const chk=o=>(SEL||SELV())&&!o.loading?`<input type="checkbox" class="selc${SEL?'':' hov'}" data-a="sel" aria-label="${esc(o.title||'제목 없음')} 선택"${SEL&&SEL.has(o.id)?' checked':''}>`:'';
@@ -799,7 +799,7 @@ addEventListener('hashchange',route);
 function setTabMode(on){document.body.classList.toggle('settab',on);$('#setOv').classList.toggle('tab',on);document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-pressed',on?b.dataset.k==='set':b.dataset.k===KV()))}
 new MutationObserver(()=>{if($('#setOv').hidden&&document.body.classList.contains('settab'))setTabMode(false)}).observe($('#setOv'),{attributes:true,attributeFilter:['hidden']});
 ['#dsw','#bnav'].forEach(sel=>$(sel).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='set'){if(!document.body.classList.contains('settab')){openSet();setTabMode(true)}return}if(document.body.classList.contains('settab')){$('#setOv').hidden=true;renderAll();if(KV()===k&&V!=='saved'&&V!=='browse')return}if(KV()===k&&V!=='saved'&&V!=='browse'){scrollTo({top:0,behavior:'smooth'});return}setView(k==='ooc'?'mine':k)}));
-$('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='browse'&&V==='browse'){loadBrowse(true);toast('둘러보기를 새로 불러왔어요');return}setView(b.dataset.v)});
+$('#vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='browse'&&V==='browse'){loadBrowse(true);if(BPOP){BPOP=null;BPNO=false;renderList()}toast('둘러보기를 새로 불러왔어요');return}setView(b.dataset.v)});
 $('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 /* 작성자 정보는 1시간 동안 기기에 기억해요 (공개 서랍에 들어가면 바로 새로 읽어요) */
 const PCKEY='ooc-prof-v1',PCTTL=60*60*1000;let PCACHE=null;
@@ -835,14 +835,29 @@ async function bDelta(){if(!fdb||BND||BBUSY||!BROWSE||Date.now()-BCHK<45*1000)re
     if(add.length)BROWSE=add.sort((a,b)=>b.created-a.created).concat(BROWSE);
     await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner));bSave();if(V==='browse')renderAll()}
   catch(e){if(e&&e.code==='failed-precondition'){BND=true;bSave();const m=String(e.message||'').match(/https:\/\/console\.firebase\.google\.com\S+/);if(m){console.warn('둘러보기 갱신 색인 만들기:',m[0]);if(ADMIN&&UID===ADMIN)toast('둘러보기 갱신용 색인이 아직 없어요','색인 만들기',()=>open(m[0],'_blank'))}}}}
-async function moreBrowse(){if(!fdb||BBUSY||!BMORE||BLAST==null)return;BBUSY=true;renderMore();
+/* 인기순: 불러온 20개 안에서 정렬하지 않고, 전체에서 저장 많은 순으로 20개씩 따로 불러와요.
+   saves가 아예 없는(한 번도 저장 안 된) OOC는 이 목록에 안 잡혀서, 다 불러오면 최신순 목록을 뒤에 붙여요.
+   색인: pub — listed 오름차순, saves 내림차순, created 내림차순. 색인이 없으면 예전처럼 불러온 것 안에서만 정렬해요. */
+let BPOP=null,BPMORE=false,BPLAST=null,BPAT=0,BPBUSY=false,BPNO=false;
+const popOn=()=>V==='browse'&&BSUB!=='set'&&P.sort==='pop'&&!BPNO;
+const bHasMore=()=>V==='browse'&&(popOn()&&BPOP?(BPMORE||BMORE):BMORE);
+async function loadPop(more){if(!fdb||BPBUSY||BPNO)return;if(more&&(!BPMORE||!BPLAST))return;
+  if(!more&&BPOP&&Date.now()-BPAT<BTTL)return;BPBUSY=true;renderMore();
+  try{let q=fdb.collection('pub').where('listed','==',true).orderBy('saves','desc').orderBy('created','desc');if(more)q=q.startAfter(BPLAST[0],BPLAST[1]);
+    const sn=await q.limit(BPAGE).get(),ids=sn.docs.map(d=>bFrom(d).id),ld=sn.docs[sn.docs.length-1];
+    BPOP=more?BPOP.concat(ids.filter(id=>!BPOP.includes(id))):ids;BPMORE=sn.docs.length===BPAGE;if(ld){const x=ld.data();BPLAST=[+x.saves||0,x.created||0]}if(!more)BPAT=Date.now();
+    await fetchProfiles(ids.map(id=>PUB[id]).filter(o=>o&&!o.anon).map(o=>o.owner))}
+  catch(e){if(e&&e.code==='failed-precondition'){BPNO=true;const m=String(e.message||'').match(/https:\/\/console\.firebase\.google\.com\S+/);if(m){console.warn('인기순 색인 만들기:',m[0]);if(ADMIN&&UID===ADMIN)toast('인기순 색인이 아직 없어요','색인 만들기',()=>open(m[0],'_blank'))}}
+    else if(more)toast('더 불러오지 못했어요');else{BPNO=true;toast('인기순을 불러오지 못했어요')}}
+  BPBUSY=false;if(V==='browse')renderAll();else renderMore()}
+async function moreBrowse(){if(popOn()&&BPOP&&BPMORE)return loadPop(true);if(!fdb||BBUSY||!BMORE||BLAST==null)return;BBUSY=true;renderMore();
   try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').startAfter(BLAST).limit(BPAGE).get();
     const have=new Set(BROWSE.map(o=>o.id));const add=sn.docs.filter(d=>!have.has(d.id)).map(bFrom);BROWSE=BROWSE.concat(add);
     BMORE=sn.docs.length===BPAGE;if(add.length)BLAST=add[add.length-1].created;await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner))}
   catch(e){toast('더 불러오지 못했어요')}
   BBUSY=false;bSave();if(V==='browse')renderAll()}
-function renderMore(){const el=$('#bMore');if(!el)return;const on=V==='browse'&&BMORE;el.hidden=!on;if(!on)return;
-  const q=F.q.trim()||F.tag;el.innerHTML=`<button type="button" class="b" data-more ${BBUSY?'disabled':''}>${BBUSY?'불러오는 중…':'더 불러오기'}</button>${q?'<p class="hint" style="margin:6px 0 0">지금까지 불러온 OOC 안에서만 찾았어요. 더 불러오면 더 찾아요.</p>':''}`}
+function renderMore(){const el=$('#bMore');if(!el)return;const on=bHasMore(),bz=BBUSY||BPBUSY;el.hidden=!on;if(!on)return;
+  const q=F.q.trim()||F.tag;el.innerHTML=`<button type="button" class="b" data-more ${bz?'disabled':''}>${bz?'불러오는 중…':'더 불러오기'}</button>${q?'<p class="hint" style="margin:6px 0 0">지금까지 불러온 OOC 안에서만 찾았어요. 더 불러오면 더 찾아요.</p>':''}`}
 async function loadAuthor(u){AUTH={uid:u,loading:true,items:[]};renderAll();if(!fdb){AUTH.loading=false;return renderAll()}
   try{delete PROF[u];{const c=pcLoad();delete c[u]}await fetchProfiles([u]);const sn=await fdb.collection('pub').where('owner','==',u).where('listed','==',true).where('anon','==',false).limit(500).get();
     AUTH={uid:u,items:sn.docs.filter(d=>d.data().kind!=='set').map(d=>{const it=normPub(d.id,d.data());PUB[d.id]=it;return it})}}
@@ -1944,7 +1959,7 @@ $('#helpBtn').addEventListener('click',()=>{const k=V==='prof'?'prof':V==='promp
 $('#mini').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='top')scrollTo({top:0,behavior:'smooth'});else if(m==='help')$('#helpBtn').click();else if(m==='set')$('#openSet').click();else if(m==='new')$('#newBtn').click()});
 $('#bMore').addEventListener('click',e=>{if(e.target.closest('[data-more]'))moreBrowse()});
-if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&V==='browse'&&BMORE&&!F.q.trim()&&!F.tag)moreBrowse()},{rootMargin:'300px'}).observe($('#bMore'));
+if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&bHasMore()&&!F.q.trim()&&!F.tag)moreBrowse()},{rootMargin:'300px'}).observe($('#bMore'));
 $('#hSeg').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;document.querySelectorAll('#hSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.help2 .hp').forEach(p=>p.hidden=p.dataset.hp!==b.dataset.h);$('#hOv .sheet').scrollTop=0});
 $('#hClose').addEventListener('click',()=>{$('#hOv').hidden=true});
 $('#authBtn').addEventListener('click',()=>login());
