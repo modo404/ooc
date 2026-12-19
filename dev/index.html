@@ -154,6 +154,7 @@ textarea.i{min-height:180px;resize:vertical;line-height:1.6} .ebx{margin-top:3px
 .role{display:grid;grid-template-columns:44px 92px minmax(0,1fr);gap:6px;align-items:center} .role b{font-size:12px;font-weight:500} .role select,.role input{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--soft);font-size:13px;color:var(--ink);width:100%}
 .foot{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .foot .gap{flex:1}
+.aver{font-size:12px;color:var(--mute)}.aver button{font-size:12px;color:var(--ink);font-weight:600;text-decoration:underline;margin-left:6px}
 .crow{display:flex;gap:6px;align-items:center;margin-top:3px}.crow[hidden]{display:none}.crow .i{margin-top:0;flex:1}.crow .b{height:38px;min-width:34px;flex:none}
 .tagbox{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--soft);cursor:text}
 #eTagList{display:contents}
@@ -506,7 +507,7 @@ textarea.qmono{font-size:13px!important}
   <div class="seg2" id="setGrp" role="group" aria-label="설정 묶음" style="margin-bottom:10px"><button type="button" data-g="acc">계정</button><button type="button" data-g="ooc">OOC</button><button type="button" data-g="prof">프로필</button><button type="button" data-g="prompt">프롬프트</button></div>
   <div class="tabs" id="setTabs"><button class="chip" data-t="acct" data-grp="acc">내 정보</button><button class="chip" data-t="bk" data-grp="acc">백업</button><button class="chip" data-t="fb" data-grp="acc">의견</button><button class="chip" data-t="stat" data-grp="acc" id="statChip" style="display:none">통계</button><button class="chip" data-t="cats" data-grp="ooc">카테고리</button><button class="chip" data-t="copy" data-grp="ooc">복사 형식</button><button class="chip" data-t="opts" data-grp="ooc">인물</button><button class="chip" data-t="snips" data-grp="ooc">문구</button><button class="chip" data-t="imp" data-grp="ooc">가져오기</button><button class="chip" data-t="pcat" data-grp="prof">카테고리</button><button class="chip" data-t="pout" data-grp="prof">복사 형식</button><button class="chip" data-t="pfmt" data-grp="prof">템플릿</button><button class="chip" data-t="pimp" data-grp="prof">가져오기</button><button class="chip" data-t="qset" data-grp="prompt">카테고리</button><button class="chip" data-t="qtag" data-grp="prompt">추천 태그</button></div>
   <div id="setBody"></div>
-  <div class="foot"><button class="b pri" id="setClose">닫기</button></div>
+  <div class="foot" style="align-items:center"><span class="aver" id="aVer"></span><span class="gap"></span><button class="b pri" id="setClose">닫기</button></div>
 </div></div>
 
 <div class="ov" id="hOv" hidden><div class="sheet" role="dialog" aria-labelledby="hT">
@@ -540,6 +541,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const APPV='1.0.0';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -2034,6 +2036,20 @@ loadLocal();ensure();fixLegacy();if(mode!=='db'&&!AUTHWAIT)migQ();status();route
 if(FB){firebase.auth().onAuthStateChanged(u=>{CUR=u;try{u?localStorage.setItem('ooc-last-uid',u.uid):localStorage.removeItem('ooc-last-uid')}catch(_){}if(u)startCloud(u);else stopCloud();renderAll();endBoot()});firebase.auth().getRedirectResult().catch(authErr)}
 renderAuth();
 if(!window.__DEV&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- 버전 표시 · 새 버전 알림 ----------
+ 본판: 서비스 워커가 뒤에서 받아 둔 새 화면의 버전을 보고, 지금 보는 것과 다르면 「새로고침」을 띄워요.
+ 개발판: 서비스 워커가 없어서 인터넷에서 바로 확인해요. */
+let NEWV='';
+function verUI(){const el=$('#aVer');if(!el)return;el.textContent='버전 '+APPV+(window.__DEV?' (개발판)':'');if(NEWV){const b=document.createElement('button');b.type='button';b.textContent='새 버전 '+NEWV+' · 새로고침';b.onclick=()=>location.reload();el.append(b)}}
+async function verLatest(){const rx=/const APPV='([\d.]+)'/;
+  if(window.__DEV){const r=await fetch(location.pathname,{cache:'no-store'});return r.ok?((await r.text()).match(rx)||[])[1]:''}
+  if(!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return '';
+  const hit=await caches.match(new URL('./',location.href).href);return hit?((await hit.text()).match(rx)||[])[1]:''}
+async function verCheck(){try{const v=await verLatest();if(!v||v===APPV||v===NEWV)return;NEWV=v;verUI();toast('새 버전 '+v+' 있어요','새로고침',()=>location.reload())}catch(_){}}
+verUI();setTimeout(verCheck,5000);
+let verT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-verT<60000)return;verT=Date.now();
+  if(!window.__DEV&&navigator.serviceWorker&&navigator.serviceWorker.controller)fetch('./',{cache:'no-cache'}).catch(()=>{}); /* 서비스 워커가 새 화면을 뒤에서 받아 두게 */
+  setTimeout(verCheck,window.__DEV?0:5000)});
 }
 </script>
 </body>
