@@ -139,6 +139,8 @@ main{padding:14px 0 40px}
 input.i,textarea.i,select.i{display:block;width:100%;margin-top:3px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--soft);font-size:16px;color:var(--ink)}
 textarea.i{min-height:180px;resize:vertical;line-height:1.6} .ebx{margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:6px 10px;cursor:text} .ebx:focus-within{border-color:var(--ink)} .ebx textarea.i{margin:0;border:0;border-radius:0;padding:2px 0;background:none;outline:none} .ewp{display:block;font-size:13px;color:var(--mute);line-height:1.5;user-select:none} .ewp[hidden]{display:none} .ewq{text-align:right} .dchk{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mute);flex:none;white-space:nowrap;cursor:pointer} .dchk input{margin:0;accent-color:var(--ink)}
 .tools{display:flex;flex-direction:column;gap:5px;margin:6px 0 6px}
+.edet{margin:2px 0 4px;border:1px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--bg)}.edet[hidden]{display:none}.edet .edh{color:var(--ink);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:8px}.edet .edh button{width:26px;height:26px;border:0;font-size:16px;color:var(--mute)}.edet .edr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.edet label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 8px;font-size:12.5px;background:var(--soft)}.edet code{font-weight:700;font-size:12.5px;color:var(--ink)}.edet label span{color:var(--mute)}.edet select{height:26px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:12.5px;padding:0 4px}.edet .edb{display:flex;gap:6px}.edet .edb button{height:34px;border-radius:8px;font-size:13px;border:1px solid var(--line);padding:0 12px;width:auto}.edet .edb .pri{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.edet .edl{display:block;width:auto;height:auto;border:0;padding:0;margin:-2px 0 10px;font-size:12.5px;text-decoration:underline;color:var(--ink)}.edet .edn{font-size:12px;color:var(--mute);margin:-2px 0 10px}.edv{color:var(--ink);line-height:1.8;white-space:pre-wrap;word-break:break-word;padding:2px 0;min-height:120px;font-size:inherit}.edv [data-sk]{cursor:pointer;border-radius:5px;padding:1px 5px}.edv .on{background:var(--ink);color:var(--bg);font-weight:600}.edv .off{border:1px dashed var(--mute);color:var(--mute);text-decoration:line-through;padding:0 4px}
 .trow{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .tl{font-size:11px;color:var(--mute);width:52px;flex:none}
 .tools button{height:26px;padding:0 8px;border-radius:6px;font-size:12px;border:1px solid var(--line)}
@@ -453,7 +455,7 @@ textarea.qmono{font-size:13px!important}
   <div class="f"><div class="flab"><span>본문</span><button type="button" class="lnk" id="eAddP">+ 버전·연작</button></div>
     <div class="ebx"><span class="ewp" id="eWpre" hidden></span><textarea autocomplete="off" class="i" id="eBody" maxlength="20000" placeholder="{인물1}와 {인물2}가 …"></textarea><span class="ewp ewq" id="eWpost" hidden></span></div>
     <div id="eParts" hidden></div>
-    <div class="tools" id="eTools"></div>
+    <div class="edet" id="eDet" hidden></div><div class="tools" id="eTools"></div>
   </div>
   <div class="metab"><div class="tagbox mtag" id="eTagBox"><span id="eTagList"></span><input id="eTags" placeholder="# 태그" autocomplete="off" aria-label="해시태그 입력"></div>
     <div class="ecats" id="eCats" hidden></div><button id="eCatAdd" type="button" hidden></button><div class="crow" id="eCatNewRow" hidden><input class="i" id="eCatNew" aria-label="새 카테고리 이름" autocomplete="off"><button class="b pri" id="eCatOk" type="button">추가</button></div></div>
@@ -1292,7 +1294,7 @@ const ta=$('#eBody');let eTags=[],eVisVal='private',eClearPw=false;
 let eBase='';let eParts=null,eMode='ver',eVswap=true,eLastTA=null,eBn=null,eBi=0;
 function renderEWrap(){const{pre,post}=S.wrap,a=$('#eWpre'),b=$('#eWpost');a.textContent=pre.trim();a.hidden=!pre.trim();b.textContent=post.trim();b.hidden=!post.trim()}
 document.querySelector('.ebx').addEventListener('click',e=>{if(e.target.tagName!=='TEXTAREA')ta.focus()});
-function openEd(id){editing=id;eId=id||uid();eBase=(id&&S.oocs[id]&&S.oocs[id].pubBase)||rid();eWarnOpen=false;$('#eWarn').value=(id&&S.oocs[id]&&S.oocs[id].warn)||'';const o=id?S.oocs[id]:{title:'',body:'',cat:F.cat||'',tags:F.tag?[F.tag]:[],note:'',vis:'private',anon:false};
+function openEd(id){edPickOff();EDMAP={};EDX=new Set();editing=id;eId=id||uid();eBase=(id&&S.oocs[id]&&S.oocs[id].pubBase)||rid();eWarnOpen=false;$('#eWarn').value=(id&&S.oocs[id]&&S.oocs[id].warn)||'';const o=id?S.oocs[id]:{title:'',body:'',cat:F.cat||'',tags:F.tag?[F.tag]:[],note:'',vis:'private',anon:false};
   $('#edT').textContent=id?'OOC 편집':'새 OOC';$('#eTitle').value=o.title;fillCat(o.cat);eTags=[...o.tags];renderTags();$('#eTags').value='';ta.value=o.body;renderEWrap();eParts=PARTS(o)?o.parts.map(p=>({...p})):null;eMode=o.mode||'ver';eBn=BN(o)?[...o.bn]:null;eBi=0;eVswap=o.vswap!==false;eLastTA=null;renderParts();$('#eNote').value=o.note||'';
   eVisVal=o.vis||'private';eClearPw=false;$('#ePw').value='';$('#eAnon').checked=!!o.anon;renderVis();
   renderTools();$('#edOv').hidden=false;setTimeout(()=>(id?ta:$('#eTitle')).focus(),50)}
@@ -1312,7 +1314,8 @@ $('#eWarnX').addEventListener('click',()=>{$('#eWarn').value='';eWarnOpen=false;
 $('#eVis').addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(b&&!b.disabled){eVisVal=b.dataset.vis;renderVis()}});
 $('#ePwClr').addEventListener('click',()=>{eClearPw=true;$('#ePw').value='';renderVis();toast('저장하면 비밀번호가 풀려요')});
 $('#eLink').addEventListener('click',async()=>{if(!UID)return;const ok=await copyText(oocUrl(eBase));toast(ok?'링크를 복사했어요 · 저장해야 열려요':'복사가 막혔어요')});
-function renderTools(){const used=slots({title:'',body:eParts?[...document.querySelectorAll('#eParts .ept,#eParts .epname')].map(t=>t.value).join('\n'):ta.value}),max=Math.max(2,...used);
+function renderTools(){renderDet();renderTools0()}
+function renderTools0(){const used=slots({title:'',body:eParts?[...document.querySelectorAll('#eParts .ept,#eParts .epname')].map(t=>t.value).join('\n'):ta.value}),max=Math.max(2,...used);
   $('#eTools').innerHTML=`<div class="trow"><span class="tl">인물</span>`+Array.from({length:max},(_,i)=>`<button data-ins="{인물${i+1}}">{인물${i+1}}</button>`).join('')+`<button data-ins="{인물${max+1}}">+ 인물${max+1}</button></div>`+(S.snippets.length?`<div class="trow"><span class="tl">문구</span>`+S.snippets.map(s=>`<button data-sn="${esc(s.id)}">${esc(s.label||s.key||'문구')}</button>`).join('')+`</div>`:'')}
 function fillCat(cur){const cats=allCats();if(cur&&!cats.includes(cur))cats.push(cur);
   $('#eCat').innerHTML=`<option value="">카테고리 없음</option>`+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="@new">+ 새 카테고리…</option>';$('#eCat').dataset.prev=cur||'';$('#eCat').value=cur||'';$('#eCatNewRow').hidden=true;$('#eCatNew').value='';renderCatChips()}
@@ -1330,11 +1333,11 @@ $('#eTags').addEventListener('compositionend',e=>{const v=e.target.value;if(/[\s
 $('#eTags').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();commitTags(e.target.value);e.target.value=''}else if(e.key==='Backspace'&&!e.target.value&&eTags.length){eTags.pop();renderTags()}});
 $('#eTags').addEventListener('blur',e=>{if(e.target.value.trim()){commitTags(e.target.value);e.target.value=''}});
 $('#eTagBox').addEventListener('click',e=>{const b=e.target.closest('[data-ti]');if(b){eTags.splice(+b.dataset.ti,1);renderTags()}else $('#eTags').focus()});
-function closeEd(){$('#edOv').hidden=true;editing=null}
+function closeEd(){edPickOff();$('#edOv').hidden=true;editing=null}
 function insTA(){if(!eParts)return ta;return eLastTA&&document.contains(eLastTA)?eLastTA:document.querySelector('#eParts .ept')}
 function ins(t){const x=insTA();if(!x)return;x.focus();x.setRangeText(t,x.selectionStart,x.selectionEnd,'end');renderTools()}
 function readParts(){if(!eParts)return;document.querySelectorAll('#eParts .epart').forEach(d=>{const i=+d.dataset.pi;if(eParts[i]){eParts[i].name=d.querySelector('.epname').value;eParts[i].body=d.querySelector('.ept').value}});const bn=$('#eBrName');if(bn&&eBn)eBn[eBi]=bn.value}
-function renderParts(){const on=!!eParts;$('#edOv .ebx').after($('#eTools'));$('#edOv .ebx').hidden=on;$('#eParts').hidden=!on;$('#eAddP').textContent=on?'묶음 풀기':'+ 버전·연작';if(!on){eLastTA=null;return}
+function renderParts(){const on=!!eParts;$('#edOv .ebx').after($('#eTools'));$('#eTools').before($('#eDet'));$('#edOv .ebx').hidden=on;$('#eParts').hidden=!on;$('#eAddP').textContent=on?'묶음 풀기':'+ 버전·연작';if(!on){eLastTA=null;return}
   const ser=eMode==='ser',L=ser?'편':'버전';
   $('#eParts').innerHTML=`<div class="pmode"><div class="seg2" role="group" aria-label="묶는 방식"><button type="button" data-pm="ver" aria-pressed="${!ser}">버전</button><button type="button" data-pm="ser" aria-pressed="${ser}">연작</button></div></div>
   <p class="phint">${ser?(eBn?'갈래 탭을 눌러 갈래마다 이어지는 편을 써요.':'여러 편을 순서대로 써요. 중간에 「갈래 나누기」로 뒷이야기를 두 갈래로 나눌 수 있어요.'):'여러 버전 중 하나를 골라 써요.'}</p>${ser?'':`<label class="chk pvs"><input type="checkbox" id="eVswap"${eVswap?' checked':''}> 맞바꾸면 다음 버전으로 넘기기</label>`}`+
@@ -1364,12 +1367,43 @@ $('#eParts').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(a==='del'){if((eParts[i].body.trim()||eParts[i].name.trim())&&!await ask('이 칸을 지울까요?','지우기'))return;eParts.splice(i,1);if(eParts.length<2){ta.value=(eParts[0]||{body:''}).body;eParts=null;eBn=null}renderParts();renderTools();return}
   if(a==='unbundle'){const extra=eParts.slice(1).filter(p=>p.body.trim()||p.name.trim()).length;if(extra&&!await ask(`첫 칸만 남기고 나머지 ${extra}개를 지울까요?`,'지우기'))return;ta.value=eParts[0].body;eParts=null;renderParts();renderTools()}});
 $('#eParts').addEventListener('change',e=>{if(e.target.id==='eVswap')eVswap=e.target.checked});
-function placeTools(el){const t=$('#eTools');document.querySelectorAll('#eParts .epart.act').forEach(x=>x.classList.remove('act'));
+function placeTools(el){const t=$('#eTools');queueMicrotask(()=>t.before($('#eDet')));document.querySelectorAll('#eParts .epart.act').forEach(x=>x.classList.remove('act'));
   if(!eParts||!el){$('#edOv .ebx').after(t);return}const p=el.closest('.epart');if(!p)return;p.classList.add('act');p.appendChild(t)}
 $('#eParts').addEventListener('focusin',e=>{if(e.target.classList.contains('ept')||e.target.classList.contains('epname')){eLastTA=e.target;placeTools(e.target)}});
 $('#eParts').addEventListener('input',e=>{const x=e.target;if(x.classList.contains('ept')){const p=x.selectionStart,m=x.value.slice(0,p).match(/;([^\s;]+)\s$/);if(m){const sn=S.snippets.find(y=>y.key&&y.key===m[1]);if(sn)x.setRangeText(sn.text,p-m[0].length,p,'end')}}renderTools()});
 $('#eTools').addEventListener('mousedown',e=>e.preventDefault());
 $('#eTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ins)ins(b.dataset.ins);else{const s=S.snippets.find(x=>x.id===b.dataset.sn);if(s)ins(s.text)}});
+/* 편집 화면: NPC·PC·{{user}} 같은 말을 찾아 인물 자리로 한 번에 (한 곳씩 빼기도) */
+let EDMAP={},EDX=new Set(),EDPICK=false,EDSKIP=new Set();
+function edTexts(){readParts();const a=[$('#eTitle').value];if(eParts)eParts.forEach(p=>{a.push(p.name,p.body)});else a.push(ta.value);return a.join('\n')}
+function edFields(){return eParts?[...document.querySelectorAll('#eParts .epart')].map(d=>({k:'p'+d.dataset.pi,el:d.querySelector('.ept')})):[{k:'b',el:ta}]}
+function edUse(){const mp={};[...$('#eDet').querySelectorAll('[data-edt]')].forEach(x=>{const w=x.dataset.edt;if(EDMAP[w])mp[w]=EDMAP[w]});return mp}
+function edSub(t,k,mp,rx,cnt){rx.lastIndex=0;return String(t||'').replace(rx,(w,off)=>{const n=mp[w];if(!n)return w;if(k&&EDSKIP.has(k+':'+off))return w;if(cnt)cnt.n++;return'{인물'+n+'}'})}
+function edPickOff(){EDPICK=false;EDSKIP=new Set();document.querySelectorAll('#edOv .edv').forEach(v=>{const el=v.previousElementSibling;if(el)el.style.display='';v.remove()})}
+function edCount(mp,rx){const c={n:0};readParts();edSub($('#eTitle').value,'',mp,rx,c);if(eParts)eParts.forEach((p,i)=>{edSub(p.name,'',mp,rx,c);edSub(p.body,'p'+i,mp,rx,c)});else edSub(ta.value,'b',mp,rx,c);return c.n}
+function edView(){const mp=edUse(),rx=tokRx(Object.keys(mp));document.querySelectorAll('#edOv .edv').forEach(v=>v.remove());
+  edFields().forEach(({k,el})=>{if(!el)return;const t=el.value;let h='',last=0;if(rx){rx.lastIndex=0;let m;while((m=rx.exec(t))){const w=m[0],n=mp[w];h+=esc(t.slice(last,m.index));const key=k+':'+m.index;h+=EDSKIP.has(key)?`<span class="off" data-sk="${key}">${esc(w)}</span>`:`<span class="on" data-sk="${key}">인물${n}</span>`;last=m.index+w.length}}h+=esc(t.slice(last));
+    el.style.display='none';el.insertAdjacentHTML('afterend',`<div class="edv">${h}</div>`)});
+  const g=$('#eDet [data-ed=go]');if(g)g.textContent=rx?`${edCount(mp,rx)}곳 바꾸기`:'바꾸기';const s=$('#eDet .edn');if(s)s.textContent=`본문에서 바꾸지 않을 곳을 누르세요${EDSKIP.size?` · ${EDSKIP.size}곳 빠짐`:''}`}
+function renderDet(){const box=$('#eDet');if(!box)return;const t=edTexts(),toks=detectToks(t,[]).filter(w=>!EDX.has(w));
+  if(!toks.length){if(EDPICK)edPickOff();box.hidden=true;box.innerHTML='';return}
+  const kn=w=>{const k=w.replace(/\s+/g,'');for(const st of S.sets){const i=st.words.findIndex(x=>x.replace(/\s+/g,'')===k);if(i>=0)return i+1}return 0};
+  const nm={};toks.forEach(w=>{if(w in EDMAP)nm[w]=EDMAP[w];else{const k=kn(w);if(k&&!Object.values(nm).includes(k))nm[w]=k}});
+  let next=Math.max(curWords().length,...slots({title:'',body:t}),...Object.values(nm));toks.forEach(w=>{if(!(w in nm))nm[w]=++next});Object.assign(EDMAP,nm);
+  const N=Math.max(next,...Object.values(nm),2)+1;
+  box.innerHTML=`<div class="edh">${EDPICK?'한 곳씩 고르는 중':'인물 자리로 바꿀 말을 찾았어요'}<button type="button" data-ed="x" aria-label="닫기">✕</button></div><div class="edr">`+toks.map(w=>`<label><code>${esc(w)}</code><span>→</span><select data-edt="${esc(w)}">${Array.from({length:N},(_,i)=>`<option value="${i+1}"${EDMAP[w]===i+1?' selected':''}>인물${i+1}</option>`).join('')}<option value="0"${EDMAP[w]?'':' selected'}>안 바꿈</option></select></label>`).join('')+`</div>`+(EDPICK?`<p class="edn"></p>`:`<button type="button" class="edl" data-ed="pick">한 곳씩 보며 고르기 ›</button>`)+`<div class="edb"><button type="button" class="pri" data-ed="go">한 번에 바꾸기</button><button type="button" data-ed="${EDPICK?'back':'x'}">${EDPICK?'‹ 돌아가기':'그대로 두기'}</button></div>`;box.hidden=false;if(EDPICK)edView()}
+$('#eDet').addEventListener('change',e=>{const s=e.target.closest('[data-edt]');if(s){EDMAP[s.dataset.edt]=+s.value;if(EDPICK)edView()}});
+$('#edOv').addEventListener('click',e=>{const sp=e.target.closest('.edv [data-sk]');if(!sp)return;e.stopPropagation();const k=sp.dataset.sk;EDSKIP.has(k)?EDSKIP.delete(k):EDSKIP.add(k);edView()},true);
+$('#eDet').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;const a=b.dataset.ed,toks=[...$('#eDet').querySelectorAll('[data-edt]')].map(x=>x.dataset.edt);
+  if(a==='pick'){EDPICK=true;EDSKIP=new Set();renderDet();return}
+  if(a==='back'){edPickOff();renderDet();return}
+  if(a==='x'){edPickOff();toks.forEach(w=>EDX.add(w));renderDet();return}
+  const mp=edUse(),use=Object.keys(mp),rx=tokRx(use);if(!rx){edPickOff();toks.forEach(w=>EDX.add(w));renderDet();return}readParts();
+  const snap={t:$('#eTitle').value,b:ta.value,p:eParts?JSON.parse(JSON.stringify(eParts)):null},c={n:0};
+  $('#eTitle').value=edSub($('#eTitle').value,'',mp,rx,c);if(eParts)eParts.forEach((p,i)=>{p.name=edSub(p.name,'',mp,rx,c);p.body=edSub(p.body,'p'+i,mp,rx,c)});else ta.value=edSub(ta.value,'b',mp,rx,c);
+  edPickOff();if(eParts)renderParts();toks.forEach(w=>EDX.add(w));renderTools();
+  toast(`${c.n}곳을 인물 자리로 바꿨어요`,'되돌리기',()=>{edPickOff();$('#eTitle').value=snap.t;ta.value=snap.b;if(snap.p){eParts=snap.p;renderParts()}toks.forEach(w=>EDX.delete(w));renderTools()})});
+$('#eTitle').addEventListener('input',()=>renderDet());
 ta.addEventListener('input',()=>{const p=ta.selectionStart,m=ta.value.slice(0,p).match(/;([^\s;]+)\s$/);
   if(m){const s=S.snippets.find(x=>x.key&&x.key===m[1]);if(s)ta.setRangeText(s.text,p-m[0].length,p,'end')}renderTools()});
 $('#eCancel').addEventListener('click',closeEd);
