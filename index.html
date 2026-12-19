@@ -629,20 +629,20 @@ async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await
 /* 공개: OOC마다 pub/{무작위 ID}(--비밀번호 해시) 문서로 올라가요. 익명이면 문서에 작성자 정보가 전혀 남지 않고,
    주인 확인은 내 비공개 영역의 users/{uid}/owned/{문서 ID}로 해요. */
 /* 공개 내용이 서버에 제대로 안 올라간 OOC가 있으면(앱이 꺼졌거나 연결이 끊겼을 때) 다시 올려요 */
-async function pubHeal(){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'&&o.vis!=='private'&&(o.pubAt||0)<(o.updated||0));for(const o of L){await syncPub(o)}}
+async function pubHeal(){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'&&o.vis!=='private'&&((o.pubAt||0)<(o.updated||0)||(o.pwh&&o.pubId&&!o.pubT)));for(const o of L){await syncPub(o)}}
 async function pubCatMig(){const k='ooc-pubcat-'+UID;try{if(localStorage.getItem(k))return}catch(_){return}const L=Object.values(S.oocs).filter(o=>o.vis!=='private'&&o.pubId&&o.cat);for(const o of L){await syncPub(o)}if(L.length){profDone=true;writeProfile()}try{localStorage.setItem(k,'1')}catch(_){}}
 async function syncPub(o){if(o.kind==='set')return syncSetPub(o);BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
-  const lockAll=o.vis==='all'&&!!o.pwh,want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
+  const lockAll=o.vis!=='private'&&!!o.pwh,reuse=!!o.pubT&&!o.pwh&&!!base&&o.vis!=='private',want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
   try{if(old&&old!==want&&!want)await unpub(old);
     if(want){if(!profDone){profDone=true;writeProfile()}
       const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:o.body,parts:PARTS(o)||[],bn:BN(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
-      if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);if(old){b.delete(fdb.doc('pub/'+old));b.delete(fdb.doc('users/'+UID+'/owned/'+old))}await b.commit()}
+      if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();if(!reuse)b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);if(old){b.delete(fdb.doc('pub/'+old));b.delete(fdb.doc('users/'+UID+'/owned/'+old))}await b.commit()}
       else{d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
-    if(lockAll){const t={listed:true,locked:true,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:'',parts:[],mode:'',tags:o.tags,roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
+    if(lockAll){const la=o.vis==='all',t={listed:la,locked:true,anon:!!o.anon,cat:la?o.cat||'':'',warn:o.warn||'',title:la?o.title:'',body:'',parts:[],mode:'',tags:la?o.tags:[],roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
       if(!pubT||o.pubBase!==base){if(!o.anon)t.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+base),{at:Date.now()});b.set(fdb.doc('pub/'+base),t);await b.commit();pubT=true}
       else{t.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+base).set(t,{merge:true})}}
-    else if(pubT){await unpub(o.pubBase||base);pubT=false}
+    else if(pubT){if(!reuse)await unpub(o.pubBase||base);pubT=false}
     {const cur=S.oocs[o.id];if(cur){const n={...cur,pubId:want,pubBase:base,pubT,pubAt:want?Date.now():0};S.oocs[o.id]=n;saveLocal();await oocCol.doc(o.id).set(n)}}
   }catch(e){toast(e&&e.code==='permission-denied'?'공개하지 못했어요 — Firestore 규칙을 확인해 주세요':'공개하지 못했어요')}}
 /* 세트 공개: pub/{무작위 ID}에 kind:'set'으로 올라가요. 안에는 공개된 OOC의 주소와 제목만 담겨요. */
@@ -750,7 +750,7 @@ function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:
   if(V==='browse')return BROWSE===null?w('불러오는 중…',''):w('아직 전체 공개된 OOC가 없어요','편집 화면에서 「전체 공개」로 올리면 여기에 보여요.');
   if(V==='author')return AUTH&&AUTH.loading?w('불러오는 중…',''):w('공개된 OOC가 없어요','이 사람이 전체 공개로 올린 OOC가 아직 없어요.');
   if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return `<div class="lock" style="grid-column:1/-1"><div class="lkic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>${ONE.title?`<h2 class="lkt">${esc(ONE.title)}</h2>`:'<h2 class="lkt">비밀번호가 걸린 OOC</h2>'}${ONE.tags&&ONE.tags.length?`<div class="lktg">${ONE.tags.map(t=>'#'+esc(t)).join(' ')}</div>`:''}${ONE.warn?`<div class="wgt"><span class="wic">⚠</span><div><b>주의</b><p>${esc(ONE.warn)}</p></div></div>`:''}<form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri">열기</button></form><p class="lkm${ONE.bad?' bad':''}">${ONE.bad?'비밀번호가 맞지 않거나 OOC가 내려갔어요.':'받은 비밀번호를 넣으면 내용이 열려요.'}</p></div>`;
-    return ONE.err?w('OOC를 불러오지 못했어요',ONE.err,'<button class="b pri" data-a="oneRetry">다시 시도</button>'):w('OOC를 찾을 수 없어요','링크가 잘렸거나 내려간 OOC예요.')}return''}
+    return ONE.err?w('OOC를 불러오지 못했어요',ONE.err,'<button class="b pri" data-a="oneRetry">다시 시도</button>'):w('OOC를 찾을 수 없어요','없어졌거나 비공개로 바뀐 OOC예요.','<button class="b" data-a="onePw">비밀번호를 받았어요</button>')}return''}
 let MYSV={},MYSVT=0;
 const mySv=o=>(o._pub||(o.kind||'ooc')!=='ooc'||!o.vis||o.vis==='private')?0:(MYSV[o.pubId]||0)+(o.pubBase&&o.pubBase!==o.pubId?(MYSV[o.pubBase]||0):0);
 async function loadMySaves(){if(!CUR||typeof fdb==='undefined'||!fdb||V!=='mine'||Date.now()-MYSVT<120000)return;MYSVT=Date.now();const ids=new Set();
@@ -862,9 +862,9 @@ async function snapLink(o){const url=location.origin+location.pathname+'#s='+awa
   toast(ok?(url.length>6000?'링크를 복사했어요 · 길어서 일부 메신저에서 잘릴 수 있어요':'사본 링크를 복사했어요 · 지금 내용 그대로 담기고, 나중에 고쳐도 안 바뀌어요'):'복사가 막혔어요')}
 async function loadOne(pid){ONE={pid,loading:true};renderAll();if(!fdb){ONE={pid,err:'이 파일에는 로그인 설정이 없어요.'};return renderAll()}
   try{let id=pid,sn=await getR(fdb.doc('pub/'+pid));
-    let tw='',tt='',tg=[];if(sn.exists&&sn.data().locked){const td=sn.data();tw=String(td.warn||'');tt=String(td.title||'');tg=Array.isArray(td.tags)?td.tags.map(String).slice(0,10):[];sn={exists:false}}
-    if(!sn.exists){let h='';try{h=sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){}if(h){id=pid+'--'+h;sn=await getR(fdb.doc('pub/'+id))}}
-    if(!sn.exists){ONE={pid,need:true,warn:tw,title:tt,tags:tg};return renderAll()}
+    let tw='',tt='',tg=[],stub=sn.exists;if(sn.exists&&sn.data().locked){const td=sn.data();tw=String(td.warn||'');tt=String(td.title||'');tg=Array.isArray(td.tags)?td.tags.map(String).slice(0,10):[];sn={exists:false}}
+    let h0=false;if(!sn.exists){let h='';try{h=sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){}if(h){h0=true;id=pid+'--'+h;sn=await getR(fdb.doc('pub/'+id))}}
+    if(!sn.exists){ONE=stub||h0?{pid,need:true,warn:tw,title:tt,tags:tg}:{pid,gone:true};return renderAll()}
     const it=normPub(id,sn.data());PUB[id]=it;ONE={pid,item:it};renderAll();openD(id);
     fetchProfiles([it.owner]).then(()=>{renderAll();if(viewing===id&&!$('#dOv').hidden)renderD()}).catch(()=>{})}
   catch(e){ONE={pid,err:'연결이 잠깐 불안했어요. 다시 시도해 주세요.'};renderAll()}}
@@ -1167,7 +1167,7 @@ async function toggleSave(o){if(!CUR||!fdb){toast('저장하려면 로그인해 
 function openAuthor(u){if(!u)return;$('#dOv').hidden=true;viewing=null;location.hash='#u='+u}
 
 $('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]'),a=b&&b.dataset.a;
-  if(a==='oneRetry'&&ONE)return loadOne(ONE.pid);if(a==='new')return openEd(null);if(a==='demo')return loadDemo();if(a==='login')return login();if(a==='go-browse')return setView('browse');if(a==='help'){$('#hOv').hidden=false;return}
+  if(a==='oneRetry'&&ONE)return loadOne(ONE.pid);if(a==='onePw'&&ONE){ONE={pid:ONE.pid,need:true};return renderAll()}if(a==='new')return openEd(null);if(a==='demo')return loadDemo();if(a==='login')return login();if(a==='go-browse')return setView('browse');if(a==='help'){$('#hOv').hidden=false;return}
   const id=e.target.closest('[data-id]')?.dataset.id,o=id&&getItem(id);if(!o)return;
   if(!SEL&&SELV()&&a==='sel'){SEL=new Set([id]);renderAll();return}
   if(SEL&&SELV()){if(o.loading)return;SEL.has(id)?SEL.delete(id):SEL.add(id);renderList();renderSel();return}
