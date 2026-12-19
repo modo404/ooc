@@ -1409,6 +1409,12 @@ $('#eDet').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if
   edPickOff();if(eParts)renderParts();toks.forEach(w=>EDX.add(w));renderTools();
   toast(`${c.n}곳을 인물 자리로 바꿨어요`,'되돌리기',()=>{edPickOff();$('#eTitle').value=snap.t;ta.value=snap.b;if(snap.p){eParts=snap.p;renderParts()}toks.forEach(w=>EDX.delete(w));renderTools()})});
 $('#eTitle').addEventListener('input',()=>renderDet());
+/* 붙여 넣은 글이 [OOC: …]로 감싸져 있으면 겉을 빼고 넣기 (복사할 때 다시 붙음) */
+function edUnwrap(v){if(!(S.wrap.pre||S.wrap.post))return null;const s=v.trim();let m=s.match(/^[\[(（【]\s*OOC\s*[:：]\s*([\s\S]*?)\s*[\])）】]$/i)||s.match(/^OOC\s*[:：]\s*([\s\S]*)$/i);
+  if(!m||/(?:^|[\s\[(（【])OOC\s*[:：]/i.test(m[1]))return null;return m[1].trim()}
+$('#edOv').addEventListener('paste',e=>{const x=e.target;if(x!==ta&&!(x.classList&&x.classList.contains('ept')))return;
+  setTimeout(()=>{const old=x.value,nw=edUnwrap(old);if(nw==null||nw===old)return;x.value=nw;x.setSelectionRange(nw.length,nw.length);renderTools();
+    toast('[OOC: ]는 빼고 넣었어요 · 복사할 때 다시 붙어요','되돌리기',()=>{x.value=old;renderTools()})},0)});
 ta.addEventListener('input',()=>{const p=ta.selectionStart,m=ta.value.slice(0,p).match(/;([^\s;]+)\s$/);
   if(m){const s=S.snippets.find(x=>x.key&&x.key===m[1]);if(s)ta.setRangeText(s.text,p-m[0].length,p,'end')}renderTools()});
 $('#eCancel').addEventListener('click',closeEd);
