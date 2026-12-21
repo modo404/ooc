@@ -536,7 +536,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.1';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.2';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -2057,6 +2057,14 @@ async function verLatest(){const rx=/const APPV='([\d.]+)'/;
   const hit=await caches.match(new URL('./',location.href).href);return hit?((await hit.text()).match(rx)||[])[1]:''}
 async function verCheck(){try{const v=await verLatest();if(!v||v===APPV||v===NEWV)return;NEWV=v;verUI();toast('새 버전 '+v+' 있어요','새로고침',()=>location.reload())}catch(_){}}
 verUI();setTimeout(verCheck,5000);
+/* ---------- 앱으로 돌아올 때 동기화 ----------
+ 휴대폰은 뒤로 간 앱의 서버 연결을 끊어 둬요. 돌아오면 연결을 바로 새로 잡아서 다른 기기에서 고친 게 곧장 보이게 해요.
+ 화면을 떠날 때는 모아 두던 설정 저장(0.7초)을 바로 보내요. 안 그러면 다음에 열 때 서버의 예전 설정이 덮어써요. */
+let hidAt=0,rcT=0;
+function reconnect(){if(mode!=='db'||!fdb||!fdb.disableNetwork||Date.now()-rcT<5000)return;rcT=Date.now();fdb.disableNetwork().then(()=>fdb.enableNetwork()).catch(()=>{try{fdb.enableNetwork()}catch(_){}})}
+function flushNow(){if(mode==='db'&&setTimer&&dirty&&!writing){clearTimeout(setTimer);setTimer=null;flush()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();flushNow();return}if(hidAt&&Date.now()-hidAt>20000)reconnect();hidAt=0});
+addEventListener('pagehide',flushNow);addEventListener('online',reconnect);
 let verT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-verT<60000)return;verT=Date.now();
   if(!window.__DEV&&navigator.serviceWorker&&navigator.serviceWorker.controller)fetch('./',{cache:'no-cache'}).catch(()=>{}); /* 서비스 워커가 새 화면을 뒤에서 받아 두게 */
   setTimeout(verCheck,window.__DEV?0:5000)});

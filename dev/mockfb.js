@@ -20,7 +20,7 @@ function CollRef(p){const r=CollRef0(p);r.orderBy=()=>r;r.limit=()=>r;return r}f
 let user=JSON.parse(localStorage.getItem('__mockuser')||'null');const acbs=[];
 const auth={get currentUser(){return user?Object.assign({},user,{reauthenticateWithPopup:async()=>{await new Promise(r=>setTimeout(r,300))},delete:async()=>{user=null;localStorage.removeItem('__mockuser');acbs.forEach(c=>c(null))}}):null},onAuthStateChanged:cb=>{acbs.push(cb);setTimeout(()=>cb(user))},signInWithPopup:async()=>{user={uid:'UserAbc123',email:'me@gmail.com'};window.__uid=user.uid;localStorage.setItem('__mockuser',JSON.stringify(user));acbs.forEach(c=>c(user))},
  signOut:async()=>{user=null;localStorage.removeItem('__mockuser');acbs.forEach(c=>c(null))},getRedirectResult:()=>Promise.resolve(null),signInWithRedirect:async()=>{}};
-const firestore=()=>({doc:DocRef,collection:CollRef,batch:()=>{const ops=[];return{set:(r,d,o)=>ops.push(()=>r.set(d,o)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}}});firestore.FieldValue={serverTimestamp:()=>Date.now(),arrayUnion:(...a)=>({__au:a}),increment:n=>({__inc:n}),delete:()=>({__del:true})};
+const firestore=()=>({doc:DocRef,collection:CollRef,disableNetwork:async()=>{window.__netOff=(window.__netOff||0)+1},enableNetwork:async()=>{},batch:()=>{const ops=[];return{set:(r,d,o)=>ops.push(()=>r.set(d,o)),delete:r=>ops.push(()=>r.delete()),commit:async()=>{for(const f of ops)await f()}}}});firestore.FieldValue={serverTimestamp:()=>Date.now(),arrayUnion:(...a)=>({__au:a}),increment:n=>({__inc:n}),delete:()=>({__del:true})};
 const authFn=()=>auth;authFn.GoogleAuthProvider=function(){};
 window.firebase={initializeApp:()=>({}),firestore,auth:authFn};window.__uid=user&&user.uid;
 })();
