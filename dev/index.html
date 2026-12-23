@@ -548,7 +548,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.4';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.5';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -820,16 +820,25 @@ function pcSave(){try{const k=Object.keys(PCACHE);if(k.length>400)k.sort((a,b)=>
 async function fetchProfiles(ids){const c=pcLoad();ids.forEach(u=>{if(u&&!PROF[u]&&c[u])PROF[u]=c[u].d});
   const need=[...new Set(ids.filter(x=>x&&!PROF[x]))];if(!need.length||!fdb)return;
   await Promise.all(need.map(u=>fdb.doc('profiles/'+u).get().then(s=>{PROF[u]=s.exists?s.data():{};c[u]={d:PROF[u],at:Date.now()}}).catch(()=>{PROF[u]={}})));pcSave()}
-/* 둘러보기: 20개씩 나눠 불러오고, 불러온 목록은 30분 동안 기억해요 (읽기 한도 아끼기) */
-const BPAGE=20,BTTL=30*60*1000,BKEY='ooc-browse-v2';let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false,BUP=0,BND=false,BCHK=0;
-function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,up:BUP,nd:BND,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
+/* 둘러보기: OOC만 세어 20개씩 나눠 불러오고, 불러온 목록은 30분 동안 기억해요 (읽기 한도 아끼기).
+   세트는 따로 한 번에 불러와서, 오래된 세트도 처음부터 보여요 (같다 조건 둘뿐이라 색인이 필요 없어요). */
+const BPAGE=20,BSMAX=300,BTTL=30*60*1000,BKEY='ooc-browse-v3';let BSALL=false;try{localStorage.removeItem('ooc-browse-v2')}catch(e){}
+/* 최신순 한 쪽: 섞여 나온 세트는 빼고 세서, OOC가 20개쯤 찰 때까지 이어서 불러와요 */
+async function bPage(after){const docs=[];let n=0,more=true,last=after;
+  for(let i=0;i<6&&more&&n<BPAGE;i++){const lim=Math.max(8,BPAGE-n);let q=fdb.collection('pub').where('listed','==',true).orderBy('created','desc');if(last!=null)q=q.startAfter(last);
+    const sn=await q.limit(lim).get();sn.docs.forEach(d=>{docs.push(d);if(d.data().kind!=='set')n++});more=sn.docs.length===lim;if(sn.docs.length)last=sn.docs[sn.docs.length-1].data().created}
+  return{docs,more,last}}
+/* 세트를 못 불러오면 null (둘러보기 자체는 그대로 열려요) */
+const bSets=()=>fdb.collection('pub').where('listed','==',true).where('kind','==','set').limit(BSMAX).get().then(sn=>sn.docs).catch(()=>null);
+let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false,BUP=0,BND=false,BCHK=0;
+function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,up:BUP,nd:BND,sall:BSALL,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
 function bFrom(d){const it=normPub(d.id,d.data());it._raw=d.data();if(it._raw.touched>BUP)BUP=it._raw.touched;const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it}
 async function loadBrowse(force){if(!fdb||BBUSY)return;
   if(!force&&BROWSE&&Date.now()-BAT<BTTL){if(V==='browse')renderAll();bDelta();return}
-  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<BTTL){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BUP=c.up||0;BND=!!c.nd;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();bDelta();return}}catch(e){}}
+  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<BTTL){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BUP=c.up||0;BND=!!c.nd;BSALL=!!c.sall;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();bDelta();return}}catch(e){}}
   BBUSY=true;BCHK=Date.now();
-  try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').limit(BPAGE).get();
-    BROWSE=sn.docs.map(bFrom);BMORE=sn.docs.length===BPAGE;BLAST=BROWSE.length?BROWSE[BROWSE.length-1].created:null;BFALL=false;BND=false}
+  try{const [pg,st]=await Promise.all([bPage(null),bSets()]),have=new Set(pg.docs.map(d=>d.id));
+    BROWSE=pg.docs.concat((st||[]).filter(d=>!have.has(d.id))).map(bFrom);BSALL=!!st&&st.length<BSMAX;BMORE=pg.more;BLAST=pg.last;BFALL=false;BND=false}
   catch(e){
     if(e&&e.code==='failed-precondition'){ /* 색인이 아직 없으면 예전 방식으로 */
       const m=String(e.message||'').match(/https:\/\/console\.firebase\.google\.com\S+/);if(m)console.warn('둘러보기 색인 만들기:',m[0]);
@@ -852,7 +861,7 @@ async function bDelta(){if(!fdb||BND||BBUSY||!BROWSE||Date.now()-BCHK<45*1000)re
    색인: pub — listed 오름차순, saves 내림차순, created 내림차순. 색인이 없으면 예전처럼 불러온 것 안에서만 정렬해요. */
 let BPOP=null,BPMORE=false,BPLAST=null,BPAT=0,BPBUSY=false,BPNO=false;
 const popOn=()=>V==='browse'&&BSUB!=='set'&&P.sort==='pop'&&!BPNO;
-const bHasMore=()=>V==='browse'&&(popOn()&&BPOP?(BPMORE||BMORE):BMORE);
+const bHasMore=()=>V==='browse'&&!(BSUB==='set'&&BSALL)&&(popOn()&&BPOP?(BPMORE||BMORE):BMORE);
 async function loadPop(more){if(!fdb||BPBUSY||BPNO)return;if(more&&(!BPMORE||!BPLAST))return;
   if(!more&&BPOP&&Date.now()-BPAT<BTTL)return;BPBUSY=true;renderMore();
   try{let q=fdb.collection('pub').where('listed','==',true).orderBy('saves','desc').orderBy('created','desc');if(more)q=q.startAfter(BPLAST[0],BPLAST[1]);
@@ -863,9 +872,9 @@ async function loadPop(more){if(!fdb||BPBUSY||BPNO)return;if(more&&(!BPMORE||!BP
     else if(more)toast('더 불러오지 못했어요');else{BPNO=true;toast('인기순을 불러오지 못했어요')}}
   BPBUSY=false;if(V==='browse')renderAll();else renderMore()}
 async function moreBrowse(){if(popOn()&&BPOP&&BPMORE)return loadPop(true);if(!fdb||BBUSY||!BMORE||BLAST==null)return;BBUSY=true;renderMore();
-  try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').startAfter(BLAST).limit(BPAGE).get();
-    const have=new Set(BROWSE.map(o=>o.id));const add=sn.docs.filter(d=>!have.has(d.id)).map(bFrom);BROWSE=BROWSE.concat(add);
-    BMORE=sn.docs.length===BPAGE;if(add.length)BLAST=add[add.length-1].created;await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner))}
+  try{const pg=await bPage(BLAST);
+    const have=new Set(BROWSE.map(o=>o.id));const add=pg.docs.filter(d=>!have.has(d.id)).map(bFrom);BROWSE=BROWSE.concat(add);
+    BMORE=pg.more;BLAST=pg.last;await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner))}
   catch(e){toast('더 불러오지 못했어요')}
   BBUSY=false;bSave();if(V==='browse')renderAll()}
 function renderMore(){const el=$('#bMore');if(!el)return;const on=bHasMore(),bz=BBUSY||BPBUSY;el.hidden=!on;if(!on)return;
