@@ -548,7 +548,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.3';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.4';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -1117,7 +1117,7 @@ $('#pfCancel').addEventListener('click',()=>{$('#pfOv').hidden=true});
 $('#pfSave').addEventListener('click',async()=>{readPf();const pvers=pfV.map(v=>({...v,name:v.name.trim(),fields:v.fields.filter(f=>f.label.trim()||f.val.trim()).map(f=>{const g={...f,label:f.label.trim()||'항목'};if(!(g.note||'').trim())delete g.note;else g.note=g.note.trim();if(g.k!=='c')delete g.opts;return g})}));
   if(!pvers.some(v=>v.fields.some(f=>f.val.trim()))){toast('한 칸 이상 채워 주세요');return}const old=pfId?S.oocs[pfId]:null;
   const o=cleanO({...(old||{}),id:pfId||uid(),kind:'prof',pvers,fields:pvers[0].fields,note:pfMemo.trim().slice(0,80),vsel:Math.min(pfVi,pvers.length-1),cat:pfCat,fmt:pfFmtV,created:old?old.created:Date.now(),updated:Date.now()});
-  await putO(o);$('#pfOv').hidden=true;renderAll();toast('저장했어요')});
+  putO(o);$('#pfOv').hidden=true;renderAll();toast('저장했어요')});
 
 /* ---------- 프롬프트: 양식 고르기 · 편집 · 상세 ---------- */
 const QTPL={one:[{name:''}],unote:[{name:'유저노트'}],mem:[{name:'장기 기억'},{name:'단기 기억'}],pn:[{name:'긍정'},{name:'부정'}],char:[{name:'기본 외관'},{name:'복장'},{name:'부정'}]};
@@ -1153,7 +1153,7 @@ $('#qCancel').addEventListener('click',()=>{$('#qOv').hidden=true});
 $('#qSave').addEventListener('click',async()=>{readQ();if($('#qTagIn').value.trim()){commitQTags($('#qTagIn').value);$('#qTagIn').value=''}const cells=qC.filter((c,i)=>c.body.trim()||c.name.trim()||i===0).map(c=>({...c,name:c.name.trim()}));const title=$('#qTitle').value.trim();
   if(!title&&!cells.some(c=>c.body.trim())){toast('제목이나 프롬프트를 채워 주세요');return}const old=qId?S.oocs[qId]:null;
   const o=cleanO({...(old||{}),id:qId||uid(),kind:'prompt',title,note:$('#qMemo').value.trim().slice(0,80),cells,cat:qCat,tags:[...qTags],done:old?(old.done||[]).filter(d=>cells.some(c=>c.id===d)):[],created:old?old.created:Date.now(),updated:Date.now()});
-  await putO(o);$('#qOv').hidden=true;renderAll();toast('저장했어요')});
+  putO(o);$('#qOv').hidden=true;renderAll();toast('저장했어요')});
 let qdId=null;
 function openQd(id){qdId=id;renderQd();$('#qdOv').hidden=false}
 let QSH=null;
@@ -1168,7 +1168,7 @@ function fmtUpd(t){const d=new Date(t||Date.now()),p=n=>String(n).padStart(2,'0'
 $('#qdOv').addEventListener('click',async e=>{if(e.target===$('#qdOv')){$('#qdOv').hidden=true;return}const b=e.target.closest('[data-qd],[data-qf]');if(!b)return;const sh=qdId==='@q',o=sh?QSH:S.oocs[qdId];if(!o)return;
   const f=b.dataset.qf;if(f==='close'){$('#qdOv').hidden=true;return}
   if(f==='link'){const url=location.origin+location.pathname+'#q='+await packJ({v:1,t:o.title||'',g:o.tags||[],...(o.note?{o:o.note}:{}),c:o.cells.map(c=>[c.name,c.body])});const ok=await copyText(url);toast(ok?(url.length>6000?'링크를 복사했어요 · 길어서 일부 메신저에서 잘릴 수 있어요':'사본 링크를 복사했어요 · 지금 내용 그대로 담기고, 나중에 고쳐도 안 바뀌어요'):'복사가 막혔어요');return}
-  if(f==='take'){const now=Date.now(),n=cleanO({id:uid(),kind:'prompt',title:o.title,note:o.note,tags:o.tags,cat:'',cells:o.cells.map(c=>({id:uid(),name:c.name,body:c.body})),created:now,updated:now});await putO(n);$('#qdOv').hidden=true;setView('prompt');renderAll();toast('내 프롬프트에 넣었어요');return}if(f==='edit'){$('#qdOv').hidden=true;openQ(o.id,null);return}
+  if(f==='take'){const now=Date.now(),n=cleanO({id:uid(),kind:'prompt',title:o.title,note:o.note,tags:o.tags,cat:'',cells:o.cells.map(c=>({id:uid(),name:c.name,body:c.body})),created:now,updated:now});putO(n);$('#qdOv').hidden=true;setView('prompt');renderAll();toast('내 프롬프트에 넣었어요');return}if(f==='edit'){$('#qdOv').hidden=true;openQ(o.id,null);return}
   if(f==='del'){if(!await ask(o.title?`‘${o.title}’ 프롬프트를 삭제할까요?`:'이 프롬프트를 삭제할까요?'))return;$('#qdOv').hidden=true;await delO(o.id);renderAll();return}
   const v=b.dataset.qd;if(sh){if(v==='reset'){o.done=[];renderQd();return}const i=+v,c=o.cells[i];if(!c)return;const ok=await copyText(qwrapT(c.body));toast(ok?`‘${c.name||'칸 '+(i+1)}’을 복사했어요`:'복사가 막혔어요');if(ok){o.done=[...new Set([...(o.done||[]),c.id])];renderQd()}return}
   if(v==='reset'){S.oocs[o.id]={...o,done:[]};putO(S.oocs[o.id],true);renderQd();return}
@@ -1184,9 +1184,9 @@ async function copyO(o,idx){const p=PARTS(o),i=idx==null?curIdx(o):idx,t=resolve
   const done=p&&o.mode==='ser'?[...new Set([...(o.done||[]),p[i].id])]:null;
   if(o._pub){if(done){o.done=done;pstSave(o)}}else if(S.oocs[o.id]){const c=S.oocs[o.id];putO({...c,uses:(c.uses||0)+1,...(done?{done}:{})},true,true)}
   if(viewing===o.id&&!$('#dOv').hidden)renderPrev()}
-async function dupO(o){const n={...o,parts:(o.parts||[]).map(p=>({...p})),done:[],tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),id:uid(),title:o.title?o.title+' (복제)':'',pinned:false,vis:'private',pubId:'',pubBase:'',pwh:'',uses:0,created:Date.now(),updated:Date.now()};await putO(n);toast('복제했어요','편집',()=>openEd(n.id));return n}
+async function dupO(o){const n={...o,parts:(o.parts||[]).map(p=>({...p})),done:[],tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),id:uid(),title:o.title?o.title+' (복제)':'',pinned:false,vis:'private',pubId:'',pubBase:'',pwh:'',uses:0,created:Date.now(),updated:Date.now()};putO(n);toast('복제했어요','편집',()=>openEd(n.id));return n}
 async function importO(o){const n=cleanO({title:o.title,body:o.body,parts:o.parts||[],bn:o.bn||[],mode:o.mode,vswap:o.vswap,tags:[...o.tags],roles:JSON.parse(JSON.stringify(o.roles)),note:o.note,id:uid(),created:Date.now(),updated:Date.now()});
-  await putO(n,true);toast('내 OOC로 가져왔어요','열기',()=>{setView('mine');openD(n.id)})}
+  putO(n,true);toast('내 OOC로 가져왔어요','열기',()=>{setView('mine');openD(n.id)})}
 const isSvSet=id=>(SAVED[id]&&SAVED[id].kind==='set')||(PUB[id]&&PUB[id].kind==='set');
 const svMeta=o=>({...(o.kind==='set'?{kind:'set'}:{}),pid:o.id,title:o.title,who:o.snap?whoOf(o):o.anon?'익명':whoOf(o),at:Date.now(),...(o.snap&&o._code?{snap:o._code}:{})});
 async function toggleSave(o){if(!CUR||!fdb){toast('저장하려면 로그인해 주세요','로그인',login);return}
@@ -1703,7 +1703,7 @@ $('#stOv').addEventListener('click',async e=>{if(e.target===$('#stOv')){closeSt(
   if(a==='edit'){if(STE){clearTimeout(stRT);await stPutSet(stCur())}STE=!STE;renderSt();return}
   if(a==='close')return closeSt();
   if(a==='del'){if(!await ask(`「${st.title||'이 세트'}」를 지울까요? 안에 든 OOC는 그대로 남아요.`,'지우기'))return;closeSt();await delO(st.id);return}
-  if(a==='take'){const now=Date.now(),n=cleanO({...st,id:uid(),kind:'set',done:[],created:now,updated:now});await putO(n);closeSt();setView('sets');toast('내 세트로 가져왔어요');return}
+  if(a==='take'){const now=Date.now(),n=cleanO({...st,id:uid(),kind:'set',done:[],created:now,updated:now});putO(n);closeSt();setView('sets');toast('내 세트로 가져왔어요');return}
   if(a==='plink'){if(!st.src||!st.src.pid||st.src.snap)return;const ok=await copyText(location.origin+location.pathname+'#k='+st.src.pid);toast(ok?'링크를 복사했어요':'복사가 막혔어요');return}
   if(a==='bm'){const o=st.src&&PUB[st.src.pid];if(o)toggleSave(o);return}
   if(a==='vis'){const v=b.dataset.v;if(v===(st.vis||'private'))return;if(!(mode==='db'&&UID)){toast('공개는 로그인하면 쓸 수 있어요');return}clearTimeout(stRT);await stPutSet({...stCur(),vis:v});renderSt();if(V==='sets')renderSets();toast(v==='private'?'비공개로 바꿨어요':v==='link'?'링크 공개로 바꿨어요':'전체 공개로 올렸어요');return}
