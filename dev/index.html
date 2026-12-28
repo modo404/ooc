@@ -96,7 +96,7 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
   .lay{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start}body.vsets .lay>.lcol{grid-column:1/-1}
   #side{display:block;position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto;padding-bottom:20px}
   .bar #cats,#acats,.bar #tags{display:none!important}
-  .list.cv{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+  .list.cv{grid-template-columns:repeat(auto-fill,minmax(max(200px,calc((100% - 8px*(var(--cols,3) - 1))/var(--cols,3))),1fr))}
   .list.cv.one{max-width:760px}.list.cv.sl{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 }
 .list.lv{display:block;border-top:1px solid var(--line)}
@@ -560,7 +560,8 @@ let mode='loading',setRef=null,oocCol=null,dirty=false,writing=false,again=false
 const F={q:'',cat:'',tag:'',pin:false};
 let editing=null,eId=null,viewing=null,setTab='acct',ptSel=0;
 let V='mine',BROWSE=null,AUTH=null,ONE=null,SAVED={},PUB={},PROF={},ITEMS={},SEL=null;
-let P={view:'card',cols:2,sort:'new'};try{P={...P,...JSON.parse(localStorage.getItem('ooc-prefs')||'{}')}}catch(e){}
+let P={view:'card',cols:3,sort:'new'};try{P={...P,...JSON.parse(localStorage.getItem('ooc-prefs')||'{}')}}catch(e){}
+if(!P.c3){P.c3=1;if(+P.cols===2)P.cols=3}/* 기본이 2열이던 때 저장된 값은 한 번만 3열로 */
 const WFK=[['r18','성적 묘사 (R18)',/R18|성적\s*묘사/i],['r15','성적 암시 (R15)',/R15|성적\s*암시/i],['blood','유혈',/유혈/],['vio','폭력',/폭력/],['death','사망 소재',/사망/],['fear','공포',/공포/],['any','주의 문구 있는 OOC 전체',/./]];
 if(!P.wf||typeof P.wf!=='object')P.wf={};
 const wfOn=()=>V==='browse'||V==='author';
