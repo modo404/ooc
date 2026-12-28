@@ -387,11 +387,12 @@ textarea.qmono{font-size:13px!important}
 .lkf form .b{width:auto;margin:0}
 /* ===== 화면 틀: 휴대폰·PC 공통 ===== */
 :root{--mute:light-dark(#6b6b6b,#a3a3a3)}
+#wfBtn .tun{display:none}
 /* 맨 위로: 많이 내려왔을 때만. 휴대폰은 위로 올리는 동안에만 */
 #toTop{position:fixed;z-index:9;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.12);opacity:0;visibility:hidden;transition:opacity .15s ease-out,visibility .15s}body.deep:not(.mhid,.selecting) #toTop{opacity:1;visibility:visible}
 #nv,#bnav,#side,#pinOnly,.li>.ltags{display:none}#pinOnly[hidden]{display:none!important}:is(#cats,#acats) .cdiv{flex:none;align-self:center;width:1px;height:16px;margin:0 8px;background:light-dark(#c8c8c8,#4a4a4a)}#selBtn{color:var(--ink);text-decoration:none}#wfN{font-style:normal}#wfN:not(:empty){margin-left:4px}
 .bar{border:0;padding:0}.srch{display:flex;align-items:center;margin:0}#vT{flex:1;margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.srch .qbox{border-radius:12px;border-color:transparent;background:var(--soft);padding:0 14px;gap:9px}.srch .qbox:focus-within{border-color:var(--ink)}.qic{flex:none;color:var(--mute)}
+.srch .qbox{border-radius:12px;border-color:transparent;background:var(--soft);padding:0 14px;gap:9px}.srch .qbox:has(input:focus){border-color:var(--ink)}.qic{flex:none;color:var(--mute)}
 #bsw button{border:0;background:none;color:var(--mute);white-space:nowrap}#bsw button[aria-pressed=true]{color:var(--ink);font-weight:600}
 #bsw em{font-style:normal;font-size:13px;font-weight:400;margin-left:5px;font-variant-numeric:tabular-nums}#bsw em:empty{display:none}
 .lhead{padding:0;margin:0!important;align-items:center}#lcnt{font-size:15px;color:var(--mute)}#selBtn:not([hidden]){font-size:14px;padding:6px 0}
@@ -439,15 +440,17 @@ main{padding:0 0 60px}body.vone main{padding-top:28px}body.vone .bar{display:non
 @media(max-width:899px){
 .wrap{padding:0 20px}
 /* 제목 줄은 말려 올라가고 검색칸만 위에 남아요 */
-.bar{top:-58px}.srch{flex-wrap:wrap;gap:0 4px;padding:14px 0 10px}#vT{flex:1 0 60%;line-height:44px}.srch .qbox{order:1;flex:1 0 calc(100% - 48px);min-width:0;height:46px;margin-top:8px}.srch .qbox input{font-size:16px}.srch .qbox input::placeholder{font-size:15px}
+.bar{top:-58px}.srch{flex-wrap:wrap;gap:0 4px;padding:14px 0 10px}#vT{flex:1 0 60%;line-height:44px}.srch:has(#bsw:not([hidden])) #vT{display:none}.srch #lcnt{display:none}.srch .qbox{order:1;flex:1 0 calc(100% - 48px);min-width:0;height:46px;margin-top:8px}.srch .qbox input{font-size:16px}.srch .qbox input::placeholder{font-size:15px}
 #authBtn{height:36px;font-size:14px}#setBtn{order:2;flex:none;width:44px;height:46px;margin:8px -11px 0 auto;display:flex;align-items:center;justify-content:center}
 .st{font-size:13px;margin:4px 0 0}
-/* 검색 줄(64px)은 늘 고정. 그 아래 두 줄은 내리면 숨고 조금 올리면 나와요(body.mhid) */
-.lhead,#cats{position:sticky;z-index:4;background:var(--bg);transition:transform .18s ease-out}.lhead{top:64px;margin:0 -20px!important;padding:3px 20px!important}#cats{top:120px}body.mhid :is(.lhead,#cats){transform:translateY(-110px);transition-timing-function:ease-in}@media(prefers-reduced-motion:reduce){.lhead,#cats{transition:none}}
-.lhead{gap:14px;min-height:48px}.lhead .sp{order:1}#wfBtn{order:2}#sort{order:3}#selBtn{order:4}.lhead .vt{order:5;border:0}.chip em{display:none}#selBtn:not([hidden]){display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0 -12px 0 -8px}#selBtn[aria-pressed=true]{background:var(--hl);border-radius:10px}
-#bsw:not([hidden]){display:flex;gap:14px}#bsw button{height:40px;padding:0;font-size:17px}
+/* 검색 줄(64px)은 늘 고정. 그 아래 카테고리 줄은 내리면 숨고 조금 올리면 나와요(body.mhid) */
+#cats{position:sticky;top:64px;z-index:4;background:var(--bg);transition:transform .18s ease-out}body.mhid #cats{transform:translateY(-60px);transition-timing-function:ease-in}@media(prefers-reduced-motion:reduce){#cats{transition:none}}
+/* 맨 윗줄: OOC/세트가 제목. 선택과 보기 전환은 그 오른쪽, 필터·정렬은 검색칸 안(placeTop) */
+.lhead{display:none!important}.chip em{display:none}#selBtn:not([hidden]){display:grid;place-items:center;flex:none;width:40px;height:44px;padding:0}#selBtn[aria-pressed=true]{background:var(--hl);border-radius:10px}
+#bsw:not([hidden]){display:flex;flex:1 0 50%;gap:16px;margin:0}#bsw button{height:44px;padding:0;font-size:22px}#bsw em{font-size:14px;color:var(--mute)}
+#wfBtn:not([hidden]){flex:none;position:relative;display:grid;place-items:center;width:44px;height:44px;margin-right:-13px;padding:0;border:0;background:none;color:var(--ink)}#wfBtn :is(.wft,#wfN){display:none}#wfBtn .tun{display:block}#wfBtn.on::after{content:'';position:absolute;top:10px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--soft)}
 /* 보기 전환은 아이콘 하나: 누르면 바뀔 모양 */
-.lhead .vt button{width:36px;height:36px;margin-right:-10px;padding:0;justify-content:center;background:none;color:var(--ink)}.lhead .vt button[aria-pressed=true]{display:none}.lhead .vt svg{width:18px;height:18px}body.vpq .vt{display:none}
+.vt{border:0}.vt button{display:grid;place-items:center;width:40px;height:44px;margin-right:-11px;padding:0;background:none;color:var(--ink)}.vt button[aria-pressed=true]{display:none}.vt svg{width:19px;height:19px}body.vpq .vt{display:none}
 :is(#cats,#acats):not([hidden]){display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:0;margin:0 -20px 2px;padding:0 20px 8px;gap:2px}#acats:not([hidden]){margin:14px -20px 0}:is(#cats,#acats) .chip.c.c{height:36px;padding:0 13px;border:0;border-radius:18px;background:none;font-size:14.5px;font-weight:400;color:var(--mute)}:is(#cats,#acats) .chip.c.c[aria-pressed=true]{background:var(--hl);color:var(--ink);font-weight:600}body.vsets #cats{display:none}
 .list.cv{gap:12px}.list.cv .card:not(.stc){padding:16px 18px 14px!important}
 .list.lv{border:0}.li{padding:12px 0}.li.open{margin:0 -20px;padding:12px 20px}
@@ -501,7 +504,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}body.selecting mai
 <div class="bar"><div class="wrap">
   <div class="srch"><h2 id="vT"></h2><button type="button" class="b" id="authBtn" hidden>로그인</button><button type="button" id="setBtn" aria-label="설정" title="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="qbox"><svg class="qic" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.6 3.6"/></svg><span class="qtag" id="qTag" hidden></span><input id="q" type="search" placeholder="제목·본문·#태그 검색" autocomplete="off" aria-label="검색"></div><button type="button" class="b" id="pinOnly" aria-pressed="false" aria-label="즐겨찾기만" title="즐겨찾기만">★</button></div>
 </div></div>
-<main><div class="wrap"><p class="st" id="st"></p><div id="ahead"></div></div><div class="wrap lay"><aside id="side" aria-label="카테고리와 태그"></aside><div class="lcol"><div class="lhead" id="lhead"><div class="ptabs" id="bsw" hidden role="group" aria-label="종류 전환"></div><span id="lcnt"></span><button type="button" class="selb" id="selBtn" aria-pressed="false" aria-label="여러 개 선택" title="여러 개 선택"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg></button><span class="sp"></span><button type="button" class="b wfb" id="wfBtn" hidden aria-label="필터">필터<i id="wfN"></i></button><select class="b" id="sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option><option value="pop">인기순</option><option value="grp">카테고리별</option></select><div class="vt" role="group" aria-label="보기 방식"><button id="vCard" aria-pressed="true" aria-label="카드로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vList" aria-pressed="false" aria-label="목록으로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button></div></div><div class="chips" id="cats"></div><div class="list cv" id="list"></div><div class="bmore" id="bMore" hidden></div></div></div></main>
+<main><div class="wrap"><p class="st" id="st"></p><div id="ahead"></div></div><div class="wrap lay"><aside id="side" aria-label="카테고리와 태그"></aside><div class="lcol"><div class="lhead" id="lhead"><div class="ptabs" id="bsw" hidden role="group" aria-label="종류 전환"></div><span id="lcnt"></span><button type="button" class="selb" id="selBtn" aria-pressed="false" aria-label="여러 개 선택" title="여러 개 선택"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg></button><span class="sp"></span><button type="button" class="b wfb" id="wfBtn" hidden aria-label="필터"><svg class="tun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg><span class="wft">필터</span><i id="wfN"></i></button><select class="b" id="sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option><option value="pop">인기순</option><option value="grp">카테고리별</option></select><div class="vt" role="group" aria-label="보기 방식"><button id="vCard" aria-pressed="true" aria-label="카드로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vList" aria-pressed="false" aria-label="목록으로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button></div></div><div class="chips" id="cats"></div><div class="list cv" id="list"></div><div class="bmore" id="bMore" hidden></div></div></div></main>
 
 <div class="ov" id="dOv" hidden><div class="sheet" role="dialog" aria-labelledby="dT"><div class="xbar"><button type="button" class="xcl" id="dSetB" aria-label="세트에 넣기" title="세트에 넣기" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v7"/></svg></button><button type="button" class="xcl" id="dShare" aria-label="공유" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3"/><path d="M3.5 8.5v4.5h9V8.5"/></svg></button><button type="button" class="xcl" data-xcl aria-label="닫기">×</button></div>
   <div class="meta" id="dMeta"></div>
@@ -620,7 +623,7 @@ const wfOn=()=>V==='browse'||V==='author';
 function wfOk(o){if(!wfOn()||!o._pub)return true;const w=o.warn||'',inc=WFK.filter(([k])=>P.wf[k]==='in'),exc=WFK.filter(([k])=>P.wf[k]==='out');
   if(exc.some(([,,re])=>w&&re.test(w)))return false;if(inc.length&&!inc.some(([,,re])=>w&&re.test(w)))return false;return true}
 const wfRows=()=>WFK.map(([k,l])=>{const v=P.wf[k]||'';return `<div class="wfr"><span>${esc(l)}</span><div class="wfs">${[['','전체'],['in','모아'],['out','빼기']].map(([x,t])=>`<button type="button" data-wfk="${k}" data-wfv="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div></div>`}).join('');
-function wfRender(){const n=(wfOn()?WFK.filter(([k])=>P.wf[k]).length:0)+(!PC()?(F.tag?1:0)+(F.au?1:0):0)+(F.vis?1:0)+(F.pw?1:0);$('#wfBtn').hidden=!fpOn();$('#wfN').textContent=n?' '+n:'';$('#wfBtn').classList.toggle('on',!!n)}
+function wfRender(){const n=(wfOn()?WFK.filter(([k])=>P.wf[k]).length:0)+(!PC()?(F.tag?1:0)+(F.au?1:0):0)+(F.vis?1:0)+(F.pw?1:0);$('#wfBtn').hidden=PC()?!fpOn():setsV()||V==='one'||(V==='saved'&&!CUR);$('#wfN').textContent=n?' '+n:'';$('#wfBtn').classList.toggle('on',!!n)}
 const saveP=()=>{try{localStorage.setItem('ooc-prefs',JSON.stringify(P))}catch(e){}};
 const CFG=(typeof firebaseConfig!=='undefined'&&firebaseConfig&&firebaseConfig.apiKey)?firebaseConfig:null;
 let FB=null,fdb=null,CUR=null,UID=null,unsubs=[],migrated=false,profDone=false;
@@ -779,7 +782,7 @@ const KV=()=>V==='prof'?'prof':V==='prompt'?'prompt':'ooc';const CATV=()=>V==='m
 const setsV=()=>V==='sets'||svSet()||(V==='browse'&&BSUB==='set');
 function renderTop(){wfRender();document.body.classList.toggle('vsets',setsV());document.body.classList.toggle('vpq',V==='prof'||V==='prompt');const pub=V==='browse'||V==='author'||V==='one';
   $('#lhead').hidden=V==='one'||(V==='saved'&&!CUR);$('#selBtn').hidden=!SELV()||!viewItems().length||setsV();$('#selBtn').setAttribute('aria-pressed',!!SEL);
-  $('#q').placeholder=pub?'제목·본문·#태그·닉네임 검색':V==='prof'?'이름·내용 검색':V==='prompt'?'제목·프롬프트 검색':'제목·본문·#태그 검색';{const g=$('#sort option[value=grp]');if(g)g.hidden=V!=='mine'}$('#sort').value=P.sort==='grp'&&V!=='mine'?'new':P.sort;
+  $('#q').placeholder=pub?(PC()?'제목·본문·#태그·닉네임 검색':'제목·태그·닉네임 검색'):V==='prof'?'이름·내용 검색':V==='prompt'?'제목·프롬프트 검색':'제목·본문·#태그 검색';{const g=$('#sort option[value=grp]');if(g)g.hidden=V!=='mine'}$('#sort').value=P.sort==='grp'&&V!=='mine'?'new':P.sort;
   let h='';
   if(V==='author'&&AUTH){const p=PROF[AUTH.uid]||{},nm=p.name||((p.nick||'이름 없음')+'의 OOC 서랍'),n=(AUTH.items||[]).length;
     h=`<button class="aback" data-ah="back"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>둘러보기</button><div class="ah ahu"><span class="av2">${esc((p.nick||'?').slice(0,1))}</span><div class="grow"><h2>${esc(nm)}</h2>${p.intro?`<p class="ahi">${esc(p.intro)}</p>`:''}<p class="ahc">전체 공개 OOC ${n}개</p></div></div><div class="ahbtns"><button class="b" data-ah="link">서랍 링크 복사</button>${CUR&&n?'<button class="b pri" data-ah="all">전부 저장</button>':''}</div>`}
@@ -798,8 +801,8 @@ function renderHead(){const pc=PC(),n=k=>Object.values(S.oocs).filter(o=>(o.kind
   document.body.classList.toggle('vone',V==='one');renderNav();$('#pinOnly').hidden=V!=='mine';$('#pinOnly').setAttribute('aria-pressed',F.pin);
   $('#vT').textContent={mine:'내 서랍',sets:'내 서랍',prof:'자료',prompt:'자료'}[V]||{saved:'저장함',browse:'둘러보기',author:'작성자 서랍'}[V]||'';
   const sv=V==='saved'&&!!CUR,ns=sv?Object.keys(SAVED).filter(isSvSet).length:0,sub=V==='browse'?BSUB:sv?SSUB:V;
-  const T=V==='browse'?[['ooc','OOC',''],['set','세트','']]:sv?[['ooc','OOC',Object.keys(SAVED).length-ns],['set','세트',ns]]:V==='mine'||V==='sets'?[['mine','OOC',n('ooc')],['sets','세트',n('set')]]:!pc&&(V==='prof'||V==='prompt')?[['prof','프로필',n('prof')],['prompt','프롬프트',n('prompt')]]:[];
-  sb.hidden=!T.length;$('#lcnt').hidden=pc?!!T.length&&V!=='browse':V!=='author';sb.innerHTML=T.map(([k,t,c])=>`<button type="button" data-bk="${k}" aria-pressed="${k===sub}">${t}<em>${c}</em></button>`).join('')}
+  const T=V==='browse'?[['ooc','OOC',bAll()?BROWSE.filter(o=>o.kind!=='set').length:''],['set','세트',BROWSE&&(BSALL||bAll())?BROWSE.filter(o=>o.kind==='set').length:'']]:sv?[['ooc','OOC',Object.keys(SAVED).length-ns],['set','세트',ns]]:V==='mine'||V==='sets'?[['mine','OOC',n('ooc')],['sets','세트',n('set')]]:!pc&&(V==='prof'||V==='prompt')?[['prof','프로필',n('prof')],['prompt','프롬프트',n('prompt')]]:[];
+  sb.hidden=!T.length;$('#lcnt').hidden=pc?!!T.length:V!=='author';sb.innerHTML=T.map(([k,t,c])=>`<button type="button" data-bk="${k}" aria-pressed="${k===sub}">${t}<em>${c}</em></button>`).join('')}
 /* 「필터」: 내 서랍은 공개·비밀번호, 남의 OOC는 주의 문구. 태그·작성자는 PC에선 왼쪽에 있어서 휴대폰에서만 여기에 */
 const fpOn=()=>!setsV()&&(wfOn()||(V==='mine'&&!!viewItems().length));
 function auList(){const n={};viewItems().forEach(o=>{if(!o.anon&&o.owner)n[o.owner]=(n[o.owner]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1])}
@@ -809,7 +812,8 @@ function qtDraw(q){const t=[F.tag&&'#'+F.tag,F.au&&V==='browse'&&((PROF[F.au]||{
 function fpMenu(){const g=(k,t,L,cur)=>{if(!L.length)return'';const cut=!FPX[k]&&L.length>14,A=cut?L.filter((x,i)=>i<12||x[0]===cur):L;
     return `<h4>${t}</h4><div class="fpc">${A.map(([v,l,n])=>`<button type="button" data-fp="${k}" data-fv="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}<small>${n}</small></button>`).join('')}${cut?`<button type="button" class="fpm" data-fpx="${k}">+${L.length-A.length}개 더</button>`:''}</div>`};
   const ph=!PC(),I=V==='mine'?viewItems():[],nf=f=>I.filter(f).length,n=(ph&&(F.tag||F.au))||F.vis||F.pw||(wfOn()&&WFK.some(([k])=>P.wf[k]));
-  return `<div class="fp">${I.length?g('vis','공개',[['all','전체 공개'],['link','링크 공개'],['private','비공개']].map(([v,l])=>[v,l,nf(o=>o.vis===v)]),F.vis)+g('pw','비밀번호',[['y','있음',nf(o=>o.pwh)],['n','없음',nf(o=>!o.pwh)]],F.pw):''}${ph?g('tag','태그',TAGC.map(([t,n])=>[t,'#'+t,n]),F.tag):''}${ph&&V==='browse'?g('au','작성자',auList().map(([u,n])=>[u,(PROF[u]||{}).nick||'이름 없음',n]),F.au):''}${wfOn()?`<h4>주의 문구</h4>${wfRows()}`:''}${n?'<button type="button" class="wfreset" data-fpr>처음대로</button>':''}</div>`}
+  const so=$('#sort'),SO=ph?[...so.options].filter(x=>!x.hidden).map(x=>`<button type="button" data-srt="${x.value}" aria-pressed="${x.value===so.value}">${esc(x.textContent)}</button>`).join(''):'';
+  return `<div class="fp">${SO?`<h4>정렬</h4><div class="fpc">${SO}</div>`:''}${I.length?g('vis','공개',[['all','전체 공개'],['link','링크 공개'],['private','비공개']].map(([v,l])=>[v,l,nf(o=>o.vis===v)]),F.vis)+g('pw','비밀번호',[['y','있음',nf(o=>o.pwh)],['n','없음',nf(o=>!o.pwh)]],F.pw):''}${ph?g('tag','태그',TAGC.map(([t,n])=>[t,'#'+t,n]),F.tag):''}${ph&&V==='browse'?g('au','작성자',auList().map(([u,n])=>[u,(PROF[u]||{}).nick||'이름 없음',n]),F.au):''}${wfOn()?`<h4>주의 문구</h4>${wfRows()}`:''}${n?'<button type="button" class="wfreset" data-fpr>처음대로</button>':''}</div>`}
 
 function authCats(items){const ord=((AUTH&&PROF[AUTH.uid])||{}).cats||[],s=new Set();items.forEach(o=>o.cat&&s.add(o.cat));return [...s].sort((a,b)=>{const i=ord.indexOf(a),j=ord.indexOf(b);return (i<0?999:i)-(j<0?999:j)||a.localeCompare(b)})}
 function renderFilters(){const items=viewItems(),em=n=>`<em>${n}</em>`;
@@ -915,7 +919,7 @@ async function fetchProfiles(ids){const c=pcLoad();ids.forEach(u=>{if(u&&!PROF[u
   await Promise.all(need.map(u=>fdb.doc('profiles/'+u).get().then(s=>{PROF[u]=s.exists?s.data():{};c[u]={d:PROF[u],at:Date.now()}}).catch(()=>{PROF[u]={}})));pcSave()}
 /* 둘러보기: OOC만 세어 20개씩 나눠 불러오고, 불러온 목록은 30분 동안 기억해요 (읽기 한도 아끼기).
    세트는 따로 한 번에 불러와서, 오래된 세트도 처음부터 보여요 (같다 조건 둘뿐이라 색인이 필요 없어요). */
-const BPAGE=20,BSMAX=300,BTTL=30*60*1000,BKEY='ooc-browse-v3';let BSALL=false;try{localStorage.removeItem('ooc-browse-v2')}catch(e){}
+const BPAGE=20,BSMAX=300,BREST=500,BTTL=30*60*1000,BTTLA=3*60*60*1000,BKEY='ooc-browse-v3';let BSALL=false;try{localStorage.removeItem('ooc-browse-v2')}catch(e){}
 /* 최신순 한 쪽: 섞여 나온 세트는 빼고 세서, OOC가 20개쯤 찰 때까지 이어서 불러와요 */
 async function bPage(after){const docs=[];let n=0,more=true,last=after;
   for(let i=0;i<6&&more&&n<BPAGE;i++){const lim=Math.max(8,BPAGE-n);let q=fdb.collection('pub').where('listed','==',true).orderBy('created','desc');if(last!=null)q=q.startAfter(last);
@@ -927,8 +931,8 @@ let BMORE=false,BBUSY=false,BLAST=null,BAT=0,BFALL=false,BUP=0,BND=false,BCHK=0;
 function bSave(){try{localStorage.setItem(BKEY,JSON.stringify({at:BAT,more:BMORE,last:BLAST,fall:BFALL,up:BUP,nd:BND,sall:BSALL,items:(BROWSE||[]).map(o=>({id:o.id,d:o._raw}))}))}catch(e){}}
 function bFrom(d){const it=normPub(d.id,d.data());it._raw=d.data();if(it._raw.touched>BUP)BUP=it._raw.touched;const old=PUB[d.id];if(old)it.roles=old.roles;PUB[d.id]=it;return it}
 async function loadBrowse(force){if(!fdb||BBUSY)return;
-  if(!force&&BROWSE&&Date.now()-BAT<BTTL){if(V==='browse')renderAll();bDelta();return}
-  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<BTTL){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BUP=c.up||0;BND=!!c.nd;BSALL=!!c.sall;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();bDelta();return}}catch(e){}}
+  if(!force&&BROWSE&&Date.now()-BAT<bTtl(BMORE,BND)){if(V==='browse')renderAll();await bDelta();loadRest();return}
+  if(!force&&!BROWSE){try{const c=JSON.parse(localStorage.getItem(BKEY)||'null');if(c&&Date.now()-c.at<bTtl(c.more,c.nd)){BAT=c.at;BMORE=c.more;BLAST=c.last;BFALL=!!c.fall;BUP=c.up||0;BND=!!c.nd;BSALL=!!c.sall;BROWSE=c.items.map(x=>{const it=normPub(x.id,x.d);it._raw=x.d;const old=PUB[x.id];if(old)it.roles=old.roles;PUB[x.id]=it;return it});await fetchProfiles(BROWSE.filter(o=>!o.anon).map(o=>o.owner));if(V==='browse')renderAll();await bDelta();loadRest();return}}catch(e){}}
   BBUSY=true;BCHK=Date.now();
   try{const [pg,st]=await Promise.all([bPage(null),bSets()]),have=new Set(pg.docs.map(d=>d.id));
     BROWSE=pg.docs.concat((st||[]).filter(d=>!have.has(d.id))).map(bFrom);BSALL=!!st&&st.length<BSMAX;BMORE=pg.more;BLAST=pg.last;BFALL=false;BND=false}
@@ -940,7 +944,14 @@ async function loadBrowse(force){if(!fdb||BBUSY)return;
     else{BROWSE=BROWSE||[];toast(e&&e.code==='permission-denied'?'둘러보기를 불러오지 못했어요 — Firestore 규칙을 확인해 주세요':'둘러보기를 불러오지 못했어요')}}
   BBUSY=false;BAT=Date.now();bSave();
   await fetchProfiles((BROWSE||[]).filter(o=>!o.anon).map(o=>o.owner));
-  if(V==='browse')renderAll()}
+  if(V==='browse')renderAll();loadRest()}
+/* 첫 화면을 보여 준 뒤 나머지도 이어서 한 번에 불러와요. 그래야 개수·왼쪽 목록·검색·필터가 전체 기준이 돼요.
+   다 불러온 목록은 3시간 기억하고 그동안은 바뀐 것만 읽어요. BREST개보다 많으면 거기까지만 이어서 불러와요. */
+const bTtl=(more,nd)=>more||nd?BTTL:BTTLA,bAll=()=>!!BROWSE&&!BMORE&&!BFALL;
+async function loadRest(){if(!fdb||BBUSY||!BMORE||BLAST==null||BFALL||BROWSE.length>=BREST)return;BBUSY=true;renderMore();let ok=false;
+  try{const sn=await fdb.collection('pub').where('listed','==',true).orderBy('created','desc').startAfter(BLAST).limit(BREST).get(),have=new Set(BROWSE.map(o=>o.id)),add=sn.docs.filter(d=>!have.has(d.id)).map(bFrom);
+    BROWSE=BROWSE.concat(add);BMORE=sn.docs.length===BREST;if(sn.docs.length)BLAST=sn.docs[sn.docs.length-1].data().created;await fetchProfiles(add.filter(o=>!o.anon).map(o=>o.owner));ok=true}catch(e){}
+  BBUSY=false;if(ok)bSave();if(V==='browse')ok?renderAll():renderMore()}
 /* 기억해 둔 목록이 있어도, 그 뒤로 새로 올라오거나 고친 OOC만 골라 바로 반영해요 (바뀐 개수만큼만 읽어요) */
 async function bDelta(){if(!fdb||BND||BBUSY||!BROWSE||Date.now()-BCHK<45*1000)return;BCHK=Date.now();
   try{const sn=await fdb.collection('pub').where('listed','==',true).where('touched','>',BUP||BAT||0).orderBy('touched','asc').limit(50).get();
@@ -953,7 +964,7 @@ async function bDelta(){if(!fdb||BND||BBUSY||!BROWSE||Date.now()-BCHK<45*1000)re
    saves가 아예 없는(한 번도 저장 안 된) OOC는 이 목록에 안 잡혀서, 다 불러오면 최신순 목록을 뒤에 붙여요.
    색인: pub — listed 오름차순, saves 내림차순, created 내림차순. 색인이 없으면 예전처럼 불러온 것 안에서만 정렬해요. */
 let BPOP=null,BPMORE=false,BPLAST=null,BPAT=0,BPBUSY=false,BPNO=false;
-const popOn=()=>V==='browse'&&BSUB!=='set'&&P.sort==='pop'&&!BPNO;
+const popOn=()=>V==='browse'&&BSUB!=='set'&&P.sort==='pop'&&!BPNO&&!bAll();
 const bHasMore=()=>V==='browse'&&!(BSUB==='set'&&BSALL)&&(popOn()&&BPOP?(BPMORE||BMORE):BMORE);
 async function loadPop(more){if(!fdb||BPBUSY||BPNO)return;if(more&&(!BPMORE||!BPLAST))return;
   if(!more&&BPOP&&Date.now()-BPAT<BTTL)return;BPBUSY=true;renderMore();
@@ -1198,7 +1209,7 @@ function feAct(mode,e){const b=e.target.closest('[data-fe]');if(!b)return false;
   if(a==='plus'){feT={mode,g:+b.dataset.g,after:b.dataset.after||''};feOpen(b,`<button type="button" data-fm="add" data-k="s">짧은 칸<small>이름·나이처럼 한 줄</small></button><button type="button" data-fm="add" data-k="c">선택<small>보기 중에서 고르기</small></button><button type="button" data-fm="add" data-k="l">긴 항목<small>성격·외관처럼 여러 줄</small></button><button type="button" data-fm="add" data-k="h">소제목<small>아래 항목 묶기</small></button>`);return true}
   return false}
 $('#feMenu').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!feT)return;if(feT.mode==='wf'){const re=()=>{const f=$('#feMenu .fp'),y=f?f.scrollTop:0;$('#feMenu').innerHTML=fpMenu();const g=$('#feMenu .fp');if(g)g.scrollTop=y;const r=$('#wfBtn').getBoundingClientRect();if(r.bottom+$('#feMenu').offsetHeight+8<innerHeight)$('#feMenu').style.top=r.bottom+4+'px'},d=b.dataset;
-    if(d.fpx){FPX[d.fpx]=1;return re()}if(d.fp){F[d.fp]=F[d.fp]===d.fv?'':d.fv;renderFilters();renderList();feAt=Date.now();toList();return re()}if('fpr' in d){F.vis=F.pw='';if(!PC())F.tag=F.au='';if(wfOn()){P.wf={};saveP()}renderFilters();renderList();feAt=Date.now();toList();return re()}
+    if(d.fpx){FPX[d.fpx]=1;return re()}if(d.srt){const so=$('#sort');so.value=d.srt;feAt=Date.now();so.dispatchEvent(new Event('change'));return re()}if(d.fp){F[d.fp]=F[d.fp]===d.fv?'':d.fv;renderFilters();renderList();feAt=Date.now();toList();return re()}if('fpr' in d){F.vis=F.pw='';if(!PC())F.tag=F.au='';if(wfOn()){P.wf={};saveP()}renderFilters();renderList();feAt=Date.now();toList();return re()}
     const k=d.wfk;if(!k)return;if(k==='@reset')P.wf={};else{const v=b.dataset.wfv;if(v)P.wf[k]=v;else delete P.wf[k]}saveP();renderFilters();renderList();feAt=Date.now();toList();re();return}const T0=feT;feClose();
   if(b.dataset.tm){const T=ptpls(),i=T0.i,t=T[i];if(!t)return;const a=b.dataset.tm;
     if(a==='rename'){const n=(await askText('템플릿 이름',t.name)||'').trim().slice(0,30);if(!n)return;ptEdit(L=>{L[i].name=n})}
@@ -1343,7 +1354,11 @@ $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&
 $('#bsw').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;SEL=null;if(k!=='ooc'&&k!=='set')return setView(k);F.tag='';if(V==='browse')BSUB=k;else SSUB=k;renderAll();toList()});
 
 
-PCM.addEventListener('change',()=>renderAll());
+/* 화면 너비에 따라 버튼 자리를 옮겨요: PC는 목록 윗줄, 휴대폰은 맨 윗줄과 검색칸 */
+function placeTop(){const L=$('#lhead'),s=$('.srch'),sp=L.querySelector('.sp'),vt=$('.vt');
+  if(PC()){L.prepend($('#bsw'),$('#lcnt'),$('#selBtn'));sp.after($('#wfBtn'));L.append(vt)}
+  else{$('#authBtn').before($('#bsw'),$('#lcnt'));$('#authBtn').after($('#selBtn'),vt);s.querySelector('.qbox').append($('#wfBtn'))}}
+placeTop();PCM.addEventListener('change',()=>{placeTop();renderAll()});
 $('#ahead').addEventListener('click',e=>{const b=e.target.closest('#acats [data-c]');if(b){F.cat=b.dataset.c;renderFilters();renderList()}});
 /* 휴대폰: 내리면 필터·카테고리 줄을 숨기고, 조금 올리면 다시 보여요 */
 {let y0=0,up=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-y0;y0=y;document.body.classList.toggle('deep',y>innerHeight*1.5);if(PC()){document.body.classList.remove('mhid');return}up=d<0?up-d:0;if(y<140||up>24)document.body.classList.remove('mhid');else if(d>0)document.body.classList.add('mhid')},{passive:true})}
