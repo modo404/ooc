@@ -410,6 +410,8 @@ textarea.qmono{font-size:13px!important}
 }
 @media(min-width:601px){.dsw{max-width:360px}}
 
+/* 편집 창: 길게 써도 취소·저장은 늘 아래에 보이게 */
+:is(#edOv,#pfOv,#qOv) .sheet{padding-bottom:0}:is(#edOv,#pfOv,#qOv) .foot{position:sticky;bottom:0;z-index:4;margin:16px -26px 0;padding:10px 26px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}:is(#edOv,#pfOv,#qOv) .foot .b{height:40px;padding:0 18px;font-size:14px}
 /* 카드 보기: 내용 길이와 상관없이 카드 높이를 모두 같게. 본문 자리는 늘 두 줄, 제목이 없으면 그 자리까지 세 줄 */
 .list.cv .card:not(.stc) .meta{min-height:22px;flex-wrap:nowrap}.list.cv .card:not(.stc) .meta>span:not(.zp,.sp){white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.list.cv .card:not(.stc) .cf{min-height:24px}.list.cv .card:not(.stc) h3{height:20px}
 .list.cv .card:not(.stc) :is(.body,.pmemo,.psum,.pq2){font-size:13px;line-height:1.55;height:3.1em;margin:4px 0 0}
