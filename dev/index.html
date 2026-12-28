@@ -87,7 +87,7 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 .sb{display:flex;justify-content:space-between;align-items:center;width:100%;height:32px;padding:0 10px;border-radius:6px;font-size:13px;text-align:left}
 .sb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb i{font-style:normal;color:var(--mute);font-size:12px;flex:none;margin-left:8px}
-.sb:hover{background:var(--soft)}
+@media(hover:hover){.sb:hover{background:var(--soft)}}
 .sb[aria-pressed=true]{background:var(--ink);color:var(--bg)}.sb[aria-pressed=true] i{color:inherit;opacity:.7}
 .stags{display:flex;flex-wrap:wrap;gap:2px 0;padding-left:5px}
 @media(min-width:900px){
@@ -101,7 +101,7 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 }
 .list.lv{display:block;border-top:1px solid var(--line)}
 .li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
-.li:hover{background:var(--soft)}
+@media(hover:hover){.li:hover{background:var(--soft)}}
 .li .lt{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline}
 .li b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .lm{font-size:11px;color:var(--mute);flex:none}.lnote{flex:1 1 0;min-width:0;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv .lt b{flex:0 1 auto}
@@ -117,7 +117,7 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 main{padding:14px 0 40px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;align-items:start}
 .card{position:relative;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
-.card:hover{border-color:var(--mute)}
+@media(hover:hover){.card:hover{border-color:var(--mute)}}
 .meta{font-size:11px;color:var(--mute);display:flex;gap:6px;align-items:center}
 .meta .sp{flex:1}
 .pin{font-size:14px;color:var(--mute);width:22px;height:20px;margin-right:-4px}
@@ -548,7 +548,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.7';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.8';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -1983,7 +1983,7 @@ $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('butto
     for(const o of Object.values(j.oocs))await putO({...o,pubId:(S.oocs[o.id]||{}).pubId||''},true);fixLegacy();saveSettings();renderAll();renderSet();toast('불러왔어요');return}
   saveSettings();renderAll();renderSet()});
 
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#aqOv').hidden){askText.cancel&&askText.cancel();return}if(!$('#cOv').hidden){ask.cancel&&ask.cancel();return}if(!$('#hOv').hidden){$('#hOv').hidden=true;return}if(!$('#edOv').hidden)closeEd();else if(!$('#dOv').hidden)closeD();else if(!$('#saOv').hidden)$('#saOv').hidden=true;else if(!$('#stOv').hidden)closeSt();else if(!$('#setOv').hidden){$('#setOv').hidden=true;renderAll()}else if(SEL){SEL=null;renderAll()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#aqOv').hidden){askText.cancel&&askText.cancel();return}if(!$('#cOv').hidden){ask.cancel&&ask.cancel();return}if(!$('#hOv').hidden){$('#hOv').hidden=true;return}if(!$('#edOv').hidden)closeEd();else if(!$('#dOv').hidden)closeD();else if(!$('#pdOv').hidden)$('#pdOv').hidden=true;else if(!$('#qdOv').hidden)$('#qdOv').hidden=true;else if(!$('#saOv').hidden)$('#saOv').hidden=true;else if(!$('#stOv').hidden)closeSt();else if(!$('#setOv').hidden){$('#setOv').hidden=true;renderAll()}else if(SEL){SEL=null;renderAll()}});
 document.querySelectorAll('.ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target!==ov)return;if(ov.id==='aqOv'){askText.cancel&&askText.cancel();return}if(ov.id==='cOv'){ask.cancel&&ask.cancel();return}if(ov.id==='dOv')closeD();else{ov.hidden=true;editing=null;renderAll()}}));
 function askText(msg,val){return new Promise(res=>{const ov=$('#aqOv'),inp=$('#aqIn'),m=String(msg),ex=m.match(/\(예: ([^)]*)\)/);$('#aqMsg').textContent=m.replace(/\s*\(예: [^)]*\)/,'');inp.value=val||'';inp.placeholder=ex?'예: '+ex[1]:'';ov.hidden=false;setTimeout(()=>{inp.focus();inp.select()},30);
   const done=v=>{ov.hidden=true;$('#aqYes').onclick=$('#aqNo').onclick=inp.onkeydown=null;askText.cancel=null;res(v)};$('#aqYes').onclick=()=>done(inp.value);$('#aqNo').onclick=()=>done(null);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();done(inp.value)}};askText.cancel=()=>done(null)})}
