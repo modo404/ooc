@@ -387,6 +387,8 @@ textarea.qmono{font-size:13px!important}
 .lkf form .b{width:auto;margin:0}
 /* ===== 화면 틀: 휴대폰·PC 공통 ===== */
 :root{--mute:light-dark(#6b6b6b,#a3a3a3)}
+/* 맨 위로: 많이 내려왔을 때만. 휴대폰은 위로 올리는 동안에만 */
+#toTop{position:fixed;z-index:9;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.12);opacity:0;visibility:hidden;transition:opacity .15s ease-out,visibility .15s}body.deep:not(.mhid,.selecting) #toTop{opacity:1;visibility:visible}
 #nv,#bnav,#side,#pinOnly,.li>.ltags{display:none}#pinOnly[hidden]{display:none!important}:is(#cats,#acats) .cdiv{flex:none;align-self:center;width:1px;height:16px;margin:0 8px;background:light-dark(#c8c8c8,#4a4a4a)}#selBtn{color:var(--ink);text-decoration:none}#wfN{font-style:normal}#wfN:not(:empty){margin-left:4px}
 .bar{border:0;padding:0}.srch{display:flex;align-items:center;margin:0}#vT{flex:1;margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
 .srch .qbox{border-radius:12px;border-color:transparent;background:var(--soft);padding:0 14px;gap:9px}.srch .qbox:focus-within{border-color:var(--ink)}.qic{flex:none;color:var(--mute)}
@@ -437,8 +439,8 @@ main{padding:0 0 60px}body.vone main{padding-top:28px}body.vone .bar{display:non
 @media(max-width:899px){
 .wrap{padding:0 20px}
 /* 제목 줄은 말려 올라가고 검색칸만 위에 남아요 */
-.bar{top:-58px}.srch{flex-wrap:wrap;gap:0 4px;padding:14px 0 10px}#vT{line-height:44px}.srch .qbox{flex:1 0 100%;height:46px;margin-top:8px}.srch .qbox input{font-size:16px}.srch .qbox input::placeholder{font-size:15px}
-#authBtn{height:36px;font-size:14px}#setBtn{width:44px;height:44px;margin-right:-11px;display:flex;align-items:center;justify-content:center}
+.bar{top:-58px}.srch{flex-wrap:wrap;gap:0 4px;padding:14px 0 10px}#vT{flex:1 0 60%;line-height:44px}.srch .qbox{order:1;flex:1 0 calc(100% - 48px);min-width:0;height:46px;margin-top:8px}.srch .qbox input{font-size:16px}.srch .qbox input::placeholder{font-size:15px}
+#authBtn{height:36px;font-size:14px}#setBtn{order:2;flex:none;width:44px;height:46px;margin:8px -11px 0 auto;display:flex;align-items:center;justify-content:center}
 .st{font-size:13px;margin:4px 0 0}
 /* 검색 줄(64px)은 늘 고정. 그 아래 두 줄은 내리면 숨고 조금 올리면 나와요(body.mhid) */
 .lhead,#cats{position:sticky;z-index:4;background:var(--bg);transition:transform .18s ease-out}.lhead{top:64px;margin:0 -20px!important;padding:3px 20px!important}#cats{top:120px}body.mhid :is(.lhead,#cats){transform:translateY(-110px);transition-timing-function:ease-in}@media(prefers-reduced-motion:reduce){.lhead,#cats{transition:none}}
@@ -460,13 +462,13 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}body.selecting mai
 /* ===== PC: 위는 종류와 검색, 그 아래 화면 전환, 왼쪽은 카테고리와 태그 ===== */
 @media(min-width:900px){
 :root{--fabR:max(20px,calc((100vw - 1180px)/2 - 28px))}
-#vT,#cats,#acats,.st,.srch>.b:not(#pinOnly),#setBtn{display:none!important}.wrap{max-width:1180px;padding:0 max(4vw,16px)}
+#vT,#cats,#acats,.st,.srch>.b:not(#pinOnly){display:none!important}.wrap{max-width:1180px;padding:0 max(4vw,16px)}
 #nv{display:block;position:sticky;top:-118px;z-index:6;background:var(--bg);max-width:1180px;margin:0 auto;padding:36px max(4vw,16px) 0}body.vpq #nv{top:-70px;padding-bottom:12px}
 #nv .r1{display:flex;align-items:center;gap:8px;height:32px}#nv .nvh{font-size:18px;font-weight:600}#nv .r1 p{font-size:12px;color:var(--mute);margin:0 0 0 8px}#nv .r1 .sp{flex:1}
 #nv .kd{display:flex;gap:4px;width:360px;margin-top:14px;padding:3px;border-radius:10px;background:var(--soft)}.kd button{flex:1;height:30px;border-radius:8px;font-size:13px;color:var(--mute)}.kd button[aria-pressed=true]{background:light-dark(#fff,#2f2f2f);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 #nv .vtb{display:flex;gap:22px;height:58px;padding-top:18px;box-sizing:border-box;border-bottom:1px solid var(--line)}.vtb button{padding:0;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}.vtb button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
 /* 검색은 종류 줄(36px)의 오른쪽. 그 아래 화면 전환(58px)이 있으면 그만큼 더 올려요 */
-.bar{position:sticky;top:105px;z-index:7;height:0}body.vpq .bar{top:60px}.bar .wrap{position:relative}.srch{position:absolute;z-index:5;right:max(4vw,16px);bottom:59px;height:34px;gap:6px;margin:0;padding:0}body.vpq .srch{bottom:13px}.srch .qbox{flex:none;width:300px;height:34px;border-radius:9px;padding:0 11px}.srch .qbox input{font-size:13px}.srch #pinOnly{display:inline-flex;align-items:center;width:38px;height:34px;padding:0;border-radius:9px;justify-content:center}#pinOnly[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{position:sticky;top:105px;z-index:7;height:0}body.vpq .bar{top:60px}.bar .wrap{position:relative}.srch{position:absolute;z-index:5;right:max(4vw,16px);bottom:59px;height:34px;gap:6px;margin:0;padding:0}body.vpq .srch{bottom:13px}.srch .qbox{flex:none;width:300px;height:34px;border-radius:9px;padding:0 11px}.srch .qbox input{font-size:13px}body.vone .bar{display:block}body.vone .srch :is(.qbox,#pinOnly){display:none!important}.srch #setBtn{order:3;display:grid;place-items:center;width:38px;height:34px;margin-right:-8px;border-radius:9px;color:var(--ink)}#setBtn svg{width:20px;height:20px}@media(hover:hover){#setBtn:hover{background:var(--soft)}}.srch #pinOnly{display:inline-flex;align-items:center;width:38px;height:34px;padding:0;border-radius:9px;justify-content:center}#pinOnly[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .lay{display:grid;grid-template-columns:184px minmax(0,1fr);gap:32px;align-items:start;padding-top:14px}body:is(.vsets,.vone) .lay>.lcol{grid-column:1/-1}body:is(.vsets,.vone) #side{display:none}
 #side{display:block;position:sticky;top:72px;max-height:calc(100vh - 86px);overflow:auto;scrollbar-width:none;padding-bottom:20px}
 .sh2{font-size:12px;color:var(--mute);margin:8px 0 6px;padding-left:10px}.stags+.sh2,.sb+.sh2{margin-top:22px}
@@ -478,6 +480,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}body.selecting mai
 /* 오른쪽 아래: 새로 만들기, 그 위에 여러 개 선택 */
 #nv .nvn,#selBtn.selb{position:fixed;z-index:12;display:grid;place-items:center;border-radius:50%;cursor:pointer}#nv .nvn{right:var(--fabR);bottom:40px;width:56px;height:56px;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 #selBtn.selb{right:calc(var(--fabR) + 6px);bottom:110px;width:44px;height:44px;padding:0;border:1px solid var(--line);background:var(--bg);box-shadow:0 4px 12px rgba(0,0,0,.12)}#selBtn.selb[hidden],body.selecting :is(#nv .nvn,#selBtn.selb){display:none}
+#toTop{right:calc(var(--fabR) + 6px);bottom:162px}body:has(#selBtn[hidden]) #toTop{bottom:110px}
 /* 카드: 촘촘하게 */
 .list.cv{gap:10px}.list.cv .card{border-radius:12px}.list.cv .card:not(.stc){padding:15px 18px 13px!important}.list.cv .card .meta{font-size:12px}.zp .zs{font-size:11.5px}.zp .pin{font-size:17px}
 .list.cv .card h3{font-size:14.5px;margin:2px 0 0!important}.list.cv .card:not(.stc) .body{font-size:13px;line-height:1.55;height:3.1em;margin:4px 0 0}.list.cv .card:not(.stc) .meta+.body{height:calc(3.1em + 26px)}
@@ -494,6 +497,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}body.selecting mai
 <div id="boot" hidden aria-live="polite"><div class="bootc"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#141414"/><g fill="#fff"><rect x="130" y="150" width="20" height="212" rx="6"/><rect x="130" y="150" width="60" height="20" rx="6"/><rect x="130" y="342" width="60" height="20" rx="6"/><rect x="362" y="150" width="20" height="212" rx="6"/><rect x="322" y="150" width="60" height="20" rx="6"/><rect x="322" y="342" width="60" height="20" rx="6"/><rect x="180" y="215" width="150" height="14" rx="7"/><rect x="180" y="249" width="165" height="14" rx="7"/><rect x="180" y="283" width="110" height="14" rx="7"/></g></svg><p>불러오는 중…</p></div></div>
 <script>/* 공유 링크로 들어온 경우엔 로그인 확인을 기다리지 않고 바로 보여 줘요 */try{if(localStorage.getItem('ooc-last-uid')&&!/^#[oksqtu]=/.test(location.hash))document.getElementById('boot').hidden=false}catch(e){}</script>
 <nav id="nv" aria-label="메뉴"></nav>
+<button type="button" id="toTop" aria-label="맨 위로" title="맨 위로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 <div class="bar"><div class="wrap">
   <div class="srch"><h2 id="vT"></h2><button type="button" class="b" id="authBtn" hidden>로그인</button><button type="button" id="setBtn" aria-label="설정" title="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="qbox"><svg class="qic" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.6 3.6"/></svg><span class="qtag" id="qTag" hidden></span><input id="q" type="search" placeholder="제목·본문·#태그 검색" autocomplete="off" aria-label="검색"></div><button type="button" class="b" id="pinOnly" aria-pressed="false" aria-label="즐겨찾기만" title="즐겨찾기만">★</button></div>
 </div></div>
@@ -787,7 +791,7 @@ const newLbl=()=>({sets:'새 세트',prof:'새 프로필',prompt:'새 프롬프�
 function renderNav(){const cur=V==='author'?'browse':V,st=$('#st').textContent;
   if(!PC()){const g=cur==='sets'?'mine':cur==='prof'||cur==='prompt'?'data':cur;document.querySelectorAll('#bnav button').forEach(b=>{const v=b.dataset.nv;if(v==='new'){b.setAttribute('aria-label',newLbl());return}b.setAttribute('aria-pressed',v===g);b.hidden=!FB&&(v==='browse'||v==='saved')});return}
   const k=KV(),tb=(v,t,on)=>`<button type="button" data-nv="${v}" aria-pressed="${on}">${t}</button>`,el=$('#nv'),
-    h=`<div class="r1"><button type="button" class="nvh" data-nv="top">OOC 서랍</button>${st?`<p>${esc(st)}</p>`:''}<span class="sp"></span>${FB&&!CUR?'<button type="button" class="b" data-nv="login">로그인</button>':''}<button type="button" class="b ic" data-nv="help" aria-label="사용법" title="사용법">?</button><button type="button" class="b" data-nv="set">설정</button></div><div class="kd">${tb('mine','OOC',k==='ooc')}${tb('prof','프로필',k==='prof')}${tb('prompt','프롬프트',k==='prompt')}</div>${k==='ooc'?`<div class="vtb">${tb('mine','내 서랍',cur==='mine'||cur==='sets')}${FB?tb('saved','저장함',cur==='saved')+tb('browse','둘러보기',cur==='browse'):''}</div>`:''}<button type="button" class="nvn" data-nv="new" aria-label="${newLbl()}" title="${newLbl()}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+    h=`<div class="r1"><button type="button" class="nvh" data-nv="top">OOC 서랍</button>${st?`<p>${esc(st)}</p>`:''}<span class="sp"></span>${FB&&!CUR?'<button type="button" class="b" data-nv="login">로그인</button>':''}<button type="button" class="b ic" data-nv="help" aria-label="사용법" title="사용법">?</button></div><div class="kd">${tb('mine','OOC',k==='ooc')}${tb('prof','프로필',k==='prof')}${tb('prompt','프롬프트',k==='prompt')}</div>${k==='ooc'?`<div class="vtb">${tb('mine','내 서랍',cur==='mine'||cur==='sets')}${FB?tb('saved','저장함',cur==='saved')+tb('browse','둘러보기',cur==='browse'):''}</div>`:''}<button type="button" class="nvn" data-nv="new" aria-label="${newLbl()}" title="${newLbl()}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
   if(el._h===h)return;const f=el.contains(document.activeElement)&&document.activeElement.dataset.nv;el._h=h;el.innerHTML=h;if(f){const b=el.querySelector(`[data-nv="${f}"]`);if(b)b.focus({preventScroll:true})}}
 /* 제목 줄과 목록 윗줄 왼쪽의 전환(OOC/세트, 휴대폰은 프로필/프롬프트도) */
 function renderHead(){const pc=PC(),n=k=>Object.values(S.oocs).filter(o=>(o.kind||'ooc')===k).length,sb=$('#bsw');
@@ -1342,7 +1346,8 @@ $('#bsw').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(
 PCM.addEventListener('change',()=>renderAll());
 $('#ahead').addEventListener('click',e=>{const b=e.target.closest('#acats [data-c]');if(b){F.cat=b.dataset.c;renderFilters();renderList()}});
 /* 휴대폰: 내리면 필터·카테고리 줄을 숨기고, 조금 올리면 다시 보여요 */
-{let y0=0,up=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-y0;y0=y;if(PC()){document.body.classList.remove('mhid');return}up=d<0?up-d:0;if(y<140||up>24)document.body.classList.remove('mhid');else if(d>0)document.body.classList.add('mhid')},{passive:true})}
+{let y0=0,up=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-y0;y0=y;document.body.classList.toggle('deep',y>innerHeight*1.5);if(PC()){document.body.classList.remove('mhid');return}up=d<0?up-d:0;if(y<140||up>24)document.body.classList.remove('mhid');else if(d>0)document.body.classList.add('mhid')},{passive:true})}
+$('#toTop').addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 /* 내려와 있을 때 필터를 바꾸면 결과의 처음으로. 고정된 줄은 그대로 있어요 */
 function toList(){const y=$('.lcol').getBoundingClientRect().top+scrollY-(PC()?58:64);if(scrollY>y)scrollTo(0,y)}
 $('#cats').addEventListener('click',e=>{if(e.target.closest('[data-pin]')){F.pin=true;F.cat='';renderFilters();renderList();toList();return}const b=e.target.closest('[data-c]');if(b){F.cat=b.dataset.c;F.pin=false;renderFilters();renderList();toList()}});
@@ -1731,7 +1736,7 @@ function tourShow(i){tourI=Math.max(0,Math.min(i,TOUR.length-1));const T=TOUR[to
   let d=$('#tourDemo');if(last&&empty){if(!d){d=document.createElement('button');d.className='b';d.id='tourDemo';d.textContent='예시 넣어 보기';$('#tourNext').before(d)}d.hidden=false}else if(d)d.hidden=true}
 /* ---------- 새 기능 안내 말풍선: 새로 생긴 것만 처음 한 번씩 ---------- */
 const NEWS=[
-  {id:'n2612-bnav',v:['mine','sets','saved','browse','prof','prompt'],sel:'#bnav',t:'메뉴가 아래로 모였어요. 프로필과 프롬프트는 「자료」에, 설정은 오른쪽 위 톱니에 있어요.'}
+  {id:'n2612-bnav',v:['mine','sets','saved','browse','prof','prompt'],sel:'#bnav',t:'메뉴가 아래로 모였어요. 프로필과 프롬프트는 「자료」에, 설정은 검색창 옆 톱니에 있어요.'}
 ];
 let NSEEN=null,NCUR=null,NT=0;const NKEY='ooc-news';
 function nSeen(){if(!NSEEN){try{NSEEN=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'))}catch(e){NSEEN=new Set()}}return NSEEN}
