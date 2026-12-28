@@ -80,7 +80,6 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 .vt{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
 .vt button{height:32px;padding:0 10px;font-size:12px;color:var(--mute)}
 .vt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#cols{display:none}
 #side{display:none}
 .sh2{font-size:11px;color:var(--mute);margin:2px 0 6px;padding-left:10px}
 .sh2+.sh2,.side-gap{margin-top:18px}
@@ -92,7 +91,6 @@ h1{font-size:20px;font-weight:600;margin:0;flex:1;letter-spacing:-.01em}
 .stags{display:flex;flex-wrap:wrap;gap:2px 0;padding-left:5px}
 @media(min-width:900px){
   .srch input{flex:0 1 340px}
-  #cols{display:inline-block}
   .bar #tags{display:none!important}
   .list.cv{grid-template-columns:repeat(auto-fill,minmax(max(200px,calc((100% - 14px*(var(--cols,3) - 1))/var(--cols,3))),1fr))}
   .list.cv.sl{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
@@ -437,7 +435,7 @@ textarea.qmono{font-size:13px!important}
 #nv,#vT,.qic,.pcx,#bsw,.b.pcd,.chip em{display:none}.pinT i{font-style:normal}
 @media(min-width:900px){
 :root{--mute:light-dark(#6b6b6b,#a3a3a3)}
-body{padding-left:232px}header,.mini,#msw,#bback,#fsel,#cols,.vt,#pinOnly,.lhead .dot,.shh,.bar #seg{display:none!important}
+body{padding-left:232px}header,.mini,#msw,#bback,#fsel,#pinOnly,.lhead .dot,.shh,.bar #seg{display:none!important}
 .pcx{display:inline}.wrap{max-width:1240px;padding:0 40px;margin:0}
 #nv{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:9;background:var(--soft);padding:26px 16px 18px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
 #nv>*{flex:none}#nv .nvh{font-size:19px;font-weight:600;text-align:left;padding:0 12px;margin-bottom:20px}
@@ -459,7 +457,7 @@ main{padding:0 0 60px}body.vone main{padding-top:28px}body.vone .bar{display:non
 .lhead,body.mini-on .lhead{position:static;padding:0;margin:0!important;min-height:68px;gap:20px;align-items:center}#lcnt{font-size:15px;color:var(--mute)}
 #selBtn:not([hidden]){display:inline-block!important;font-size:14px;padding:6px 0}
 .lhead .b:not([hidden]){display:inline-flex;align-items:center;width:auto;max-width:180px;height:36px;border:0!important;border-radius:8px;padding:0 17px 0 0;font-size:14px;color:var(--ink);cursor:pointer;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l3.500 3.500L9 4'/%3E%3C/svg%3E") right center no-repeat!important}
-.lhead select.b{field-sizing:content}.lhead .b.on{font-weight:600}.lhead select option{background:var(--bg)}body.vsets #sort,body.svset :is(#sort,#vsel),body.vsets #vsel{display:none!important}
+.lhead select.b{field-sizing:content}.lhead .b.on{font-weight:600}.lhead select option{background:var(--bg)}body.vsets #sort,body.svset :is(#sort,.vt),body.vsets .vt{display:none!important}
 #feMenu .fmv button{padding:10px 12px;font-size:14px}#feMenu button[aria-pressed=true]{font-weight:600}
 .list.cv{gap:14px;align-items:stretch}
 .list.cv .card:not(.stc){display:flex;flex-direction:column;padding:20px 20px 18px!important;border-radius:14px}
@@ -473,10 +471,20 @@ main{padding:0 0 60px}body.vone main{padding-top:28px}body.vone .bar{display:non
 #list .sc2,body.svset .shc{background:var(--soft);border:0;border-radius:14px;padding:20px!important;width:auto;text-align:left}
 #list .sc2 h3,body.svset .shc b{font-size:16px;font-weight:600;margin:0 0 6px!important}#list .sc2 .stn,body.svset .shc b span{font-size:13px}#list .sc2 .stl,body.svset .shc small{font-size:14px;line-height:1.6}body.svset .shc em{font-size:13px;margin-top:10px}
 body.svset .lcol{display:flex;flex-direction:column}body.svset #bshelf{order:1;margin:0;padding:0;border:0}body.svset .shf{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:0;padding:0;overflow:visible}
-.li{padding:12px}.li b{font-size:15px}.li .ltags,.li .lnote,.li .ls{font-size:12.5px}
+.li{padding:12px}.li b{font-size:15px}.li .lnote,.li .ls{font-size:12.5px}
+/* 목록은 두 단. 오른쪽엔 상자 버튼 하나만 두고 나머지는 글자로 */
+.li>.ltags{display:none}.list.lv{border:0}.li .acts{gap:2px}
+.li .acts .b:not(.pri):not([data-a=open]){min-width:0;padding:0 8px;border-color:transparent;background:none;color:var(--mute)}
+.li .acts :is(.b.pri,[data-a=open]){min-width:60px;border-color:transparent;background:var(--soft);color:var(--ink);font-weight:500}.li.open .acts :is(.b.pri,[data-a=open]){background:var(--bg)}
+.lhead .vt{border-radius:9px}.lhead .vt button{height:34px;padding:0 11px}.pcn{display:none}
+#feMenu:has(.fp){max-width:none;padding:0;border-radius:14px;border:1px solid var(--line)}.lhead #wfBtn.on{color:var(--ink)!important}.fp{box-sizing:border-box;width:392px;max-height:min(76vh,640px);overflow:auto;overscroll-behavior:contain;padding:18px 20px 14px}
+.fp h4{font-size:12.5px;font-weight:400;color:var(--mute);margin:18px 0 8px}.fp h4:first-child{margin-top:0}.fpc{display:flex;flex-wrap:wrap;gap:6px}
+#feMenu .fpc button{display:inline-flex;width:auto;gap:5px;height:32px;padding:0 11px;font-size:13px;border-radius:8px;background:var(--soft)}#feMenu .fpc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#feMenu .fpc button[aria-pressed=true] small{color:inherit;opacity:.7}#feMenu .fpc .fpm{background:none;color:var(--mute)}
+#feMenu .fp .wfr{padding:3px 0}
 .card .selc.hov.hov{display:none!important}.card .selc{top:20px;right:20px}body.selecting .card .pin{display:none}.ahbtns{margin-bottom:14px}
 .selbar{left:calc(50% + 116px);max-width:calc(100vw - 264px)}
 }
+@media(min-width:1100px){.list.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:start}.list.lv>.empty{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -500,7 +508,7 @@ body.svset .lcol{display:flex;flex-direction:column}body.svset #bshelf{order:1;m
   <div class="chips" id="cats"></div>
   <div class="chips" id="tags"></div>
 </div></div>
-<main><div class="wrap"><div id="ahead"></div></div><div class="wrap lay"><div class="lcol"><div id="bshelf" hidden></div><div class="lhead" id="lhead"><div class="msw" id="msw" hidden role="group" aria-label="OOC·세트 전환"><button type="button" data-mv="mine">OOC<em id="mswO"></em></button><button type="button" data-mv="sets">세트<em id="mswS"></em></button></div><button type="button" class="lnk2" id="bback" hidden>‹ 둘러보기</button><span id="lcnt"></span><span class="dot">·</span><button class="lnk2" id="selBtn" aria-pressed="false"><span class="pcx">여러 개 </span>선택</button><span class="sp"></span><button type="button" class="b wfb" id="wfBtn" hidden aria-label="주의 문구 필터">⚠ 필터<i id="wfN"></i></button><button type="button" class="b pcd" id="auBtn" hidden aria-haspopup="menu">작성자</button><button type="button" class="b pcd" id="tagBtn" hidden aria-haspopup="menu">태그</button><select class="b" id="sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option><option value="pop">인기순</option><option value="grp">카테고리별</option></select><select class="b" id="cols" aria-label="한 줄에 보일 카드 수"><option value="3">3열</option><option value="4">4열</option></select><select class="b pcd" id="vsel" aria-label="보기 방식"><option value="3">카드 3열</option><option value="4">카드 4열</option><option value="list">목록</option></select><div class="vt" role="group" aria-label="보기 방식"><button id="vCard" aria-pressed="true" aria-label="카드로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vList" aria-pressed="false" aria-label="목록으로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button></div></div><div class="list cv" id="list"></div><div class="bmore" id="bMore" hidden></div></div></div></main>
+<main><div class="wrap"><div id="ahead"></div></div><div class="wrap lay"><div class="lcol"><div id="bshelf" hidden></div><div class="lhead" id="lhead"><div class="msw" id="msw" hidden role="group" aria-label="OOC·세트 전환"><button type="button" data-mv="mine">OOC<em id="mswO"></em></button><button type="button" data-mv="sets">세트<em id="mswS"></em></button></div><button type="button" class="lnk2" id="bback" hidden>‹ 둘러보기</button><span id="lcnt"></span><span class="dot">·</span><button class="lnk2" id="selBtn" aria-pressed="false"><span class="pcx">여러 개 </span>선택</button><span class="sp"></span><button type="button" class="b wfb" id="wfBtn" hidden aria-label="필터"><span class="pcn">⚠ </span>필터<i id="wfN"></i></button><select class="b" id="sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option><option value="pop">인기순</option><option value="grp">카테고리별</option></select><div class="vt" role="group" aria-label="보기 방식"><button id="vCard" aria-pressed="true" aria-label="카드로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button id="vList" aria-pressed="false" aria-label="목록으로 보기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></button></div></div><div class="list cv" id="list"></div><div class="bmore" id="bMore" hidden></div></div></div></main>
 
 <div class="ov" id="dOv" hidden><div class="sheet" role="dialog" aria-labelledby="dT"><div class="xbar"><button type="button" class="xcl" id="dSetB" aria-label="세트에 넣기" title="세트에 넣기" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v7"/></svg></button><button type="button" class="xcl" id="dShare" aria-label="공유" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3"/><path d="M3.5 8.5v4.5h9V8.5"/></svg></button><button type="button" class="xcl" data-xcl aria-label="닫기">×</button></div>
   <div class="meta" id="dMeta"></div>
@@ -606,11 +614,11 @@ const VIS=['private','link','all'];
 const BM=(on,sz=12)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg>`;
 let S={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,ptpls:null,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};
 let mode='loading',setRef=null,oocCol=null,dirty=false,writing=false,again=false,setTimer=null,oLoaded=false;
-const F={q:'',cat:'',tag:'',pin:false};
+const F={q:'',cat:'',tag:'',au:'',pin:false};
 let editing=null,eId=null,viewing=null,setTab='acct',ptSel=0;
 let V='mine',BROWSE=null,AUTH=null,ONE=null,SAVED={},PUB={},PROF={},ITEMS={},SEL=null;
 let P={view:'card',cols:3,sort:'new'};try{P={...P,...JSON.parse(localStorage.getItem('ooc-prefs')||'{}')}}catch(e){}
-P.cols=+P.cols===4?4:3;/* 카드는 3열과 4열만. 예전에 저장된 1·2열은 3열로 */
+P.cols=3;/* 카드는 한 줄 세 개로 고정 */
 const WFK=[['r18','성적 묘사 (R18)',/R18|성적\s*묘사/i],['r15','성적 암시 (R15)',/R15|성적\s*암시/i],['blood','유혈',/유혈/],['vio','폭력',/폭력/],['death','사망 소재',/사망/],['fear','공포',/공포/],['any','주의 문구 있는 OOC 전체',/./]];
 if(!P.wf||typeof P.wf!=='object')P.wf={};
 /* 넓은 화면(900px부터)은 왼쪽 메뉴 + 카드 위 분류 탭으로 보여요. SSUB는 저장함의 OOC/세트 탭 */
@@ -618,8 +626,9 @@ const PCM=matchMedia('(min-width:900px)'),PC=()=>PCM.matches;let SSUB='ooc',TAGC
 const wfOn=()=>V==='browse'||V==='author';
 function wfOk(o){if(!wfOn()||!o._pub)return true;const w=o.warn||'',inc=WFK.filter(([k])=>P.wf[k]==='in'),exc=WFK.filter(([k])=>P.wf[k]==='out');
   if(exc.some(([,,re])=>w&&re.test(w)))return false;if(inc.length&&!inc.some(([,,re])=>w&&re.test(w)))return false;return true}
-function wfMenu(){return `<div class="fmh"><b>주의 문구로 거르기</b></div>`+WFK.map(([k,l])=>{const v=P.wf[k]||'';return `<div class="wfr"><span>${esc(l)}</span><div class="wfs">${[['','전체'],['in','모아'],['out','빼기']].map(([x,t])=>`<button type="button" data-wfk="${k}" data-wfv="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div></div>`}).join('')+`<button type="button" data-wfk="@reset" class="wfreset">처음대로</button>`}
-function wfRender(){const n=WFK.filter(([k])=>P.wf[k]).length;$('#wfBtn').hidden=!wfOn();$('#wfN').textContent=n?' '+n:'';$('#wfBtn').classList.toggle('on',!!n)}
+const wfRows=()=>WFK.map(([k,l])=>{const v=P.wf[k]||'';return `<div class="wfr"><span>${esc(l)}</span><div class="wfs">${[['','전체'],['in','모아'],['out','빼기']].map(([x,t])=>`<button type="button" data-wfk="${k}" data-wfv="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div></div>`}).join('');
+function wfMenu(){return `<div class="fmh"><b>주의 문구로 거르기</b></div>`+wfRows()+`<button type="button" data-wfk="@reset" class="wfreset">처음대로</button>`}
+function wfRender(){const n=(wfOn()?WFK.filter(([k])=>P.wf[k]).length:0)+(PC()?(F.tag?1:0)+(F.au?1:0):0);$('#wfBtn').hidden=PC()?!fpOn():!wfOn();$('#wfN').textContent=n?' '+n:'';$('#wfBtn').classList.toggle('on',!!n)}
 const saveP=()=>{try{localStorage.setItem('ooc-prefs',JSON.stringify(P))}catch(e){}};
 const CFG=(typeof firebaseConfig!=='undefined'&&firebaseConfig&&firebaseConfig.apiKey)?firebaseConfig:null;
 let FB=null,fdb=null,CUR=null,UID=null,unsubs=[],migrated=false,profDone=false;
@@ -770,7 +779,7 @@ function sortItems(L){const s=P.sort==='grp'&&V!=='mine'?'new':P.sort,t=o=>(o.ti
   else if(s==='pop'){const sv=o=>o._pub?(+o.saves||0):mySv(o);L.sort((a,b)=>sv(b)-sv(a)||(b.created||0)-(a.created||0))}else L.sort((a,b)=>(b.created||0)-(a.created||0));
   return L}
 function filtered(){const q=F.q.trim().toLowerCase(),tq=q.startsWith('#')?q.slice(1):null;
-  return sortItems(viewItems().filter(o=>wfOk(o)&&(!CATV()||!F.cat||(F.cat==='@none'?!o.cat:o.cat===F.cat))&&(!F.tag||o.tags.includes(F.tag))&&(V!=='mine'||!F.pin||o.pinned)
+  return sortItems(viewItems().filter(o=>wfOk(o)&&(!CATV()||!F.cat||(F.cat==='@none'?!o.cat:o.cat===F.cat))&&(!F.tag||o.tags.includes(F.tag))&&(!F.au||V!=='browse'||(!o.anon&&o.owner===F.au))&&(V!=='mine'||!F.pin||o.pinned)
     &&(!q||(tq!==null?o.tags.some(x=>x.toLowerCase().startsWith(tq)):(allText(o)+'\n'+o.tags.join(' ')+'\n'+(o._pub?whoOf(o):'')).toLowerCase().includes(q)))))}
 function allCats(k){k=k||'ooc';const base=k==='prof'?S.pcats:k==='prompt'?S.qcats:S.cats;const s=new Set(base);Object.values(S.oocs).forEach(o=>(o.kind||'ooc')===k&&o.cat&&s.add(o.cat));return[...s]}
 const KV=()=>V==='prof'?'prof':V==='prompt'?'prompt':'ooc';const CATV=()=>V==='mine'||V==='prof'||V==='prompt'||V==='author';
@@ -796,10 +805,17 @@ function renderPC(){document.body.classList.toggle('vone',V==='one');document.bo
   $('#vT').textContent={mine:'내 서랍',sets:'내 세트',saved:'저장함',browse:'둘러보기',author:'작성자 서랍',prof:'프로필',prompt:'프롬프트'}[V]||'';
   const sv=V==='saved'&&!!CUR,sub=V==='browse'?BSUB:SSUB,ns=sv?Object.keys(SAVED).filter(isSvSet).length:0;$('#bsw').hidden=!(V==='browse'||sv);
   $('#bsw').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.bk===sub);b.firstElementChild.textContent=sv?(b.dataset.bk==='set'?ns:Object.keys(SAVED).length-ns):''})}
-function renderDrops(){const g=$('#tagBtn'),off=V==='sets'||svSet()||(V==='browse'&&BSUB==='set');g.hidden=off||!TAGC.length;g.textContent=F.tag?'#'+F.tag:'태그';g.classList.toggle('on',!!F.tag);$('#auBtn').hidden=off||V!=='browse'||!auList().length}
+/* 넓은 화면의 「필터」: 태그·작성자·주의 문구를 한곳에서 골라요 */
+const fpOn=()=>!(V==='sets'||V==='one'||svSet()||(V==='browse'&&BSUB==='set'))&&(wfOn()||!!TAGC.length||!!F.tag);
 function auList(){const n={};viewItems().forEach(o=>{if(!o.anon&&o.owner)n[o.owner]=(n[o.owner]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1])}
-function tagMenu(){return `<div class="fmv">${F.tag?'<button type="button" data-g="">태그 전체</button>':''}${TAGC.map(([t,n])=>`<button type="button" data-g="${esc(t)}" aria-pressed="${F.tag===t}"><span>#${esc(t)}</span><small>${n}</small></button>`).join('')}</div>`}
-function auMenu(){return `<div class="fmv">${auList().map(([u,n])=>`<button type="button" data-au="${esc(u)}"><span>${esc((PROF[u]||{}).nick||'이름 없음')}</span><small>${n}</small></button>`).join('')}</div><div class="fmh">익명으로 올린 OOC는 빠져 있어요.</div>`}
+let FPX={};
+/* 검색칸 앞에 지금 걸린 태그·작성자를 보여 줘요 */
+function qtDraw(q){const t=[F.tag&&'#'+F.tag,F.au&&V==='browse'&&((PROF[F.au]||{}).nick||'이름 없음')].filter(Boolean).join(' · ');q.hidden=!t;q.innerHTML=t?esc(t)+' <button type="button" aria-label="필터 풀기">×</button>':''}
+function fpMenu(){const g=(k,t,L,cur)=>{if(!L.length)return'';const cut=!FPX[k]&&L.length>14,A=cut?L.filter((x,i)=>i<12||x[0]===cur):L;
+    return `<h4>${t}</h4><div class="fpc">${A.map(([v,l,n])=>`<button type="button" data-fp="${k}" data-fv="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}<small>${n}</small></button>`).join('')}${cut?`<button type="button" class="fpm" data-fpx="${k}">+${L.length-A.length}개 더</button>`:''}</div>`};
+  const n=F.tag||F.au||(wfOn()&&WFK.some(([k])=>P.wf[k]));
+  return `<div class="fp">${g('tag','태그',TAGC.map(([t,n])=>[t,'#'+t,n]),F.tag)}${V==='browse'?g('au','작성자',auList().map(([u,n])=>[u,(PROF[u]||{}).nick||'이름 없음',n]),F.au):''}${wfOn()?`<h4>주의 문구</h4>${wfRows()}`:''}${n?'<button type="button" class="wfreset" data-fpr>처음대로</button>':''}</div>`}
+
 function authCats(items){const ord=((AUTH&&PROF[AUTH.uid])||{}).cats||[],s=new Set();items.forEach(o=>o.cat&&s.add(o.cat));return [...s].sort((a,b)=>{const i=ord.indexOf(a),j=ord.indexOf(b);return (i<0?999:i)-(j<0?999:j)||a.localeCompare(b)})}
 function renderFilters(){const items=viewItems(),em=n=>`<em>${n}</em>`;
   const cats=V==='author'?authCats(items):CATV()?allCats(KV()):[];if(F.cat&&F.cat!=='@none'&&!cats.includes(F.cat))F.cat='';const nn=items.filter(o=>!o.cat).length;if(F.cat==='@none'&&!nn)F.cat='';const cc={};items.forEach(o=>{if(o.cat)cc[o.cat]=(cc[o.cat]||0)+1});
@@ -808,7 +824,7 @@ function renderFilters(){const items=viewItems(),em=n=>`<em>${n}</em>`;
   const cnt={};items.forEach(o=>o.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));const tags=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(F.tag&&!cnt[F.tag])F.tag='';
   const tagBtns=tags.map(t=>`<button class="chip t" data-g="${esc(t)}" aria-pressed="${F.tag===t}">#${esc(t)}</button>`).join('');
   $('#tags').innerHTML=(V==='mine'?'':`<button class="chip t" data-g="" aria-pressed="${!F.tag}">전체</button>`)+tagBtns;$('#tags').hidden=!tags.length;
-  TAGC=tags.map(t=>[t,cnt[t]]);renderDrops()}
+  TAGC=tags.map(t=>[t,cnt[t]]);wfRender()}
 function metaHtml(o){if(o._pub&&V==='author'&&!o.gone)return `${o.cat?`<span>${esc(o.cat)}</span>`:''}${pBadge(o)}<span class="sp"></span>`;if(o._pub){const w=o.gone?((SAVED[o.id]||{}).who||'알 수 없음'):whoOf(o);
     return `<span class="who">${o.anon||o.gone?`<span class="av">${o.anon?'?':esc(w.slice(0,1))}</span>${esc(w)}`:`<button class="who" data-a="au"><span class="av">${esc(w.slice(0,1))}</span>${esc(w)}</button>`}</span>${pBadge(o)}<span class="sp"></span>${o.gone?'<span>내려간 OOC</span>':''}`}
   const lt=[o.cat,pText(o)].filter(Boolean).join(' · '),seg=[];if(o.vis!=='private')seg.push(`<span class="zs">${visIc0(o)}<span class="pcx">${o.vis==='all'?'전체 공개':'링크 공개'}</span></span>`);if(mySv(o))seg.push(`<span class="zs msv" title="이 OOC를 저장한 사람 수 (나만 보여요)">${BM(true,11)}${mySv(o)}</span>`);if(!SEL)seg.push(`<button class="zs pin" data-a="pin" aria-pressed="${o.pinned}" aria-label="즐겨찾기">${o.pinned?'★':'☆'}</button>`);
@@ -852,7 +868,7 @@ function lSub(o){const m=[];if(o.cat&&!(P.sort==='grp'&&V==='mine'))m.push(`<spa
   if(o._pub&&V!=='author')m.push(esc(o.gone?'내려간 OOC':whoOf(o)));if(mySv(o))m.push(`<span class="msv">${BM(true,10)}${mySv(o)}</span>`);return m.join('<i class="lsep">·</i>')}
 function grpHtml(L,row){if(!(P.sort==='grp'&&V==='mine'))return L.map(row).join('');let h='',c=null;const n={};L.forEach(o=>{const k=o.cat||'';n[k]=(n[k]||0)+1});
   L.forEach(o=>{const k=o.cat||'';if(k!==c){c=k;h+=`<div class="lgrp">${esc(k||'카테고리 없음')} <span>${n[k]}</span></div>`}h+=row(o)});return h}
-function renderList(){renderNav();if(svSet()){$('#list').innerHTML='';renderMore();return renderBShelf()}if(popOn()&&!BPOP&&!BPBUSY)loadPop();renderMore();if(V==='sets')return renderSets();if(V==='browse'&&BSUB==='set')return renderBSets();if(V==='mine')setTimeout(loadMySaves,0);if(V==='prof'||V==='prompt')return renderPQ();const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';if(V==='mine')$('#mswO').textContent=L.length;const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
+function renderList(){renderNav();if(svSet()){$('#list').innerHTML='';renderMore();return renderBShelf()}if(popOn()&&!BPOP&&!BPBUSY)loadPop();renderMore();if(V==='sets')return renderSets();if(V==='browse'&&BSUB==='set')return renderBSets();if(V==='mine')setTimeout(loadMySaves,0);if(V==='prof'||V==='prompt')return renderPQ();const L=filtered();{const c=$('#lcnt');if(c)c.textContent=L.length+'개';if(V==='mine')$('#mswO').textContent=L.length;const qt=$('#qTag');if(qt){qtDraw(qt)}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
   if(!viewItems().length){$('#list').innerHTML=emptyHtml();return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 OOC가 없어요</b></div>`;return}
   const chk=o=>(SEL||SELV())&&!o.loading?`<input type="checkbox" class="selc${SEL?'':' hov'}" data-a="sel" aria-label="${esc(o.title||'제목 없음')} 선택"${SEL&&SEL.has(o.id)?' checked':''}>`:'';
@@ -862,16 +878,16 @@ function renderList(){renderNav();if(svSet()){$('#list').innerHTML='';renderMore
   ${(()=>{const ic=tIcons(o);return o.title||ic?`<h3 class="${ic?'hic':''}">${ic?`<span class="ht">${o.title?tokHtml(o,o.title):''}</span>${ic}`:tokHtml(o,o.title)}</h3>`:''})()}<p class="body">${gateHtml(o)||(PARTS(o)&&o.mode==='ser'?'<span class="pn">1편</span> ':'')+tokHtml(o,curBody(o))}</p>
   <div class="cf"><div class="tags">${o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div><div class="acts">${actsHtml(o)}</div></div></article>`)}
 function applyView(){const l=$('#list');l.className='list '+(P.view==='list'?'lv':'cv');l.style.setProperty('--cols',P.cols);
-  $('#vCard').setAttribute('aria-pressed',P.view!=='list');$('#vList').setAttribute('aria-pressed',P.view==='list');$('#cols').value=String(P.cols);$('#cols').disabled=P.view==='list';$('#vsel').value=P.view==='list'?'list':String(P.cols)}
+  $('#vCard').setAttribute('aria-pressed',P.view!=='list');$('#vList').setAttribute('aria-pressed',P.view==='list');}
 function renderAll(){applyView();renderTop();renderFilters();renderList();renderSel();if(!$('#setOv').hidden&&!$('#setBody').contains(document.activeElement))renderSet();newsLater()}
 $('#vCard').addEventListener('click',()=>{P.view='card';saveP();applyView();renderList()});
 $('#vList').addEventListener('click',()=>{P.view='list';saveP();applyView();renderList()});
-$('#cols').addEventListener('change',e=>{P.cols=+e.target.value;saveP();applyView()});
+
 $('#sort').addEventListener('change',e=>{P.sort=e.target.value;saveP();renderList()});
 
 /* ---------- 화면 전환 ---------- */
 function clearHash(){if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
-function setView(v){if(v!=='mine')SEL=null;V=v;if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat='';F.tag='';viewing=null;
+function setView(v){if(v!=='mine')SEL=null;V=v;if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat=F.tag=F.au='';viewing=null;
   if(v==='mine'||v==='saved'||v==='sets'||v==='browse'||v==='prof'||v==='prompt')clearHash();if(v==='browse')loadBrowse();if(v==='saved')loadSaved();window.scrollTo(0,0);renderAll()}
 function route(){const h=location.hash;let m;SEL=null;if(LKW)$('#dOv').hidden=true,LKW=null;
   if((m=h.match(/^#u=([A-Za-z0-9]{6,64})$/))){V='author';F.cat='';loadAuthor(m[1])}
@@ -1085,7 +1101,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.
 function catSelHtml(k,cur,id){const L=allCats(k);if(cur&&!L.includes(cur))L.push(cur);return `<select class="csel" id="${id}" data-ck="${k}" aria-label="카테고리"><option value="">카테고리 없음</option>${L.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('')}<option value="@new">+ 새 카테고리…</option></select>`}
 function catChipsHtml(k,cur){const L=allCats(k);return `<button type="button" class="ecat none" data-pc="" aria-pressed="${!cur}">없음</button>`+L.map(c=>`<button type="button" class="ecat" data-pc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('')}
 
-function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.length+'개';{const qt=$('#qTag');if(qt){qt.hidden=!F.tag;qt.innerHTML=F.tag?esc('#'+F.tag)+' <button type="button" aria-label="태그 필터 풀기">×</button>':''}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
+function renderPQ(){const L=filtered(),isP=V==='prof';$('#lcnt').textContent=L.length+'개';{const qt=$('#qTag');if(qt){qtDraw(qt)}}ITEMS={};L.forEach(o=>ITEMS[o.id]=o);
   if(!viewItems().length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>${isP?'아직 프로필이 없어요':'아직 프롬프트가 없어요'}</b>${isP?'내 캐릭터나 페르소나 설정을 정리해 두고, 정한 양식으로 한 번에 복사해요.':'이미지 프롬프트, 유저노트, 대화방 기억을 칸별로 모아 두고 필요한 칸만 복사해요.'}<div class="row2"><button class="b pri" data-pq="new">+ ${isP?'새 프로필':'새 프롬프트'}</button></div></div>`;return}
   if(!L.length){$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 ${isP?'프로필':'프롬프트'}이 없어요</b></div>`;return}
   const acts=o=>isP?`<button class="b" data-pq="edit">편집</button><button class="b pri" data-pq="copy">복사</button>`:`<button class="b" data-pq="edit">편집</button>`;
@@ -1157,8 +1173,8 @@ const FEC={prof:{arr:()=>pfF,set:a=>{pfF.splice(0,pfF.length,...a)},pre:()=>read
 var feAt=0;function feOpen(btn,html){feAt=Date.now();const m=$('#feMenu');m.innerHTML=html;m.hidden=false;const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px'}
 function feClose(){$('#feMenu').hidden=true}
-document.addEventListener('click',e=>{if(!$('#feMenu').hidden&&!e.target.closest('#feMenu')&&!e.target.closest('[data-fe],[data-ptm],#wfBtn,#tagBtn,#auBtn'))feClose()},true);
-$('#wfBtn').addEventListener('click',e=>{if(!$('#feMenu').hidden&&feT&&feT.mode==='wf'){feClose();return}feT={mode:'wf'};feOpen($('#wfBtn'),wfMenu())});
+document.addEventListener('click',e=>{if(!$('#feMenu').hidden&&!e.target.closest('#feMenu')&&!e.target.closest('[data-fe],[data-ptm],#wfBtn'))feClose()},true);
+$('#wfBtn').addEventListener('click',e=>{if(!$('#feMenu').hidden&&feT&&feT.mode==='wf'){feClose();return}feT={mode:'wf'};FPX={};feOpen($('#wfBtn'),PC()?fpMenu():wfMenu())});
 document.addEventListener('scroll',e=>{if(!$('#feMenu').hidden&&Date.now()-feAt>400&&!e.target.closest?.('#feMenu'))feClose()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#feMenu').hidden){e.stopPropagation();feClose()}},true);
 /* PC: 항목 이름을 잡고 끌어서 옮기기 */
@@ -1179,7 +1195,9 @@ function feAct(mode,e){const b=e.target.closest('[data-fe]');if(!b)return false;
     feOpen(b,`<div class="fmh"><b>${esc(f.label||'이름 없음')}</b> · ${FEK[f.k]}</div>${isN?'':'<button type="button" data-fm="rename">이름 바꾸기</button>'}${mode==='prof'&&(f.k==='s'||f.k==='c')?`<button type="button" data-fm="note">${f.note||pfNO.has(f.id)?'설명 지우기':'+ 설명 붙이기'}</button>`:''}${f.k==='c'?'<button type="button" data-fm="opts">보기 고치기</button>':''}${isH||isN?'':`<div class="fmk">${['s','c','l'].map(k=>`<button type="button" data-fm="kind" data-k="${k}" aria-pressed="${f.k===k}">${FEK[k]}</button>`).join('')}</div>`}${isN?'':`<div class="fmr"><button type="button" data-fm="up">← 앞으로</button><button type="button" data-fm="down">뒤로 →</button></div><button type="button" data-fm="move">다른 자리로 옮기기…</button><button type="button" data-fm="del" class="red">${isH?'소제목 지우기':'지우기'}</button>`}${isN?'<div class="fmh">이름 칸은 고정이에요</div>':''}`);return true}
   if(a==='plus'){feT={mode,g:+b.dataset.g,after:b.dataset.after||''};feOpen(b,`<button type="button" data-fm="add" data-k="s">짧은 칸<small>이름·나이처럼 한 줄</small></button><button type="button" data-fm="add" data-k="c">선택<small>보기 중에서 고르기</small></button><button type="button" data-fm="add" data-k="l">긴 항목<small>성격·외관처럼 여러 줄</small></button><button type="button" data-fm="add" data-k="h">소제목<small>아래 항목 묶기</small></button>`);return true}
   return false}
-$('#feMenu').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!feT)return;if(feT.mode==='tag'){F.tag=F.tag===b.dataset.g?'':b.dataset.g;feClose();renderFilters();renderList();return}if(feT.mode==='au'){feClose();return openAuthor(b.dataset.au)}if(feT.mode==='wf'){const k=b.dataset.wfk;if(!k)return;if(k==='@reset')P.wf={};else{const v=b.dataset.wfv;if(v)P.wf[k]=v;else delete P.wf[k]}saveP();$('#feMenu').innerHTML=wfMenu();wfRender();renderFilters();renderList();return}const T0=feT;feClose();
+$('#feMenu').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!feT)return;if(feT.mode==='wf'){const re=()=>{const f=$('#feMenu .fp'),y=f?f.scrollTop:0;$('#feMenu').innerHTML=fpMenu();const g=$('#feMenu .fp');if(g)g.scrollTop=y},d=b.dataset;
+    if(d.fpx){FPX[d.fpx]=1;return re()}if(d.fp){F[d.fp]=F[d.fp]===d.fv?'':d.fv;renderFilters();renderList();return re()}if('fpr' in d){F.tag=F.au='';if(wfOn()){P.wf={};saveP()}renderFilters();renderList();return re()}
+    const k=d.wfk;if(!k)return;if(k==='@reset')P.wf={};else{const v=b.dataset.wfv;if(v)P.wf[k]=v;else delete P.wf[k]}saveP();if(PC())re();else $('#feMenu').innerHTML=wfMenu();renderFilters();renderList();if(PC())re();return}const T0=feT;feClose();
   if(b.dataset.tm){const T=ptpls(),i=T0.i,t=T[i];if(!t)return;const a=b.dataset.tm;
     if(a==='rename'){const n=(await askText('템플릿 이름',t.name)||'').trim().slice(0,30);if(!n)return;ptEdit(L=>{L[i].name=n})}
     else if(a==='dup'){ptEdit(L=>{L.push({id:uid(),name:((t.name||'템플릿')+' 복사').slice(0,30),fields:t.fields.map(cpF)})})}
@@ -1322,15 +1340,15 @@ $('#nv').addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!
   if(v==='top')scrollTo({top:0,behavior:'smooth'});else if(v==='new')$('#newBtn').click();else if(v==='login')login();else if(v==='help')$('#helpBtn').click();else if(v==='set')openSet();
   else if(v==='browse')$('#vtabs [data-v=browse]').click();else setView(v)});
 $('#bsw').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;SEL=null;F.tag='';if(V==='browse')BSUB=b.dataset.bk;else SSUB=b.dataset.bk;window.scrollTo(0,0);renderAll()});
-[['#tagBtn','tag',tagMenu],['#auBtn','au',auMenu]].forEach(([s,mode,html])=>$(s).addEventListener('click',()=>{if(!$('#feMenu').hidden&&feT&&feT.mode===mode){feClose();return}feT={mode};feOpen($(s),html())}));
-$('#vsel').addEventListener('change',e=>{const v=e.target.value;P.view=v==='list'?'list':'card';if(v!=='list')P.cols=+v;saveP();applyView();renderList()});
+
+
 PCM.addEventListener('change',()=>renderAll());
 $('#ahead').addEventListener('click',e=>{const b=e.target.closest('#acats [data-c]');if(b){F.cat=b.dataset.c;renderFilters();renderList()}});
 $('#cats').addEventListener('click',e=>{if(e.target.closest('[data-pin]')){F.pin=PC()||!F.pin;if(PC())F.cat='';$('#pinOnly').setAttribute('aria-pressed',F.pin);renderFilters();renderList();return}const b=e.target.closest('[data-c]');if(b){F.cat=b.dataset.c;if(PC())F.pin=false;renderFilters();renderList()}});
 $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){F.tag=!b.dataset.g||F.tag===b.dataset.g?'':b.dataset.g;renderFilters();renderList()}});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;renderList()});
 $('#pinOnly').addEventListener('click',e=>{F.pin=!F.pin;e.target.setAttribute('aria-pressed',F.pin);renderFilters();renderList()});
-$('#qTag').addEventListener('click',e=>{if(e.target.closest('button')){F.tag='';renderFilters();renderList()}});
+$('#qTag').addEventListener('click',e=>{if(e.target.closest('button')){F.tag=F.au='';renderFilters();renderList()}});
 $('#list').addEventListener('click',e=>{const t=e.target.closest('.tags span');if(t&&!SEL){e.stopPropagation();F.tag=t.textContent.replace(/^#/,'');renderFilters();renderList();window.scrollTo({top:0,behavior:'smooth'})}},true);
 $('#newBtn').addEventListener('click',()=>{if(V==='sets')return newSet();if(V==='prof')return newProf();if(V==='prompt')return openQt();if(V!=='mine')setView('mine');openEd(null)});
 $('#ahead').addEventListener('click',async e=>{const b=e.target.closest('[data-ah]');if(!b)return;const a=b.dataset.ah;
