@@ -51,6 +51,9 @@ const RECAPTCHA_SITE_KEY = "6LesXDcuAAAAAJqwwjOjfuejb-bbxGHT3StizF93";
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#ececec);--mute:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#e8e8e8,#2a2a2a);--soft:light-dark(#f6f6f6,#1c1c1c);--hl:light-dark(#efefef,#2a2a2a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{-webkit-tap-highlight-color:transparent}
+/* 스크롤 막대 자리를 늘 비워 둬서, 막대가 생기거나 없어져도 화면이 안 밀려요 */
+html,:is(#edOv,#pfOv,#qOv) .sheet,#setM{scrollbar-gutter:stable}
+@media(min-width:900px){body{min-height:100vh}html:has(.ov:not([hidden])){background:color-mix(in srgb,var(--bg) 65%,#000)}}
 body{margin:0;background:var(--bg);color:var(--ink);font:calc(14px - var(--f1))/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -625,7 +628,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.9';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.10';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
