@@ -536,7 +536,7 @@ textarea.qmono{font-size:13px!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.1.8';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.1.9';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -780,7 +780,7 @@ function renderList(){if(popOn()&&!BPOP&&!BPBUSY)loadPop();renderMore();if(V==='
   <div class="cf"><div class="tags">${o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div><div class="acts">${actsHtml(o)}</div></div></article>`)}
 function applyView(){const l=$('#list');l.className='list '+(P.view==='list'?'lv':'cv'+(+P.cols===1?' one':''));l.style.setProperty('--cols',P.cols);
   $('#vCard').setAttribute('aria-pressed',P.view!=='list');$('#vList').setAttribute('aria-pressed',P.view==='list');$('#cols').value=String(P.cols);$('#cols').disabled=P.view==='list'}
-function renderAll(){applyView();renderTop();renderFilters();renderList();renderSel();if(!$('#setOv').hidden&&!$('#setBody').contains(document.activeElement))renderSet();newsLater()}
+function renderAll(){applyView();renderTop();renderFilters();renderList();renderSel();window.ovSync&&ovSync();if(!$('#setOv').hidden&&!$('#setBody').contains(document.activeElement))renderSet();newsLater()}
 $('#vCard').addEventListener('click',()=>{P.view='card';saveP();applyView();renderList()});
 $('#vList').addEventListener('click',()=>{P.view='list';saveP();applyView();renderList()});
 $('#cols').addEventListener('change',e=>{P.cols=+e.target.value;saveP();applyView()});
@@ -788,7 +788,7 @@ $('#sort').addEventListener('change',e=>{P.sort=e.target.value;saveP();renderLis
 
 /* ---------- 화면 전환 ---------- */
 function clearHash(){if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
-function setView(v){if(v!=='mine')SEL=null;V=v;if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat='';F.tag='';viewing=null;
+function setView(v){if(v!=='mine')SEL=null;RET=null;V=v;if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat='';F.tag='';viewing=null;
   if(v==='mine'||v==='saved'||v==='sets'||v==='browse'||v==='prof'||v==='prompt')clearHash();if(v==='browse')loadBrowse();if(v==='saved')loadSaved();window.scrollTo(0,0);renderAll()}
 /* 앱 안에서 연 비번 OOC는 어디서 왔는지 기억해서, 뒤로 가면 보던 자리로 돌아가요 */
 let ONEF=null;const ONEFL={browse:'둘러보기',saved:'저장함',author:'작성자 서랍',mine:'내 서랍',sets:'내 서랍'};
@@ -800,6 +800,7 @@ function route(){const h=location.hash;let m;SEL=null;let bk=null;if(ONEF&&ONEF.
   else if((m=h.match(/^#q=([zu][A-Za-z0-9_-]+)$/))){loadQShare(m[1]);if(V==='author'||V==='one')V='mine'}
   else if((m=h.match(/^#t=([zu][A-Za-z0-9_-]+)$/))){loadSetShare(m[1]);if(V==='author'||V==='one')V='mine'}
   else if((m=h.match(/^#k=([A-Za-z0-9]{8,64})$/))){loadPubSet(m[1]);if(V==='author'||V==='one')V='mine'}
+  else if(V==='author'&&RET){const q=RET;RET=null;V=q.v;Object.assign(F,q.F);$('#q').value=F.q;if(V==='browse')loadBrowse();if(V==='saved')loadSaved();renderAll();scrollTo(0,q.y);requestAnimationFrame(()=>scrollTo(0,q.y));return}
   else if(V==='author'||V==='one'){V=bk&&bk.v!=='author'?bk.v:'mine';if(bk){$('#dOv').hidden=true;viewing=null}}
   renderAll();if(bk)scrollTo(0,bk.y)}
 addEventListener('hashchange',route);
@@ -1128,7 +1129,7 @@ $('#pfBody').addEventListener('click',async e=>{if(feAct('prof',e))return;const 
   if(a==='del'&&f){if(f.k!=='h'&&f.val.trim()&&!await ask(`‘${f.label||'항목'}’ 칸을 지울까요?`,'지우기'))return;pfF=pfF.filter(x=>x!==f);renderPf();return}
   if((a==='up'||a==='down')&&f){const lg=(pfGroups(pfF).find(g=>g.it.includes(f))||{it:[]}).it.filter(x=>x.k==='l'),i=lg.indexOf(f),j=i+(a==='up'?-1:1);if(j<0||j>=lg.length)return;const ai=pfF.indexOf(lg[i]),aj=pfF.indexOf(lg[j]);[pfF[ai],pfF[aj]]=[pfF[aj],pfF[ai]];renderPf();return}});
 $('#pfBody').addEventListener('input',e=>{if(e.target.id==='pfVName'){const t=document.querySelector(`#pfBody [data-pvi="${pfVi}"]`);if(t)t.textContent=e.target.value||'버전 '+(pfVi+1)}});
-$('#pfCancel').addEventListener('click',()=>{$('#pfOv').hidden=true});
+$('#pfCancel').addEventListener('click',()=>leaveEd('pfOv'));
 $('#pfSave').addEventListener('click',async()=>{readPf();const pvers=pfV.map(v=>({...v,name:v.name.trim(),fields:v.fields.filter(f=>f.label.trim()||f.val.trim()).map(f=>{const g={...f,label:f.label.trim()||'항목'};if(!(g.note||'').trim())delete g.note;else g.note=g.note.trim();if(g.k!=='c')delete g.opts;return g})}));
   if(!pvers.some(v=>v.fields.some(f=>f.val.trim()))){toast('한 칸 이상 채워 주세요');return}const old=pfId?S.oocs[pfId]:null;
   const o=cleanO({...(old||{}),id:pfId||uid(),kind:'prof',pvers,fields:pvers[0].fields,note:pfMemo.trim().slice(0,80),vsel:Math.min(pfVi,pvers.length-1),cat:pfCat,fmt:pfFmtV,created:old?old.created:Date.now(),updated:Date.now()});
@@ -1164,7 +1165,7 @@ $('#qOv').addEventListener('click',async e=>{const c=e.target.closest('[data-pc]
   if(a==='down'&&i<qC.length-1){[qC[i+1],qC[i]]=[qC[i],qC[i+1]];renderQ();return}
   if(a==='del'&&qC.length>1){if(qC[i].body.trim()&&!await ask('이 칸을 지울까요?','지우기'))return;qC.splice(i,1);renderQ()}});
 $('#qCells').addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA')t.classList.toggle('qmono',!/[가-힣]/.test(t.value))});
-$('#qCancel').addEventListener('click',()=>{$('#qOv').hidden=true});
+$('#qCancel').addEventListener('click',()=>leaveEd('qOv'));
 $('#qSave').addEventListener('click',async()=>{readQ();if($('#qTagIn').value.trim()){commitQTags($('#qTagIn').value);$('#qTagIn').value=''}const cells=qC.filter((c,i)=>c.body.trim()||c.name.trim()||i===0).map(c=>({...c,name:c.name.trim()}));const title=$('#qTitle').value.trim();
   if(!title&&!cells.some(c=>c.body.trim())){toast('제목이나 프롬프트를 채워 주세요');return}const old=qId?S.oocs[qId]:null;
   const o=cleanO({...(old||{}),id:qId||uid(),kind:'prompt',title,note:$('#qMemo').value.trim().slice(0,80),cells,cat:qCat,tags:[...qTags],done:old?(old.done||[]).filter(d=>cells.some(c=>c.id===d)):[],created:old?old.created:Date.now(),updated:Date.now()});
@@ -1210,7 +1211,9 @@ async function toggleSave(o){if(!CUR||!fdb){toast('저장하려면 로그인해 
     if(!o.gone&&!o.snap)fdb.doc('pub/'+o.id).update({saves:firebase.firestore.FieldValue.increment(on?-1:1)}).then(()=>{o.saves=Math.max(0,(o.saves||0)+(on?-1:1))}).catch(()=>{});
     toast(on?'저장을 해제했어요':'저장했어요 · 저장함에서 볼 수 있어요');renderAll();if(viewing&&!$('#dOv').hidden)renderD();if(STV==='@t'&&!$('#stOv').hidden)renderSt()}
   catch(e){toast('저장하지 못했어요')}}
-function openAuthor(u){if(!u)return;if(STBACK){STBACK=false;STV=null}$('#dOv').hidden=true;viewing=null;location.hash='#u='+u}
+function openAuthor(u){if(!u)return;if(STBACK){STBACK=false;STV=null}$('#dOv').hidden=true;viewing=null;if(V==='browse'||V==='saved'||V==='mine')RET={v:V,y:scrollY,F:{...F}};location.hash='#u='+u}
+/* 작성자 서랍에 들어가기 전에 보던 곳. 나오면 그 자리로 돌아가요 */
+var RET=null;
 
 $('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]'),a=b&&b.dataset.a;
   if(a==='oneRetry'&&ONE)return loadOne(ONE.pid);if(a==='onePw'&&ONE){ONE={pid:ONE.pid,need:true};return renderAll()}if(a==='new')return openEd(null);if(a==='demo')return loadDemo();if(a==='login')return login();if(a==='go-browse')return setView('browse');if(a==='help'){$('#hOv').hidden=false;return}
@@ -1233,7 +1236,7 @@ $('#qTag').addEventListener('click',e=>{if(e.target.closest('button')){F.tag='';
 $('#list').addEventListener('click',e=>{const t=e.target.closest('.tags span');if(t&&!SEL){e.stopPropagation();F.tag=t.textContent.replace(/^#/,'');renderFilters();renderList();window.scrollTo({top:0,behavior:'smooth'})}},true);
 $('#newBtn').addEventListener('click',()=>{if(V==='sets')return newSet();if(V==='prof')return newProf();if(V==='prompt')return openQt();if(V!=='mine')setView('mine');openEd(null)});
 $('#ahead').addEventListener('click',async e=>{const b=e.target.closest('[data-ah]');if(!b)return;const a=b.dataset.ah;
-  if(a==='back'){clearHash();setView('browse')}if(a==='from')history.back();if(a==='home')setView('mine');
+  if(a==='back'){if(RET&&RET.v==='browse'){history.back();return}clearHash();setView('browse')}if(a==='from')history.back();if(a==='home')setView('mine');
   if(a==='link'&&AUTH)toast(await copyText(appUrl()+'#u='+AUTH.uid)?'서랍 링크를 복사했어요':'복사가 막혔어요');
   if(a==='all'&&AUTH){const todo=(AUTH.items||[]).filter(o=>!SAVED[o.id]);for(const o of todo)await toggleSave(o);toast(todo.length?`${todo.length}개를 저장했어요`:'이미 모두 저장했어요')}});
 
@@ -1459,7 +1462,7 @@ $('#edOv').addEventListener('input',e=>{const x=e.target;if(x!==ta&&!(x.classLis
   toast('[OOC: ]는 빼고 넣었어요 · 복사할 때 다시 붙어요','되돌리기',()=>{x.value=was;edPrev.set(x,was);renderTools()})});
 ta.addEventListener('input',()=>{const p=ta.selectionStart,m=ta.value.slice(0,p).match(/;([^\s;]+)\s$/);
   if(m){const s=S.snippets.find(x=>x.key&&x.key===m[1]);if(s)ta.setRangeText(s.text,p-m[0].length,p,'end')}renderTools()});
-$('#eCancel').addEventListener('click',closeEd);
+$('#eCancel').addEventListener('click',()=>leaveEd('edOv'));
 $('#eSave').addEventListener('click',async()=>{readParts();let eP=eParts?eParts.filter((p,i)=>i===0||p.body.trim()||p.name.trim()||(eBn&&p.b)):null;if(eP&&eP.length<2){ta.value=eP[0].body;eP=null}
   const body=eP?eP[0].body:ta.value,title=$('#eTitle').value.trim();
   if(!body.trim()&&!title){toast('본문을 입력해 주세요');return}
@@ -1966,16 +1969,34 @@ $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('butto
   if(b.dataset.bk==='file'){const u=URL.createObjectURL(new Blob([$('#bk').value],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='ooc-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('백업 파일을 저장했어요');return}
   if(b.dataset.bk){if(b.dataset.bk==='copy'){toast(await copyText($('#bk').value)?'백업 내용을 복사했어요':'복사가 막혔어요');return}
     let j;try{j=norm(JSON.parse($('#bk').value))}catch(_){toast('형식이 올바르지 않아요');return}
-    if(b.dataset.bk==='replace'){for(const id of Object.keys(S.oocs))if(!j.oocs[id])await delO(id);S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;ensure()}
+    if(b.dataset.bk==='replace'){if(!await ask('지금 있는 내용을 지우고 백업 내용으로 바꿀까요?','덮어쓰기'))return;for(const id of Object.keys(S.oocs))if(!j.oocs[id])await delO(id);S.sets=j.sets;S.active=j.active;S.snippets=j.snippets;S.cats=j.cats;ensure()}
     else{const sn=new Set(S.sets.map(x=>x.name));j.sets.forEach(x=>!sn.has(x.name)&&S.sets.push(x));const sk=new Set(S.snippets.map(s=>s.id));j.snippets.forEach(s=>!sk.has(s.id)&&S.snippets.push(s));S.cats=[...new Set(S.cats.concat(j.cats))]}
     for(const o of Object.values(j.oocs))await putO({...o,pubId:(S.oocs[o.id]||{}).pubId||''},true);fixLegacy();saveSettings();renderAll();renderSet();toast('불러왔어요');return}
   saveSettings();renderAll();renderSet()});
 
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#aqOv').hidden){askText.cancel&&askText.cancel();return}if(!$('#cOv').hidden){ask.cancel&&ask.cancel();return}if(!$('#hOv').hidden){$('#hOv').hidden=true;return}if(!$('#edOv').hidden)closeEd();else if(!$('#dOv').hidden)closeD();else if(!$('#pdOv').hidden)$('#pdOv').hidden=true;else if(!$('#qdOv').hidden)$('#qdOv').hidden=true;else if(!$('#saOv').hidden)$('#saOv').hidden=true;else if(!$('#stOv').hidden)closeSt();else if(!$('#setOv').hidden){$('#setOv').hidden=true;renderAll()}else if(SEL){SEL=null;renderAll()}});
-document.querySelectorAll('.ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target!==ov)return;if(ov.id==='aqOv'){askText.cancel&&askText.cancel();return}if(ov.id==='cOv'){ask.cancel&&ask.cancel();return}if(ov.id==='dOv')closeD();else{ov.hidden=true;editing=null;renderAll()}}));
+/* 맨 위 창 하나 닫기. Esc, 뒤로 가기, 창 바깥을 누를 때 모두 이 함수로 닫아요. */
+const OVZ=['aqOv','cOv','hOv','wdOv','pftOv','qtOv','ptOv','edOv','pfOv','qOv','dOv','pdOv','qdOv','saOv','stOv','setOv'];
+function closeOv(id){if(id==='aqOv')askText.cancel&&askText.cancel();else if(id==='cOv')ask.cancel&&ask.cancel();else if(id==='dOv')closeD();else if(id==='stOv')closeSt();else if(EDO[id]!==undefined)leaveEd(id);else{$('#'+id).hidden=true;if(id==='setOv')renderAll()}}
+function topOv(){return OVZ.find(k=>!$('#'+k).hidden)||[...document.querySelectorAll('.ov:not([hidden])')].map(e=>e.id)[0]||''}
+function closeTop(){if(!$('#feMenu').hidden){feClose();return true}const k=topOv();if(k){closeOv(k);return true}if(SEL){SEL=null;renderAll();return true}return false}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTop()});
+document.querySelectorAll('.ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov&&!ov.hidden)closeOv(ov.id)}));
+/* 편집 창은 고친 게 있으면 물어보고 닫아요 */
+const EDO={edOv:'',pfOv:'',qOv:''};
+function edSig(id){const o=$('#'+id);return JSON.stringify([[...o.querySelectorAll('input,textarea,select')].map(x=>x.type==='checkbox'?x.checked:x.value).filter(x=>x!==''&&x!==false),id==='edOv'?[eTags,eVisVal]:id==='qOv'?qTags:0])}
+function edDirty(id){return !$('#'+id).hidden&&edSig(id)!==EDO[id]}
+async function leaveEd(id){if(edDirty(id)&&!await ask('저장하지 않은 내용이 있어요. 닫을까요?','저장 안 하고 닫기','계속 쓰기'))return;if(id==='edOv')closeEd();else $('#'+id).hidden=true;renderAll()}
+Object.keys(EDO).forEach(id=>new MutationObserver(()=>{if(!$('#'+id).hidden)EDO[id]=edSig(id)}).observe($('#'+id),{attributes:true,attributeFilter:['hidden']}));
+addEventListener('beforeunload',e=>{if(Object.keys(EDO).some(edDirty)){e.preventDefault();e.returnValue=''}});
+/* 뒤로 가기: 창이 열려 있으면 앱을 나가지 않고 창만 닫아요 */
+{let going=false;const on=()=>!!(history.state&&history.state.ov),lay=()=>!!topOv()||!$('#feMenu').hidden||!!SEL;
+const sync=()=>{if(going)return;if(lay()){if(!on())history.pushState({ov:1},'')}else if(on()){going=true;history.back()}};
+window.ovSync=sync;
+addEventListener('popstate',()=>{if(going){going=false;sync();return}if(!on()&&lay()){closeTop();setTimeout(sync,0)}else if(on()&&!lay())history.replaceState(null,'')});
+const mo=new MutationObserver(sync);document.querySelectorAll('.ov,#feMenu').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['hidden']}));if(on()&&!lay())history.replaceState(null,'')}
 function askText(msg,val){return new Promise(res=>{const ov=$('#aqOv'),inp=$('#aqIn'),m=String(msg),ex=m.match(/\(예: ([^)]*)\)/);$('#aqMsg').textContent=m.replace(/\s*\(예: [^)]*\)/,'');inp.value=val||'';inp.placeholder=ex?'예: '+ex[1]:'';ov.hidden=false;setTimeout(()=>{inp.focus();inp.select()},30);
   const done=v=>{ov.hidden=true;$('#aqYes').onclick=$('#aqNo').onclick=inp.onkeydown=null;askText.cancel=null;res(v)};$('#aqYes').onclick=()=>done(inp.value);$('#aqNo').onclick=()=>done(null);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();done(inp.value)}};askText.cancel=()=>done(null)})}
-function ask(msg,yes){return new Promise(res=>{$('#cMsg').textContent=msg;$('#cYes').textContent=yes||'삭제';$('#cOv').hidden=false;$('#cNo').focus();const done=v=>{$('#cOv').hidden=true;$('#cYes').onclick=$('#cNo').onclick=null;ask.cancel=null;res(v)};$('#cYes').onclick=()=>done(true);$('#cNo').onclick=()=>done(false);ask.cancel=()=>done(false)})}
+function ask(msg,yes,no){return new Promise(res=>{$('#cNo').textContent=no||'취소';$('#cMsg').textContent=msg;$('#cYes').textContent=yes||'삭제';$('#cOv').hidden=false;$('#cNo').focus();const done=v=>{$('#cOv').hidden=true;$('#cYes').onclick=$('#cNo').onclick=null;ask.cancel=null;res(v)};$('#cYes').onclick=()=>done(true);$('#cNo').onclick=()=>done(false);ask.cancel=()=>done(false)})}
 
 /* ---------- 로그인 ---------- */
 function renderAuth(quiet){$('#authBtn').hidden=!FB||!!CUR;const a=$('#acctBtn');a.hidden=true;
