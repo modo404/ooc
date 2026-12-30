@@ -97,7 +97,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .li .ltags{font-size:11px;color:var(--mute);max-width:28%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .li .acts{margin:0}.li .pin{margin:0}
 @media(max-width:600px){.li .ltags{display:none}}
-.lkf form{display:flex;gap:6px}.lkf .i{flex:1;min-width:0;margin:0;height:40px}.lkf .b{height:40px;padding:0 16px;flex:none}.lkw{font-size:calc(13px - var(--f1));color:var(--mute);margin:0 0 12px}.lkm{font-size:calc(13px - var(--f1));color:var(--mute);margin:10px 0 0}.lkm.bad{color:#c33}
+.lkf form{display:flex;gap:6px}.lkf .i{flex:1;min-width:0;margin:0;height:40px}.lkf .b{height:40px;padding:0 16px;flex:none}.lkm{font-size:calc(13px - var(--f1));color:var(--mute);margin:10px 0 0}.lkm.bad{color:#c33}
 main{padding:14px 0 40px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;align-items:start}
 .card{position:relative;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
@@ -271,7 +271,7 @@ b.nt{font-weight:400;color:var(--mute)}
 .epart textarea.i{min-height:96px;margin-top:0}
 #eParts>.b{margin-top:8px}
 #edOv .ebx[hidden]{display:none}
-#dPrevSec[hidden]{display:none}
+
 
 .aback{display:inline-flex;align-items:center;gap:4px;font-size:calc(13px - var(--f1));color:var(--mute);padding:14px 0 0}
 .x.mv{width:32px;padding:0;font-size:calc(14px - var(--f1))}.x.mv:disabled{opacity:.3}
@@ -285,8 +285,8 @@ b.nt{font-weight:400;color:var(--mute)}
 .ewarn[hidden],.wpre[hidden],#eWarnRow[hidden],#eWarnAdd[hidden]{display:none!important}
 .wfr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px 5px 12px;font-size:calc(13px - var(--f1))}.wfs{display:flex;background:var(--soft);border-radius:7px;padding:2px;flex:none}#feMenu .wfs button{width:auto;padding:4px 9px;font-size:12px;border-radius:5px;color:var(--mute)}#feMenu .wfs button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}#feMenu .wfreset{justify-content:center;color:var(--mute);font-size:12px}
 .wpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wpre .ecat{height:28px;font-size:12px}
-.wgate{margin:14px 0 4px}.wg2{background:var(--soft);border-radius:10px;padding:18px 16px;text-align:center}.wg2h{display:flex;align-items:center;justify-content:center;gap:6px;font-size:calc(13px - var(--f1));font-weight:600}.wg2 p{margin:6px 0 14px;font-size:calc(13px - var(--f1));color:var(--mute);line-height:1.55}.wg2 .b{height:34px;padding:0 16px}.wpill{color:#b25a00!important;background:#fff6e8;border-radius:10px;padding:0 8px;font-size:11px;line-height:18px}.wgt{display:flex;gap:10px;align-items:flex-start;background:#fff6e8;border:1px solid #f0d5a8;border-radius:10px;padding:10px 12px;color:#5a3a00}.wgt b{font-size:calc(13px - var(--f1));display:block}.wgt p{margin:2px 0 0;font-size:calc(13px - var(--f1));line-height:1.5;color:#5a3a00}.wgate .b{margin-top:10px;width:100%}.gated{display:none!important}
-.hint,.fhint,.lkm,.wg2 p,.empty p{text-wrap:pretty}
+.wgate{margin:14px 0 4px}.wpill{color:#b25a00!important;background:#fff6e8;border-radius:10px;padding:0 8px;font-size:11px;line-height:18px}.wgt{display:flex;gap:10px;align-items:flex-start;background:#fff6e8;border:1px solid #f0d5a8;border-radius:10px;padding:10px 12px;color:#5a3a00}.wgt b{font-size:calc(13px - var(--f1));display:block}.wgt p{margin:2px 0 0;font-size:calc(13px - var(--f1));line-height:1.5;color:#5a3a00}.wgate .b{margin-top:10px;width:100%}.gated{display:none!important}
+.hint,.fhint,.lkm,.empty p{text-wrap:pretty}
 .lockb{color:var(--mute);font-size:calc(13px - var(--f1))}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.shead h2{margin:0!important;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.shead .csel{height:30px;max-width:150px}
 .metab{display:flex;gap:8px;align-items:flex-start;margin:14px 0 8px}.metab>span{display:contents}.metab .csel{flex:none;margin-top:0}.mtag{flex:1;min-height:32px;margin-top:0;padding:2px 6px;background:none}.mtag input{flex:1;min-width:6em;border:0;background:none;font-size:calc(13px - var(--f1))!important;height:26px!important;outline:0;color:var(--ink)}.metab+.tsug{margin:-2px 0 8px}
@@ -518,6 +518,12 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 #bk[hidden]{display:none}#setBody .chip.c{background:none}#setBody .chip.c[aria-pressed=true]{background:var(--hl)}#setBody .hint b{white-space:nowrap}
 /* main 밖으로 나간 목록이 화면 폭을 늘리면 아래 메뉴가 튀어요 */
 @media(max-width:899px){body{touch-action:pan-y pinch-zoom}main{overflow-x:clip}}
+/* OOC 열린 창 */
+#dMeta{flex-wrap:nowrap;gap:5px;min-height:20px;margin:0;padding-right:118px}#dMeta i{font-style:normal}#dMeta i,#dMeta i+span{flex:none}#dMeta .who{min-width:0;max-width:100%;padding:0;border:0;background:none;font-size:13px}#dMeta .who .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dMeta .av{flex:none}#dMeta .who>:last-child:not(.wn){color:var(--mute)}
+#dT{margin-bottom:0}#dW2{margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--mute)}#dW2 .gl{display:inline-flex;align-items:flex-start;gap:5px;white-space:normal}#dW2 .gl>span{min-width:0;overflow-wrap:anywhere;white-space:normal}#dW2 svg{flex:none;margin-top:3px}#dNote{margin:10px 0 0}#dRoles .rchips{margin-top:14px}#dRoles:empty+.wgate+.prev{margin-top:14px}#dPrev{margin-top:12px}
+#dTags{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:10px;font-size:12px;color:var(--mute)}:is(#dW2,#dTags)[hidden]{display:none}
+#dWarn{margin:18px 0 4px}#dWarnOk{width:100%;height:44px;border-color:transparent;background:var(--hl);font-size:14px;font-weight:600}
+#dFoot .b{height:40px;padding:0 16px;font-size:14px}#dFoot :is([data-d=del],[data-d=slink],[data-d=edit]){border-color:transparent;background:none;padding:0 10px}#dFoot [data-d=del]{margin-left:-10px}#dFoot .pri{padding:0 20px}#dFoot:empty{display:none}
 </style>
 </head>
 <body>
@@ -533,11 +539,12 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 <div class="ov" id="dOv" hidden><div class="sheet" role="dialog" aria-labelledby="dT"><div class="xbar"><button type="button" class="xcl" id="dSetB" aria-label="세트에 넣기" title="세트에 넣기" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v7"/></svg></button><button type="button" class="xcl" id="dShare" aria-label="공유" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3"/><path d="M3.5 8.5v4.5h9V8.5"/></svg></button><button type="button" class="xcl" data-xcl aria-label="닫기">×</button></div>
   <div class="meta" id="dMeta"></div>
   <h2 id="dT" style="margin-top:4px"></h2>
+  <p id="dW2" hidden></p>
   <div class="dnote" id="dNote" hidden></div>
   <div id="dRoles"></div>
   <div class="wgate" id="dWarn" hidden></div>
-  <div class="sec" id="dPrevSec">미리보기</div>
   <div class="prev" id="dPrev"></div>
+  <div id="dTags" hidden></div>
   <div class="foot" id="dFoot"></div>
 </div></div>
 
@@ -624,7 +631,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.2.0';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.3.0';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -1059,11 +1066,19 @@ async function snapLink(o){const url=location.origin+location.pathname+'#s='+awa
    기다리는 사이 창을 닫거나 다른 걸 열면(LKW가 바뀌면) 늦게 온 답은 버려요 */
 let LKW=null;
 const lkHash=pid=>{try{return sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_){return''}};
-function renderLock(){if(!LKW)return;const o=LKW.it,w=whoOf(o),old=$('#pwIn'),foc=old&&document.activeElement===old;
-  $('#dMeta').innerHTML=o.title?`<span class="who"><span class="av">${o.anon?'?':esc(w.slice(0,1))}</span>${esc(w)}</span>`+o.tags.map(t=>`<span>#${esc(t)}</span>`).join(''):'';
+/* 열린 창의 머리: 윗줄(남의 것은 작성자, 내 것은 카테고리·공개 상태) → 제목 → 주의. 태그는 본문 아래(카드와 같은 순서).
+   윗줄은 오른쪽 아이콘 자리를 비워 두고 한 줄로만 써요 */
+function dHead(o,tags){const w=o._pub?(o.gone?((SAVED[o.id]||{}).who||''):whoOf(o)):'',go=o._pub&&!o.anon&&!o.gone&&o.owner&&V!=='author',av=`<span class="av">${o.anon?'?':esc(w.slice(0,1))}</span><span class="wn">${esc(w)}</span>`;
+  $('#dMeta').innerHTML=o._pub?(go?`<button type="button" class="who" data-d="au" aria-label="${esc(w)}, 작성자 서랍 보기">${av}<span aria-hidden="true">›</span></button>`:`<span class="who">${av}</span>`)
+    :[o.cat,o.vis!=='private'?(o.vis==='all'?'전체 공개':'링크 공개'):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<i>·</i>');
+  $('#dW2').hidden=!o.warn;$('#dW2').innerHTML=o.warn?wHtml(o):'';
+  $('#dTags').hidden=!tags||!o.tags.length;$('#dTags').innerHTML=o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}
+$('#dMeta').addEventListener('click',e=>{if(!e.target.closest('[data-d=au]'))return;const o=LKW?LKW.it:getItem(viewing);if(o)openAuthor(o.owner)});
+function renderLock(){if(!LKW)return;const o=LKW.it,old=$('#pwIn'),foc=old&&document.activeElement===old;
+  dHead(o,false);if(!o.title)$('#dMeta').innerHTML='';
   $('#dT').hidden=false;$('#dT').innerHTML=(o.title?tokHtml(o,o.title):'비밀번호가 걸린 OOC')+tIcons({...o,locked:true});
-  ['dNote','dRoles','dPrevSec','dPrev'].forEach(k=>$('#'+k).classList.add('gated'));$('#dFoot').innerHTML='';$('#dSetB').style.display='none';$('#dShare').style.display='';
-  $('#dWarn').hidden=false;$('#dWarn').innerHTML=LKW.wait?'<p class="lkm">불러오는 중…</p>':`<div class="lkf">${o.warn?`<p class="lkw">${wHtml(o)}</p>`:''}<form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri"${LKW.busy?' disabled':''}>${LKW.busy?'확인 중…':'열기'}</button></form>${LKW.bad||LKW.net?`<p class="lkm bad" role="alert">${LKW.net?'연결이 불안해요. 다시 눌러 주세요.':'비밀번호가 맞지 않거나 OOC가 내려갔어요.'}</p>`:''}${o.hint?`<p class="lkh">${hintHtml(o.hint)}</p>`:''}</div>`;
+  ['dNote','dRoles','dPrev'].forEach(k=>$('#'+k).classList.add('gated'));$('#dFoot').innerHTML='';$('#dSetB').style.display='none';$('#dShare').style.display='';
+  $('#dWarn').hidden=false;$('#dWarn').innerHTML=LKW.wait?'<p class="lkm">불러오는 중…</p>':`<div class="lkf"><form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri"${LKW.busy?' disabled':''}>${LKW.busy?'확인 중…':'열기'}</button></form>${LKW.bad||LKW.net?`<p class="lkm bad" role="alert">${LKW.net?'연결이 불안해요. 다시 눌러 주세요.':'비밀번호가 맞지 않거나 OOC가 내려갔어요.'}</p>`:''}${o.hint?`<p class="lkh">${hintHtml(o.hint)}</p>`:''}</div>`;
   const inp=$('#pwIn');if(inp){inp.value=LKW.typed;if(foc||LKW.foc||(old==null&&matchMedia('(hover:hover)').matches))inp.focus();LKW.foc=false}}
 async function openLock(pid,it,fresh){clearTimeout(roleTimer);roleTimer=null;stAside();viewing=null;const h=lkHash(pid),me=LKW={pid,it,typed:'',wait:!!h},cur=()=>LKW===me;
   if(V!=='one')DSRC='pub';$('#dOv').hidden=false;$('#dWarn').innerHTML='';renderLock();
@@ -1459,26 +1474,23 @@ let roleTimer=null;
 function openD(id){const it=getItem(id);if(it&&it.locked)return openLock(it.pid,it);LKW=null;stAside();viewing=id;renderD();$('#dOv').hidden=false;if(it&&it._pub&&!it.gone&&!it.snap&&FB&&typeof fdb!=='undefined'&&fdb)fdb.doc('pub/'+it.id).get().then(sn=>{if(!sn.exists)return;const n=normPub(it.id,sn.data());for(const k of ['title','body','parts','mode','vswap','tags','note','warn','cat','updated','touched','saves','_raw'])if(k in n)it[k]=n[k];if(viewing===it.id)renderD();renderList()}).catch(()=>{})}
 function closeD(){clearTimeout(roleTimer);if(roleTimer){roleTimer=null;const o=S.oocs[viewing];o&&putO(o)}$('#dOv').hidden=true;viewing=LKW=null;renderAll()}
 function renderD(){const o=getItem(viewing);if(!o)return closeD();const sl=slots(o);
-  if(o._pub){const w=o.gone?((SAVED[o.id]||{}).who||''):whoOf(o);$('#dMeta').innerHTML=`<span class="who"><span class="av">${o.anon?'?':esc(w.slice(0,1))}</span>${esc(w)}</span>`+o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}
-  else $('#dMeta').innerHTML=[o.cat,...o.tags.map(t=>'#'+t)].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')+(o.vis!=='private'?`<span class="pubt">${o.vis==='all'?'전체 공개':'링크 공개'}</span>`:'');
+  const gate=!!(o._pub&&o.warn&&!WACK.has(o.id));dHead(o,!gate);
   $('#dT').innerHTML=tokHtml(o,o.title||'');$('#dT').hidden=!o.title;
   $('#dNote').hidden=!o.note;$('#dNote').textContent=o.note||'';
   $('#dRoles').innerHTML=sl.length&&!o.gone?`<div class="rchips">${sl.map(n=>{const w=word(o,n);return `<button type="button" class="rchip${w?'':' miss'}" data-rn="${n}" aria-label="인물${n}: ${esc(w||'비어 있음')}, 바꾸기"><small>${n}</small><span>${esc(w||'비어 있음')}</span></button>`}).join('')}<span class="sp"></span>${sl.length>1?`<button type="button" class="b ic rswap" id="dSwap" aria-label="${sl.length===2?'맞바꾸기':'돌리기'}" title="${sl.length===2?'맞바꾸기':'돌리기'}">${IC_SWAP}</button>`:''}</div><div class="rpop" id="rPop" hidden></div>`:'';
-  const gate=!!(o._pub&&o.warn&&!WACK.has(o.id));$('#dWarn').hidden=!gate;$('#dWarn').innerHTML=gate?`<div class="wg2"><div class="wg2h"><span class="wic">⚠</span>주의 문구가 있는 OOC예요</div><p>${esc(o.warn)}</p><button type="button" class="b" id="dWarnOk">확인하고 보기</button></div>`:'';
-  if(o.warn&&!gate)$('#dMeta').insertAdjacentHTML('beforeend',`<span>${wHtml(o)}</span>`);
-  renderPrev();['dNote','dRoles','dPrevSec','dPrev'].forEach(k=>$('#'+k).classList.toggle('gated',gate));
+  $('#dWarn').hidden=!gate;$('#dWarn').innerHTML=gate?'<button type="button" class="b" id="dWarnOk">확인하고 보기</button>':'';
+  renderPrev();['dNote','dRoles','dPrev'].forEach(k=>$('#'+k).classList.toggle('gated',gate));
   let f='';
   if(!o._pub)f=`<button class="b dng" data-d="del">삭제</button><span class="gap"></span>${mode==='db'&&o.vis!=='private'&&o.pubBase?'':'<button class="b" data-d="slink">사본 링크</button>'}<button class="b" data-d="edit">편집</button><button class="b pri" data-d="copy">복사</button>`;
   else if(o.gone)f=`<span class="gap"></span><button class="b" data-d="save">저장 해제</button>`;
-  else{const on=!!SAVED[o.id];f=`${!o.anon&&V!=='author'?'<button class="lnk" data-d="au">작성자 서랍 보기</button>':''}<span class="gap"></span><button class="b${on?' on':''}" data-d="save">${BM(on,13)}${on?'저장됨':'저장'}</button>${V==='saved'||(V==='mine'&&on)||(!CUR&&o.snap)?'<button class="b" data-d="imp">가져오기</button>':''}<button class="b pri" data-d="copy">복사</button>`}
+  else{const on=!!SAVED[o.id];f=`<span class="gap"></span><button class="b${on?' on':''}" data-d="save">${BM(on,13)}${on?'저장됨':'저장'}</button>${V==='saved'||(V==='mine'&&on)||(!CUR&&o.snap)?'<button class="b" data-d="imp">가져오기</button>':''}<button class="b pri" data-d="copy">복사</button>`}
   if(PARTS(o)&&o.mode==='ser')f=f.replace('<button class="b pri" data-d="copy">복사</button>','');
-  $('#dFoot').innerHTML=gate?'<span class="gap"></span>':f;$('#dShare').style.display=(o._pub&&!o.gone&&!o.snap)||(!o._pub&&mode==='db'&&o.vis!=='private'&&o.pubBase)?'':'none';$('#dSetB').style.display=!o.gone&&!o.snap&&!o.locked?'':'none'}
+  $('#dFoot').innerHTML=gate?'':f;$('#dShare').style.display=(o._pub&&!o.gone&&!o.snap)||(!o._pub&&mode==='db'&&o.vis!=='private'&&o.pubBase)?'':'none';$('#dSetB').style.display=!o.gone&&!o.snap&&!o.locked?'':'none'}
 var WACK=new Set();try{JSON.parse(sessionStorage.getItem('ooc-wack')||'[]').forEach(x=>WACK.add(x))}catch(_){}
 function wAck(id){WACK.add(id);try{sessionStorage.setItem('ooc-wack',JSON.stringify([...WACK].slice(-200)))}catch(_){}}
 $('#dOv').addEventListener('click',e=>{if(e.target.id==='dWarnOk'){wAck(viewing);renderD();renderList()}});
 function renderPrev(){const o=getItem(viewing);if(!o)return;const w=S.wrap,el=$('#dPrev'),p=PARTS(o);
   const wrapH=b=>b?(w.pre?`<span class="wrapm">${esc(w.pre)}</span>`:'')+b+(w.post?`<span class="wrapm">${esc(w.post)}</span>`:''):'<span style="color:var(--mute)">본문이 비어 있어요</span>';
-  $('#dPrevSec').hidden=!!p&&!o.gone;
   if(o.gone){el.className='prev';el.innerHTML='<span style="color:var(--mute)">작성자가 내린 OOC예요.</span>';return}
   if(!p){el.className='prev';el.innerHTML=wrapH(tokHtml(o,o.body));return}
   el.className='multi';
@@ -1518,7 +1530,7 @@ $('#dRoles').addEventListener('input',e=>{if(e.target.id==='rIn'){const n=+e.tar
 $('#dRoles').addEventListener('keydown',e=>{if(e.target.id==='rIn'&&e.key==='Enter'){e.preventDefault();closeRPop();renderD()}});
 document.addEventListener('pointerdown',e=>{const p=$('#rPop');if(p&&!p.hidden&&!e.target.closest('#rPop')&&!e.target.closest('.rchip'))closeRPop()});
 $('#dFoot').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;const o=getItem(viewing);if(!o)return;const a=b.dataset.d;
-  if(a==='copy')return copyO(o);if(a==='slink')return snapLink(o);if(a==='plink'){const ok=await copyText(oocUrl(o.pubBase));return toast(ok?(o.pwh?'링크를 복사했어요 · 비밀번호가 걸려 있어요':'링크를 복사했어요'):'복사가 막혔어요')}if(a==='save')return toggleSave(o);if(a==='imp')return importO(o);if(a==='au')return openAuthor(o.owner);
+  if(a==='copy')return copyO(o);if(a==='slink')return snapLink(o);if(a==='plink'){const ok=await copyText(oocUrl(o.pubBase));return toast(ok?(o.pwh?'링크를 복사했어요 · 비밀번호가 걸려 있어요':'링크를 복사했어요'):'복사가 막혔어요')}if(a==='save')return toggleSave(o);if(a==='imp')return importO(o);
   if(a==='edit'){const id=viewing;closeD();return openEd(id)}
   if(a==='dup'){closeD();const n=await dupO(o);return openD(n.id)}
   if(a==='del'){if(!await ask(o.title?`‘${o.title}’을(를) 삭제할까요?`:'이 OOC를 삭제할까요?'))return;const keep={...o,pubId:'',pubBase:''};clearTimeout(roleTimer);roleTimer=null;$('#dOv').hidden=true;viewing=null;await delO(o.id);toast('삭제했어요','되돌리기',()=>putO(keep))}});
