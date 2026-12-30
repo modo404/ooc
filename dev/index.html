@@ -467,8 +467,7 @@ main{padding:0 0 60px}body.vone main{padding-top:28px}body.vone .bar{display:non
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}body.selecting main{padding-bottom:calc(212px + env(safe-area-inset-bottom))}
 #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:center}
 #bnav button{flex:1 1 0;max-width:120px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.3;color:var(--mute);touch-action:manipulation;user-select:none;-webkit-user-select:none}#bnav button[hidden]{display:none}#bnav button[aria-pressed=true]{color:var(--ink);font-weight:600}#bnav [aria-pressed=true]:not([data-nv=prompt]) svg>:first-child{fill:currentColor}#bnav [aria-pressed=true]:not([data-nv=prompt]) svg>:not(:first-child){stroke:var(--bg)}#bnav [data-nv=prompt][aria-pressed=true] svg{stroke-width:2.3}
-/* + 는 메뉴 줄 가운데, 다른 메뉴와 같은 높이. 위로 솟으면 메뉴가 둘로 갈라져 보여요 */
-#bnav .bnew{flex:0 0 48px;margin:0 10px;border-radius:50%;background:var(--ink);color:var(--bg)}#bnav .bnew:active{opacity:.8}
+#bnav .bnew{flex:0 0 64px;height:64px;margin:-24px 6px 0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 5px var(--bg)}#bnav .bnew:active{opacity:.8}
 body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(safe-area-inset-bottom))}
 
 }
