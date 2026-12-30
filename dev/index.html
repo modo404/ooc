@@ -520,6 +520,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 @media(max-width:899px){#setOv{z-index:10;background:var(--bg);align-items:stretch}#setOv .sheet{max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none;padding:22px 24px calc(112px + env(safe-area-inset-bottom))}#setOv h2{font-size:22px;margin:0 0 4px}#setClose{display:none}#setOv.home #setM,#setOv:not(.home) #setNav{display:none}}
 @media(min-width:900px){#setOv .sheet{max-width:820px;height:min(720px,88vh);padding:0;display:grid;grid-template-columns:232px 1fr;overflow:hidden;position:relative}#setNav{padding:24px 14px 18px;border-right:1px solid var(--line);overflow:auto}#setNav h2{padding:0 10px;margin:0}#setNav .sg,#setNav .aver{padding:0 10px}#setNav .sr{min-height:36px;border:0;border-radius:8px;padding:0 10px;font-size:14px}#setNav .sr span,#setNav .sr svg{display:none}#setNav .sr:hover{background:var(--soft)}#setNav .sr[aria-current]{background:var(--hl);font-weight:600}#setM{padding:24px 32px 32px;overflow:auto;overscroll-behavior:contain}#setT{margin:0 0 6px}#setClose{position:absolute;top:16px;right:16px;margin:0}}
 #bk[hidden]{display:none}#setBody .chip.c{background:none}#setBody .chip.c[aria-pressed=true]{background:var(--hl)}#setBody .hint b{white-space:nowrap}
+@media(max-width:899px){body{touch-action:pan-y pinch-zoom}}
 </style>
 </head>
 <body>
@@ -929,7 +930,7 @@ $('#sort').addEventListener('change',e=>{P.sort=e.target.value;saveP();renderLis
 
 /* ---------- 화면 전환 ---------- */
 function clearHash(){if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
-function setView(v){if(v!=='mine')SEL=null;RET=null;V=v;newsHide();if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat=F.tag=F.au=F.vis=F.pw='';F.pin=false;viewing=null;if(v==='prof'||v==='prompt'){P.dk=v;saveP()}
+function setView(v){if(v!=='mine')SEL=null;RET=null;DRW={};V=v;newsHide();if(v==='prof'||v==='prompt')closeAllD&&closeAllD();F.cat=F.tag=F.au=F.vis=F.pw='';F.pin=false;viewing=null;if(v==='prof'||v==='prompt'){P.dk=v;saveP()}
   if(v==='mine'||v==='saved'||v==='sets'||v==='browse'||v==='prof'||v==='prompt')clearHash();if(v==='browse')loadBrowse();if(v==='saved')loadSaved();window.scrollTo(0,0);renderAll()}
 function route(){const h=location.hash;let m;SEL=null;if(LKW)$('#dOv').hidden=true,LKW=null;
   if((m=h.match(/^#u=([A-Za-z0-9]{6,64})$/))){V='author';F.cat='';loadAuthor(m[1])}
@@ -942,6 +943,24 @@ function route(){const h=location.hash;let m;SEL=null;if(LKW)$('#dOv').hidden=tr
   else if(V==='author'||V==='one')V='mine'
   renderAll()}
 addEventListener('hashchange',route);
+/* 내 서랍 ↔ 모두의 서랍. 넘어갔다 오면 보던 화면·필터·자리 그대로(검색어는 이어 가요). 다른 메뉴로 가면 잊어요 */
+var DRW={};const drw=()=>V==='browse'?'browse':'mine';
+function goDrawer(k){if(drw()===k)return;const a=drw(),w=F.q,keep={v:V,y:scrollY,F:{...F}},q=DRW[k];setView(q?q.v:k);DRW={[a]:keep};
+  if(q){const y=q.F.q===w?q.y:0,go=()=>{scrollTo(0,y)};Object.assign(F,q.F,{q:w});renderAll();go();requestAnimationFrame(()=>{go();requestAnimationFrame(()=>document.body.classList.remove('mhid'))})}}
+/* 휴대폰: 목록을 옆으로 밀어 서랍 바꾸기. 화면 가장자리(뒤로 가기 자리)와 옆으로 밀리는 줄에서는 안 해요 */
+{let T=null;const L=$('#list'),off=()=>{L.style.transition=L.style.transform=L.style.opacity=''},calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,
+  ease=()=>{L.style.transition='transform .2s ease-out,opacity .2s ease-out';L.style.transform='none';L.style.opacity='1';setTimeout(()=>{if(!T||!T.on)off()},220)},
+  xs=e=>{for(;e&&e!==document.body;e=e.parentElement)if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
+ addEventListener('touchstart',e=>{const t=e.touches[0],g=e.target;if(T&&T.on)ease();T=null;
+  if(e.touches.length>1||PC()||SEL||$('#plc').hidden||t.clientX<28||t.clientX>innerWidth-28||(window.visualViewport&&visualViewport.scale>1.01)||!g.closest||g.closest('header,.srch,#bnav,#cats,.ov,#feMenu,#tipb,#toast,input,textarea,select')||document.querySelector('.ov:not([hidden])')||!$('#feMenu').hidden||xs(g))return;
+  T={x:t.clientX,y:t.clientY,t:e.timeStamp,d:0,on:false}},{passive:true});
+ addEventListener('touchmove',e=>{if(!T)return;if(e.touches.length>1){if(T.on)ease();T=null;return}const t=e.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;
+  if(!T.on){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.5||(dx<0)!==(drw()==='mine')){T=null;return}T.on=true}
+  T.d=drw()==='mine'?Math.min(0,dx):Math.max(0,dx);if(calm())return;L.style.transition='none';L.style.transform=`translateX(${T.d*.6}px)`;L.style.opacity=1-Math.min(.6,Math.abs(T.d)/innerWidth)},{passive:true});
+ const end=e=>{const q=T;T=null;if(!q||!q.on)return;const d=Math.abs(q.d),v=d/Math.max(1,e.timeStamp-q.t);if(e.type==='touchcancel'||!(d>innerWidth*.25||(d>40&&v>.5))){T=null;ease();return}
+  const to=drw()==='mine'?'browse':'mine';off();goDrawer(to);if(scrollY>60)toast(to==='mine'?'내 서랍':'모두의 서랍');
+  if(!calm()){L.style.transition='none';L.style.transform=`translateX(${to==='browse'?48:-48}px)`;L.style.opacity='0';L.offsetWidth;ease()}};
+ addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',end,{passive:true})}
 /* 메뉴에서 화면 고르기. 이미 그 화면이면 맨 위로, 맨 위의 둘러보기면 새로 불러와요 */
 function goNav(v){if(v==='data')v=P.dk==='prompt'?'prompt':'prof';if(v!==V)return setView(v);if(scrollY>40){scrollTo({top:0,behavior:'smooth'});return}
   if(v==='browse'){loadBrowse(true);if(BPOP){BPOP=null;BPNO=false;renderList()}toast('모두의 서랍을 새로 불러왔어요')}}
@@ -1389,7 +1408,7 @@ var LOPEN=new Set();
 $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.id&&!SEL)openD(e.target.dataset.id)});
 ['#nv','#bnav','#plc'].forEach(k=>$(k).addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b)return;const v=b.dataset.nv;
   if(!$('#setOv').hidden&&v!=='set'){$('#setOv').hidden=true;if(v!=='new'&&v===V){renderAll();return}}
-  if(v==='top')scrollTo({top:0,behavior:'smooth'});else if(v==='new')newItem();else if(v==='login')login();else if(v==='help')openHelp();else if(v==='set')openSet();else goNav(v)}));
+  if(v==='top')scrollTo({top:0,behavior:'smooth'});else if(v==='new')newItem();else if(v==='login')login();else if(v==='help')openHelp();else if(v==='set')openSet();else if(k==='#plc'&&v!==drw())goDrawer(v);else goNav(v)}));
 ['#bsw','#cats'].forEach(q=>$(q).addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;SEL=null;if(k!=='ooc'&&k!=='set')return setView(k);F.tag='';if(V==='browse')BSUB=k;else SSUB=k;renderAll();toList()}));
 
 
@@ -1799,7 +1818,7 @@ function tourShow(i){tourI=Math.max(0,Math.min(i,TOUR.length-1));const T=TOUR[to
   let d=$('#tourDemo');if(last&&empty){if(!d){d=document.createElement('button');d.className='b';d.id='tourDemo';d.textContent='예시 넣어 보기';$('#tourNext').before(d)}d.hidden=false}else if(d)d.hidden=true}
 /* ---------- 새 기능 안내 말풍선: 새로 생긴 것만 처음 한 번씩 ---------- */
 const NEWS=[
-  {id:'n2612-plc',v:['mine','sets','saved','browse'],sel:'#plc [data-nv=browse],#nv .vtb [data-nv=browse]',t:'둘러보기가 「모두의 서랍」으로, 저장함이 「저장」으로 바뀌었어요.'}
+  {id:'n2612-plc',v:['mine','sets','saved','browse'],sel:'#plc [data-nv=browse],#nv .vtb [data-nv=browse]',t:'둘러보기가 「모두의 서랍」으로, 저장함이 「저장」으로 바뀌었어요.',tm:' 목록을 옆으로 밀어도 오갈 수 있어요.'}
 ];
 let NSEEN=null,NCUR=null,NT=0;const NKEY='ooc-news';
 function nSeen(){if(!NSEEN){try{NSEEN=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'))}catch(e){NSEEN=new Set()}}return NSEEN}
@@ -1813,7 +1832,7 @@ function newsCheck(){if(newsBusy()){newsHide();return}const Q=newsQueue();if(!Q.
 function newsHide(){NCUR=null;const b=$('#tipb'),r=$('#tring');if(b)b.hidden=true;if(r)r.hidden=true}
 function newsShow(total){let b=$('#tipb'),r=$('#tring');if(!b){b=document.createElement('div');b.id='tipb';b.className='tipb';b.setAttribute('role','dialog');b.setAttribute('aria-label','새 기능 안내');document.body.appendChild(b);r=document.createElement('div');r.id='tring';r.className='tring';document.body.appendChild(r);
     b.addEventListener('click',e=>{if(e.target.closest('.tq')){newsSeenAll();return}if(e.target.closest('.tn')&&NCUR){nSeen().add(NCUR.id);nSave();NCUR=null;newsCheck()}})}
-  b.innerHTML=`<b>새로 생겼어요</b>${esc(NCUR.t)}<div class="tf">${total>1?`<span>남은 안내 ${total}개</span>`:''}${total>1?'<button type="button" class="tq">그만 보기</button>':''}<button type="button" class="tn">${total>1?'다음':'알겠어요'}</button></div><i></i>`;b.hidden=false;r.hidden=false;newsPos()}
+  b.innerHTML=`<b>새로 생겼어요</b>${esc(NCUR.t+(!PC()&&NCUR.tm||''))}<div class="tf">${total>1?`<span>남은 안내 ${total}개</span>`:''}${total>1?'<button type="button" class="tq">그만 보기</button>':''}<button type="button" class="tn">${total>1?'다음':'알겠어요'}</button></div><i></i>`;b.hidden=false;r.hidden=false;newsPos()}
 function newsPos(){const b=$('#tipb'),r=$('#tring');if(!NCUR||!b||b.hidden)return;const e=nEl(NCUR);if(!e){newsHide();newsLater();return}const t=e.getBoundingClientRect();
   Object.assign(r.style,{left:t.left-3+'px',top:t.top-3+'px',width:t.width+6+'px',height:t.height+6+'px',borderRadius:getComputedStyle(e).borderRadius==='50%'?'50%':'10px'});
   const bw=b.offsetWidth,bh=b.offsetHeight,up=t.top+t.height/2>innerHeight/2;const x=Math.min(Math.max(12,t.left+t.width/2-bw/2),innerWidth-bw-12),y=up?t.top-bh-14:t.bottom+14;b.style.left=x+'px';b.style.top=y+'px';
