@@ -453,7 +453,7 @@ main{padding:0 0 60px}body.vone main{padding-top:28px}body.vone .bar{display:non
 /* 확대를 막지 않으니, 입력칸 글자가 16px보다 작으면 아이폰이 저절로 확대해요 */
 @supports(-webkit-touch-callout:none){:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select){font-size:16px!important}}
 /* 맨 윗줄(#plc)은 어느 서랍인지, 검색 아래 줄(.lhead)은 종류와 선택·보기 전환. 별·필터·정렬은 검색칸 안(placeTop) */
-#plc:not([hidden]){display:flex;flex:1 0 50%;gap:16px}#plc button{height:44px;font-size:calc(22px - var(--f2));color:var(--mute);white-space:nowrap}#plc button[aria-pressed=true]{color:var(--ink);font-weight:600}
+#plc:not([hidden]){display:flex;flex:1 0 50%;gap:16px}#plc button{height:44px;font-size:22px;color:var(--mute);white-space:nowrap}#plc button[aria-pressed=true]{color:var(--ink);font-weight:600}
 .lhead{height:40px;gap:0}.lhead #sort{display:none!important}body:is(.vpq,.vone) .lhead{display:none}
 .srch #pinOnly:not([hidden]){display:grid;place-items:center;flex:none;width:40px;height:44px;margin-right:-4px;padding:0;border:0;background:none;color:var(--ink)}#pinOnly span{display:none}#pinOnly svg{fill:none}#pinOnly[aria-pressed=true] svg{fill:currentColor}.chip em{display:none}#selBtn:not([hidden]){display:grid;place-items:center;flex:none;width:40px;height:44px;padding:0}#selBtn[aria-pressed=true]{background:var(--hl);border-radius:10px}
 #bsw:not([hidden]){display:flex;gap:18px;margin:0}#bsw button{height:40px;padding:0;font-size:calc(15px - var(--f1))}#bsw em{margin-left:4px;color:var(--mute)}#selBtn:not([hidden]){margin-left:auto;order:1}.lhead .vt{order:2}.lhead .sp{order:1}#selBtn:not([hidden])~.sp{display:none}
