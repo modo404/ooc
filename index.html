@@ -523,7 +523,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 #dT{margin-bottom:0}#dW2{margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--mute)}#dW2 .gl{display:inline-flex;align-items:flex-start;gap:5px;white-space:normal}#dW2 .gl>span{min-width:0;overflow-wrap:anywhere;white-space:normal}#dW2 svg{flex:none;margin-top:3px}#dNote{margin:10px 0 0}#dRoles .rchips{margin-top:14px}#dRoles:empty+.wgate+.prev{margin-top:14px}#dPrev{margin-top:12px}
 #dTags{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:10px;font-size:12px;color:var(--mute)}:is(#dW2,#dTags)[hidden]{display:none}
 #dWarn{margin:18px 0 4px}#dWarnOk{width:100%;height:44px;border-color:transparent;background:var(--hl);font-size:14px;font-weight:600}
-#dFoot .b{height:40px;padding:0 16px;font-size:14px}#dFoot :is([data-d=del],[data-d=slink],[data-d=edit]){border-color:transparent;background:none;padding:0 10px}#dFoot [data-d=del]{margin-left:-10px}#dFoot .pri{padding:0 20px}#dFoot:empty{display:none}
+#dFoot .b{height:40px;padding:0 16px;font-size:14px}#dFoot :is([data-d=del],[data-d=hide],[data-d=rep],[data-d=slink],[data-d=edit]){border-color:transparent;background:none;padding:0 10px}#dFoot :is([data-d=del],[data-d=hide],[data-d=rep]){margin-left:-10px}#dFoot [data-d=rep]{color:var(--mute)}#dFoot .pri{padding:0 20px}#dFoot:empty{display:none}.ahd{color:light-dark(#d33,#f07070)}.hidr{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.hidr>div{flex:1;min-width:0}.hidr :is(b,.hidt){display:block;max-width:100%;font-size:calc(15px - var(--f1));font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hidr .b{flex:none}.rptr{gap:8px}.rptr p{margin:6px 0 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ahs{flex:none;font-size:13px;color:var(--mute)}.amh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;font-size:14px;font-weight:600}.amh:first-child{margin-top:10px}.amh em{font-style:normal;font-weight:400;color:var(--mute);margin-left:3px}.amh .lnk{flex:none;font-weight:400;min-height:32px}.amk{display:block;font-size:12px;color:var(--mute);margin-top:14px}.amv{font-size:15px;margin-top:4px}.amt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;margin-top:10px}#hdB h2{margin:0 0 6px}#hdB .crw{display:flex;min-height:46px;border-bottom:1px solid var(--line);margin:0}#hdB textarea{width:100%;min-height:84px;margin-top:10px}#hdB .amk+textarea{min-height:230px;margin-top:6px}#hdB .f{display:block;margin-top:14px;font-size:12px;color:var(--mute)}#hdB .f .i{width:100%;margin-top:6px}.hdw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hdw .chip{height:32px;border-radius:16px;font-size:13px}.hdw .chip[aria-pressed=true]{background:var(--hl);color:var(--ink);font-weight:600}.hdc{display:flex;gap:10px;align-items:center;min-height:42px;font-size:14px}.hdc .selc{flex:none}.hdw+.hdc{margin-top:8px}#dHid{margin:5px 0 0;font-size:13px;line-height:1.5;color:light-dark(#d33,#f07070)}#dHid[hidden],#hdTx[hidden]{display:none}.hidr small{display:block;margin-top:3px;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -539,7 +539,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 <div class="ov" id="dOv" hidden><div class="sheet" role="dialog" aria-labelledby="dT"><div class="xbar"><button type="button" class="xcl" id="dSetB" aria-label="세트에 넣기" title="세트에 넣기" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v7"/></svg></button><button type="button" class="xcl" id="dShare" aria-label="공유" style="display:none"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3"/><path d="M3.5 8.5v4.5h9V8.5"/></svg></button><button type="button" class="xcl" data-xcl aria-label="닫기">×</button></div>
   <div class="meta" id="dMeta"></div>
   <h2 id="dT" style="margin-top:4px"></h2>
-  <p id="dW2" hidden></p>
+  <p id="dHid" hidden></p><p id="dW2" hidden></p>
   <div class="dnote" id="dNote" hidden></div>
   <div id="dRoles"></div>
   <div class="wgate" id="dWarn" hidden></div>
@@ -619,6 +619,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 <label class="f" style="margin-top:14px">확인을 위해 <b>탈퇴</b>라고 적어 주세요<input class="i" id="wdIn" autocomplete="off" placeholder="탈퇴"></label>
 <p class="hint" id="wdSt" style="margin:8px 0 0" hidden></p>
 <div class="foot"><button class="b" type="button" data-xcl>취소</button><button class="b wdgo" id="wdGo" type="button" disabled>탈퇴하기</button></div></div></div>
+<div class="ov" id="hdOv" hidden><div class="sheet" role="dialog" aria-labelledby="hdT" id="hdB"></div></div>
 <div class="ov" id="aqOv" hidden><div class="sheet sm" role="dialog" aria-labelledby="aqMsg"><p id="aqMsg" class="tmsg"></p><input class="i" id="aqIn" autocomplete="off" aria-labelledby="aqMsg"><div class="foot"><button class="b" id="aqNo" type="button">취소</button><button class="b pri" id="aqYes" type="button">확인</button></div></div></div>
 <div class="ov" id="cOv" hidden><div class="sheet sm" role="alertdialog" aria-labelledby="cMsg"><p id="cMsg" style="margin:4px 0 0"></p><div class="foot"><button class="b" id="cNo">취소</button><button class="b del" id="cYes">삭제</button></div></div></div>
 
@@ -631,7 +632,7 @@ body.selecting #selBtn:not([hidden]){height:36px}.selbar{bottom:calc(98px + env(
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const APPV='1.3.0';/* 앱 버전: tools/bump.py 가 올려요 */
+const APPV='1.4.0';/* 앱 버전: tools/bump.py 가 올려요 */
 const LK='ooc-drawer-v1';
 const TOK=/(?<!\{)\{인물(\d{1,2})\}(?!\})/g;
 const VIS=['private','link','all'];
@@ -655,7 +656,7 @@ function wfRender(){const n=(wfOn()?WFK.filter(([k])=>P.wf[k]).length:0)+(!PC()?
 const saveP=()=>{try{localStorage.setItem('ooc-prefs',JSON.stringify(P))}catch(e){}};
 const CFG=(typeof firebaseConfig!=='undefined'&&firebaseConfig&&firebaseConfig.apiKey)?firebaseConfig:null;
 let FB=null,fdb=null,CUR=null,UID=null,unsubs=[],migrated=false,profDone=false;
-const ADMIN=(typeof ADMIN_UID!=='undefined'&&ADMIN_UID)||'';const SELV=()=>V==='mine'||V==='browse'||V==='saved';let DEFS=null,defSel=null;const isAdm=()=>!!(ADMIN&&UID===ADMIN);
+const ADMIN=window.__ADM||(typeof ADMIN_UID!=='undefined'&&ADMIN_UID)||'';const SELV=()=>V==='mine'||V==='browse'||V==='saved';let DEFS=null,defSel=null;const isAdm=()=>!!(ADMIN&&UID===ADMIN);
 
 /* ---------- 데이터 ---------- */
 function norm(j){const o={sets:[],active:0,snippets:[],cats:[],pcats:[],qcats:[],qtags:['인물','상황','의상'],qmig:false,ptpls:null,pfields:null,pfmt:null,qwrap:{pre:'',post:''},oocs:{},nick:'',pub:{name:'',intro:''},wrap:{pre:'[OOC: ',post:']'},seeded:false};if(!j||typeof j!=='object')return o;
@@ -739,18 +740,18 @@ async function pubHeal(){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')
 async function pubCatMig(){const k='ooc-pubcat-'+UID;try{if(localStorage.getItem(k))return}catch(_){return}const L=Object.values(S.oocs).filter(o=>o.vis!=='private'&&o.pubId&&o.cat);for(const o of L){await syncPub(o)}if(L.length){profDone=true;writeProfile()}try{localStorage.setItem(k,'1')}catch(_){}}
 async function syncPub(o){if(o.kind==='set')return syncSetPub(o);BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
-  const lockAll=o.vis!=='private'&&!!o.pwh,reuse=!!o.pubT&&!o.pwh&&!!base&&o.vis!=='private',want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
+  const bk=!!base&&HIDS.has(base),hx=bk?{listed:false,hid:o.vis==='all',blk:true}:{},lockAll=o.vis!=='private'&&!!o.pwh,reuse=!!o.pubT&&!o.pwh&&!!base&&o.vis!=='private',want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
   try{if(old&&old!==want&&!want)await unpub(old);
     if(want){if(!profDone){profDone=true;writeProfile()}
-      const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:o.body,parts:PARTS(o)||[],bn:BN(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
+      const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:o.body,parts:PARTS(o)||[],bn:BN(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now(),...(o.pwh?{}:hx)};
       if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();if(!reuse)b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);if(old){b.delete(fdb.doc('pub/'+old));b.delete(fdb.doc('users/'+UID+'/owned/'+old))}await b.commit()}
-      else{d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
-    if(lockAll){const la=o.vis==='all',t={listed:la,locked:true,hint:o.hint||'',anon:!!o.anon,cat:la?o.cat||'':'',warn:o.warn||'',title:la?o.title:'',body:'',parts:[],mode:'',tags:la?o.tags:[],roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
+      else{if(bk&&!hx.hid)d.why=firebase.firestore.FieldValue.delete();d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
+    if(lockAll){const la=o.vis==='all',t={listed:la,locked:true,hint:o.hint||'',anon:!!o.anon,cat:la?o.cat||'':'',warn:o.warn||'',title:la?o.title:'',body:'',parts:[],mode:'',tags:la?o.tags:[],roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now(),...hx};
       if(!pubT||o.pubBase!==base){if(!o.anon)t.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+base),{at:Date.now()});b.set(fdb.doc('pub/'+base),t);await b.commit();pubT=true}
-      else{t.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+base).set(t,{merge:true})}}
+      else{if(bk&&!hx.hid)t.why=firebase.firestore.FieldValue.delete();t.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+base).set(t,{merge:true})}}
     else if(pubT){if(!reuse)await unpub(o.pubBase||base);pubT=false}
     {const cur=S.oocs[o.id];if(cur){const n={...cur,pubId:want,pubBase:base,pubT,pubAt:want?Date.now():0};S.oocs[o.id]=n;saveLocal();await oocCol.doc(o.id).set(n)}}
-  }catch(e){toast(e&&e.code==='permission-denied'?'공개하지 못했어요 — Firestore 규칙을 확인해 주세요':'공개하지 못했어요')}}
+  }catch(e){if(denied(e)&&o.pubBase&&!HIDS.has(o.pubBase)&&await fdb.doc('blk/'+o.pubBase).get().then(d=>d.exists).catch(()=>false)){hidSet(o.pubBase,true);renderAll();return syncPub(S.oocs[o.id]||o)}toast(e&&e.code==='permission-denied'?'공개하지 못했어요 — Firestore 규칙을 확인해 주세요':'공개하지 못했어요')}}
 /* 세트 공개: pub/{무작위 ID}에 kind:'set'으로 올라가요. 안에는 공개된 OOC의 주소와 제목만 담겨요. */
 const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+t.length.toString(36)};
 function setPubItems(o){const L=[];o.items.forEach(i=>{if(i.t==='p')L.push({id:i.id.split('--')[0],ti:(i.ti||'').slice(0,200),who:(i.who||'').slice(0,40)});else{const x=S.oocs[i.id];if(x&&(x.kind||'ooc')==='ooc'&&x.vis!=='private'&&x.pubBase)L.push({id:x.pubBase,ti:(x.title||'').slice(0,200),who:x.anon?'익명':(S.nick||'').slice(0,40)})}});return L}
@@ -869,7 +870,7 @@ function renderSide(items,cats,cc,nn){if(!PC())return;const el=$('#side'),y=el.s
 const pinBtn=on=>`<button class="zs pin" data-a="pin" aria-pressed="${on}" aria-label="즐겨찾기">${on?'★':'☆'}</button>`;
 function metaHtml(o){if(o._pub&&V==='author'&&!o.gone)return `${o.cat?`<span>${esc(o.cat)}</span>`:''}${pBadge(o)}<span class="sp"></span>`;if(o._pub){const w=o.gone?((SAVED[o.id]||{}).who||'알 수 없음'):whoOf(o);
     return `<span class="who">${o.anon||o.gone?`<span class="av">${o.anon?'?':esc(w.slice(0,1))}</span>${esc(w)}`:`<button class="who" data-a="au"><span class="av">${esc(w.slice(0,1))}</span>${esc(w)}</button>`}</span>${pBadge(o)}<span class="sp"></span>${o.gone?'<span>내려간 OOC</span>':(V==='saved'||V==='mine')&&SAVED[o.id]&&!SEL?`<span class="zp">${pinBtn(svPin(o))}</span>`:''}`}
-  const lt=[o.cat,pText(o)].filter(Boolean).join(' · '),seg=[];if(o.vis!=='private')seg.push(`<span class="zs">${visIc0(o)}${o.vis==='all'?'전체 공개':'링크 공개'}</span>`);if(mySv(o))seg.push(`<span class="zs msv" title="이 OOC를 저장한 사람 수 (나만 보여요)">${BM(true,11)}${mySv(o)}</span>`);if(!SEL)seg.push(pinBtn(!!o.pinned));
+  const lt=[o.cat,pText(o)].filter(Boolean).join(' · '),seg=[];if(o.vis!=='private')seg.push(`<span class="zs">${isHid(o)?'관리자 비공개':visIc0(o)+(o.vis==='all'?'전체 공개':'링크 공개')}</span>`);if(mySv(o))seg.push(`<span class="zs msv" title="이 OOC를 저장한 사람 수 (나만 보여요)">${BM(true,11)}${mySv(o)}</span>`);if(!SEL)seg.push(pinBtn(!!o.pinned));
   return `${lt?`<span>${esc(lt)}</span>`:''}<span class="sp"></span>${seg.length?`<span class="zp">${seg.join('')}</span>`:''}`}
 function pText(o){const p=PARTS(o);if(!p)return'';const B=BN(o);return o.mode==='ser'?(B?p.filter(x=>!x.b).length+Math.max(...B.map((_,k)=>p.filter(x=>x.b===k+1).length))+'편 · 갈래 '+B.length:p.length+'편'):'버전 '+p.length}
 const IC_ALL='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.9 2.6 4 2.6 6.2S9.8 12.3 8 14.2C6.2 12.3 5.4 10.2 5.4 8S6.2 3.7 8 1.8z"/></svg>',
@@ -888,7 +889,7 @@ function tIcons(o,all){return (o.locked?`<span class="tic" title="비밀번호" 
 /* 아직 못 여는 OOC의 본문 자리: 흐린 글 위에 이유를 얹어요. 열 수 있으면 빈 문자열. 흐린 글은 진짜 본문이 아니라 늘 같은 글이에요 */
 const GVT='여기에 본문이 들어 있어요. 열면 가려 둔 글이 그대로 보이고, 그때부터 바로 복사할 수 있어요. 짧은 글도 긴 글도 카드에서는 이렇게 두 줄만 흐리게 보여요.';
 function gateHtml(o){const w=wGate(o);return w||o.locked?`<span class="gv"><span class="gb" aria-hidden="true">${GVT}</span><span class="gc">${w?wHtml(o):''}${o.locked?`<span class="gl">${IC_LOCK}<span>비밀번호</span></span>`:''}</span></span>`:''}
-function visIc0(o){const t=(o.vis==='all'?'전체 공개':'링크 공개')+(o.pwh?' · 비밀번호':'');return `<span class="visic" title="${t}" aria-label="${t}">${o.vis==='all'?IC_ALL:IC_LINK}${o.pwh?IC_LOCK:''}</span>`}
+function visIc0(o){if(isHid(o))return '<span class="ahd">관리자 비공개</span>';const t=(o.vis==='all'?'전체 공개':'링크 공개')+(o.pwh?' · 비밀번호':'');return `<span class="visic" title="${t}" aria-label="${t}">${o.vis==='all'?IC_ALL:IC_LINK}${o.pwh?IC_LOCK:''}</span>`}
 function actsHtml(o){if(V==='mine'&&!o._pub)return SEL?'':`<button class="b" data-a="edit">편집</button><button class="b pri" data-a="copy">복사</button>`;
   if(o.gone)return `<button class="b" data-a="save">저장 해제</button>`;if(o.loading)return'';if(o.locked)return `<button class="b" data-a="open">열기</button>`;if(o._pub&&o.warn&&!WACK.has(o.id))return `<button class="b" data-a="open">열기</button>`;
   if(V==='saved'||V==='mine')return `<button class="b on" data-a="save" aria-label="저장 해제">${BM(true)}저장됨</button><button class="b" data-a="imp">가져오기</button><button class="b pri" data-a="copy">복사</button>`;
@@ -903,10 +904,17 @@ function emptyHtml(){const w=(b,t,x='')=>`<div class="empty" style="grid-column:
   if(V==='one'){if(!ONE||ONE.loading)return w('불러오는 중…','');if(ONE.need)return w('비밀번호가 걸린 OOC예요','','<button class="b pri" data-a="onePw">비밀번호 넣기</button>');
     return ONE.err?w('OOC를 불러오지 못했어요',ONE.err,'<button class="b pri" data-a="oneRetry">다시 시도</button>'):w('OOC를 찾을 수 없어요','없어졌거나 비공개로 바뀐 OOC예요.','<button class="b" data-a="onePw">비밀번호를 받았어요</button>')}return''}
 let MYSV={},MYSVT=0;
+/* 관리자가 비공개로 돌린 내 OOC의 공개 주소. 저장 수를 읽을 때 같이 알게 되고, 이 기기에 기억해 둬요 */
+let HIDS=new Set();try{HIDS=new Set(JSON.parse(localStorage.getItem('ooc-hids')||'[]'))}catch(_){}
+let HIDW={};try{HIDW=JSON.parse(localStorage.getItem('ooc-hidw')||'{}')||{}}catch(_){}
+function hidWhy(pid,w){if((HIDW[pid]||'')===w)return false;if(w)HIDW[pid]=w;else delete HIDW[pid];try{localStorage.setItem('ooc-hidw',JSON.stringify(HIDW))}catch(_){}return true}
+function hidSet(pid,on){if(HIDS.has(pid)===on)return false;on?HIDS.add(pid):HIDS.delete(pid);try{localStorage.setItem('ooc-hids',JSON.stringify([...HIDS]))}catch(_){}return true}
+/* 막힌 OOC는 전체 공개만 안 되고 링크 공개는 돼요 */
+const isHid=o=>!!(!o._pub&&o.vis==='all'&&o.pubBase&&HIDS.has(o.pubBase)),denied=e=>!!e&&e.code==='permission-denied',baseOf=o=>String(o.pid||o.id).split('--')[0];
 const mySv=o=>(o._pub||(o.kind||'ooc')!=='ooc'||!o.vis||o.vis==='private')?0:(MYSV[o.pubId]||0)+(o.pubBase&&o.pubBase!==o.pubId?(MYSV[o.pubBase]||0):0);
 async function loadMySaves(){if(!CUR||typeof fdb==='undefined'||!fdb||V!=='mine'||Date.now()-MYSVT<120000)return;MYSVT=Date.now();const ids=new Set();
   Object.values(S.oocs).forEach(o=>{if((o.kind||'ooc')==='ooc'&&o.vis&&o.vis!=='private'){if(o.pubId)ids.add(o.pubId);if(o.pubBase)ids.add(o.pubBase)}});if(!ids.size)return;
-  const r=await Promise.all([...ids].map(id=>fdb.doc('pub/'+id).get().then(d=>[id,d.exists?(+d.data().saves||0):0]).catch(()=>[id,MYSV[id]||0])));let ch=false;r.forEach(([id,n])=>{if(MYSV[id]!==n){MYSV[id]=n;ch=true}});if(ch&&V==='mine')renderList()}
+  const r=await Promise.all([...ids].map(id=>fdb.doc('pub/'+id).get().then(d=>[id,d.exists?(+d.data().saves||0):0,d.exists?!!(d.data().hid||d.data().blk):null,d.exists?String(d.data().why||''):'']).catch(()=>[id,MYSV[id]||0,null,''])));let ch=false,bk=false;let nh=0;r.forEach(([id,n,hid,why])=>{if(hid!==null&&!id.includes('--')){if(hidSet(id,hid)){ch=true;if(hid)nh++;else bk=true}if(hidWhy(id,why))ch=true}if(MYSV[id]!==n){MYSV[id]=n;ch=true}});if(ch&&V==='mine')renderList();if(bk)pubHeal();if(nh){await msgCheck();if($('#hdOv').hidden)toast(`관리자가 OOC ${nh}개를 비공개로 돌렸어요`)}}
 function lSub(o){const m=[];if(o.cat&&!(P.sort==='grp'&&V==='mine'))m.push(`<span class="lmc">${esc(o.cat)}</span>`);const pt=V==='mine'?pText(o):'';if(pt)m.push(esc(pt));
   if(o._pub&&V!=='author')m.push(esc(o.gone?'내려간 OOC':whoOf(o)));if(mySv(o))m.push(`<span class="msv">${BM(true,10)}${mySv(o)}</span>`);return m.join('<i class="lsep">·</i>')}
 function grpHtml(L,row){if(!(P.sort==='grp'&&V==='mine'))return L.map(row).join('');let h='',c=null;const n={};L.forEach(o=>{const k=o.cat||'';n[k]=(n[k]||0)+1});
@@ -1070,14 +1078,14 @@ const lkHash=pid=>{try{return sessionStorage.getItem('ooc-pw-'+pid)||''}catch(_)
    윗줄은 오른쪽 아이콘 자리를 비워 두고 한 줄로만 써요 */
 function dHead(o,tags){const w=o._pub?(o.gone?((SAVED[o.id]||{}).who||''):whoOf(o)):'',go=o._pub&&!o.anon&&!o.gone&&o.owner&&V!=='author',av=`<span class="av">${o.anon?'?':esc(w.slice(0,1))}</span><span class="wn">${esc(w)}</span>`;
   $('#dMeta').innerHTML=o._pub?(go?`<button type="button" class="who" data-d="au" aria-label="${esc(w)}, 작성자 서랍 보기">${av}<span aria-hidden="true">›</span></button>`:`<span class="who">${av}</span>`)
-    :[o.cat,o.vis!=='private'?(o.vis==='all'?'전체 공개':'링크 공개'):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<i>·</i>');
-  $('#dW2').hidden=!o.warn;$('#dW2').innerHTML=o.warn?wHtml(o):'';
+    :[o.cat,isHid(o)?'관리자가 비공개로 돌림':o.vis!=='private'?(o.vis==='all'?'전체 공개':'링크 공개'):''].filter(Boolean).map(x=>`<span${x==='관리자가 비공개로 돌림'?' class="ahd"':''}>${esc(x)}</span>`).join('<i>·</i>');
+  {const w=isHid(o)?HIDW[o.pubBase]||'':'';$('#dHid').hidden=!w;$('#dHid').textContent=w?'비공개 사유: '+w:''}$('#dW2').hidden=!o.warn;$('#dW2').innerHTML=o.warn?wHtml(o):'';
   $('#dTags').hidden=!tags||!o.tags.length;$('#dTags').innerHTML=o.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}
 $('#dMeta').addEventListener('click',e=>{if(!e.target.closest('[data-d=au]'))return;const o=LKW?LKW.it:getItem(viewing);if(o)openAuthor(o.owner)});
 function renderLock(){if(!LKW)return;const o=LKW.it,old=$('#pwIn'),foc=old&&document.activeElement===old;
   dHead(o,false);if(!o.title)$('#dMeta').innerHTML='';
   $('#dT').hidden=false;$('#dT').innerHTML=(o.title?tokHtml(o,o.title):'비밀번호가 걸린 OOC')+tIcons({...o,locked:true});
-  ['dNote','dRoles','dPrev'].forEach(k=>$('#'+k).classList.add('gated'));$('#dFoot').innerHTML='';$('#dSetB').style.display='none';$('#dShare').style.display='';
+  ['dNote','dRoles','dPrev'].forEach(k=>$('#'+k).classList.add('gated'));$('#dFoot').innerHTML=LBTN(o)&&LBTN(o)+'<span class="gap"></span>';$('#dSetB').style.display='none';$('#dShare').style.display='';
   $('#dWarn').hidden=false;$('#dWarn').innerHTML=LKW.wait?'<p class="lkm">불러오는 중…</p>':`<div class="lkf"><form id="pwForm"><input class="i" id="pwIn" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><button class="b pri"${LKW.busy?' disabled':''}>${LKW.busy?'확인 중…':'열기'}</button></form>${LKW.bad||LKW.net?`<p class="lkm bad" role="alert">${LKW.net?'연결이 불안해요. 다시 눌러 주세요.':'비밀번호가 맞지 않거나 OOC가 내려갔어요.'}</p>`:''}${o.hint?`<p class="lkh">${hintHtml(o.hint)}</p>`:''}</div>`;
   const inp=$('#pwIn');if(inp){inp.value=LKW.typed;if(foc||LKW.foc||(old==null&&matchMedia('(hover:hover)').matches))inp.focus();LKW.foc=false}}
 async function openLock(pid,it,fresh){clearTimeout(roleTimer);roleTimer=null;stAside();viewing=null;const h=lkHash(pid),me=LKW={pid,it,typed:'',wait:!!h},cur=()=>LKW===me;
@@ -1086,7 +1094,7 @@ async function openLock(pid,it,fresh){clearTimeout(roleTimer);roleTimer=null;stA
   if(!fdb)return;
   if(h){try{const p=await getR(fdb.doc('pub/'+pid+'--'+h));if(!cur())return;if(p.exists)return lkOpen(pid+'--'+h,p.data())}catch(_){if(!cur())return;me.net=true}me.wait=false;renderLock()}
   if(!fresh)try{const sn=await getR(fdb.doc('pub/'+pid));if(!cur()||!sn.exists)return;if(!sn.data().locked)return lkOpen(pid,sn.data());
-    const n=normPub(pid,sn.data()),k=x=>[x.title,x.hint,x.warn,x.tags].join('\n');if(k(n)!==k(me.it)){me.it=n;renderLock()}}catch(_){}}
+    const n=normPub(pid,sn.data()),k=x=>[x.title,x.hint,x.warn,x.tags].join('\n');if(k(n)!==k(me.it)){me.it=n;renderLock()}}catch(e){if(cur()&&denied(e))hidDrop(it)}}
 /* 열리면 화면을 옮기지 않고 그 창에 내용을 보여 줘요 */
 function lkOpen(id,d){if(V==='one')return showOne(LKW.pid,id,d);const it=normPub(id,d);PUB[id]=it;if(SPUB[id])SPUB[id]=it;openD(id);
   fetchProfiles([it.owner]).then(()=>{if(viewing===id&&!$('#dOv').hidden)renderD()}).catch(()=>{})}
@@ -1100,13 +1108,13 @@ async function loadOne(pid){const kn=PUB[pid]||SPUB[pid],ask=(it,fresh)=>{ONE={p
     if(sn.exists&&!sn.data().locked)return showOne(pid,pid,sn.data());
     if(sn.exists||lkHash(pid))return ask(normPub(pid,sn.exists?sn.data():{}),true);
     ONE={pid,gone:true};renderAll()}
-  catch(e){if(!cur())return;ONE={pid,err:'연결이 잠깐 불안했어요. 다시 시도해 주세요.'};renderAll()}}
+  catch(e){if(!cur())return;ONE=denied(e)?{pid,gone:true}:{pid,err:'연결이 잠깐 불안했어요. 다시 시도해 주세요.'};renderAll()}}
 $('#dWarn').addEventListener('input',e=>{if(LKW&&e.target.id==='pwIn')LKW.typed=e.target.value});
 $('#dWarn').addEventListener('submit',async e=>{e.preventDefault();const me=LKW;if(!me||me.busy)return;const v=me.typed.trim();if(!v)return;const cur=()=>LKW===me;
   me.busy=true;me.bad=me.net=false;renderLock();
   try{const h=await sha(me.pid+':'+v),id=me.pid+'--'+h,sn=await getR(fdb.doc('pub/'+id),2);if(!cur())return;
     if(sn.exists){try{sessionStorage.setItem('ooc-pw-'+me.pid,h)}catch(_){}if(me.it.warn)wAck(id);return lkOpen(id,sn.data())}me.bad=true;me.typed=''}
-  catch(_){if(!cur())return;me.net=true}
+  catch(e){if(!cur())return;if(denied(e))me.bad=true;else me.net=true}
   me.busy=false;me.foc=true;renderLock()});
 /* 저장함 OOC 내용은 10분 동안 기기에 기억해요 */
 const SCKEY='ooc-saved-v1',SCTTL=10*60*1000;
@@ -1114,7 +1122,7 @@ async function loadSaved(){if(!fdb)return;let sc={};try{sc=JSON.parse(localStora
   Object.keys(SAVED).forEach(id=>{if(!PUB[id]&&sc[id]&&now-sc[id].at<SCTTL){PUB[id]=sc[id].d?normPub(id,sc[id].d):{...normPub(id,{title:(SAVED[id]||{}).title}),gone:true}}});
   await Promise.all(Object.keys(SAVED).filter(id=>SAVED[id].snap&&!PUB[id]).map(id=>unpackO(SAVED[id].snap).then(d=>{if(SAVED[id].kind==='set'){const o=setSnapObj(d,SAVED[id].snap);o.id=o.pid=id;PUB[id]=o;return}const it=snapItem(d,id);it._code=SAVED[id].snap;PUB[id]=it}).catch(()=>{PUB[id]={...normPub(id,{title:SAVED[id].title}),gone:true}})));
   const ids=Object.keys(SAVED).filter(id=>!PUB[id]&&!SAVED[id].snap);
-  await Promise.all(ids.map(id=>fdb.doc('pub/'+id).get().then(s=>{const m=SAVED[id]||{};PUB[id]=s.exists?normPub(id,s.data()):{...normPub(id,{title:m.title}),gone:true};sc[id]={d:s.exists?s.data():null,at:Date.now()}}).catch(()=>{})));
+  await Promise.all(ids.map(id=>fdb.doc('pub/'+id).get().then(s=>{const m=SAVED[id]||{};PUB[id]=s.exists?normPub(id,s.data()):{...normPub(id,{title:m.title}),gone:true};sc[id]={d:s.exists?s.data():null,at:Date.now()}}).catch(e=>{if(denied(e))PUB[id]={...normPub(id,{title:(SAVED[id]||{}).title}),gone:true}})));
   try{for(const k in sc)if(!SAVED[k]||now-sc[k].at>SCTTL*4)delete sc[k];localStorage.setItem(SCKEY,JSON.stringify(sc))}catch(e){}
   await fetchProfiles(Object.keys(SAVED).map(id=>PUB[id]&&!PUB[id].anon?PUB[id].owner:''));if(V==='saved'||(V==='mine'&&F.pin))renderAll()}
 
@@ -1471,7 +1479,94 @@ $('#selDel').addEventListener('click',async()=>{const ids=[...SEL];if(!ids.lengt
 
 /* ---------- 상세 ---------- */
 let roleTimer=null;
-function openD(id){const it=getItem(id);if(it&&it.locked)return openLock(it.pid,it);LKW=null;stAside();viewing=id;renderD();$('#dOv').hidden=false;if(it&&it._pub&&!it.gone&&!it.snap&&FB&&typeof fdb!=='undefined'&&fdb)fdb.doc('pub/'+it.id).get().then(sn=>{if(!sn.exists)return;const n=normPub(it.id,sn.data());for(const k of ['title','body','parts','mode','vswap','tags','note','warn','cat','updated','touched','saves','_raw'])if(k in n)it[k]=n[k];if(viewing===it.id)renderD();renderList()}).catch(()=>{})}
+function openD(id){const it=getItem(id);if(it&&it.locked)return openLock(it.pid,it);LKW=null;stAside();viewing=id;renderD();$('#dOv').hidden=false;if(it&&it._pub&&!it.gone&&!it.snap&&FB&&typeof fdb!=='undefined'&&fdb)fdb.doc('pub/'+it.id).get().then(sn=>{if(!sn.exists)return;const n=normPub(it.id,sn.data());for(const k of ['title','body','parts','mode','vswap','tags','note','warn','cat','updated','touched','saves','_raw'])if(k in n)it[k]=n[k];if(viewing===it.id)renderD();renderList()}).catch(e=>{if(denied(e))hidDrop(it)})}
+/* 그새 관리자가 비공개로 돌린 것: 목록에서 빼고 창을 닫아요 */
+function bDrop(base){const q=x=>String(x).split('--')[0]!==base;if(BROWSE)BROWSE=BROWSE.filter(o=>q(o.id));if(BPOP)BPOP=BPOP.filter(q);if(AUTH&&AUTH.items)AUTH.items=AUTH.items.filter(o=>q(o.id));bSave()}
+function hidDrop(it){const b=baseOf(it);bDrop(b);for(const M of [PUB,SPUB])for(const k in M)if(k.split('--')[0]===b){M[k].gone=true;M[k].locked=false}const op=!$('#dOv').hidden&&((viewing&&String(viewing).split('--')[0]===b)||(LKW&&LKW.pid===b));
+  if(op){$('#dOv').hidden=true;viewing=LKW=null;if(V==='one')ONE={pid:b,gone:true};else toast('비공개로 바뀐 OOC예요')}renderAll()}
+/* 관리자: 남의 OOC를 비공개로. blk/{주소}가 있으면 규칙이 전체 공개를 막고, hid가 켜져 있는 동안은 링크로도 못 읽어요. 주인 서랍의 원본은 안 건드려요 */
+const canHide=o=>!!(isAdm()&&fdb&&o&&o._pub&&!o.gone&&!o.snap&&o.kind!=='set'&&o.owner!==UID&&(o.listed||(PUB[baseOf(o)]||{}).listed)&&!Object.values(S.oocs).some(x=>x.pubBase===baseOf(o))),HIDBTN='<button type="button" class="b dng" data-d="hide">비공개로</button>';
+const canRep=o=>!!(!isAdm()&&fdb&&o&&o._pub&&!o.gone&&!o.snap&&o.kind!=='set'&&o.owner!==UID&&!Object.values(S.oocs).some(x=>x.pubBase===baseOf(o)));
+const LBTN=o=>canHide(o)?HIDBTN:canRep(o)?'<button type="button" class="b" data-d="rep">신고</button>':'';
+/* 신고·비공개 사유·안내는 한 창(#hdOv)을 같이 써요. HD = 지금 띄운 것 */
+const RWHY=['무단 도용','혐오·괴롭힘','개인정보 노출','주의 표시 없음','광고·도배'];let HD=null;
+function hdOpen(h,d){HD=d;$('#hdB').innerHTML=h;$('#hdOv .sheet').classList.toggle('sm',d.k==='rep'||d.k==='hide');$('#hdOv').hidden=false;$('#hdOv .sheet').scrollTop=0}
+const hdFoot=(yes,cls,left)=>`<div class="foot">${left||''}<button type="button" class="b" data-xcl>취소</button><button type="button" class="b ${cls||'pri'}" data-hd="go">${yes}</button></div>`;
+/* 신고: 한 사람이 한 OOC에 한 번 */
+const repKey=()=>'ooc-rpt-'+UID,repHas=b=>{try{return JSON.parse(localStorage.getItem(repKey())||'[]').includes(b)}catch(_){return false}},repAdd=b=>{try{const L=JSON.parse(localStorage.getItem(repKey())||'[]');if(!L.includes(b))localStorage.setItem(repKey(),JSON.stringify(L.concat(b).slice(-300)))}catch(_){}};
+function repO(o){if(!CUR)return toast('로그인하면 신고할 수 있어요');const b=baseOf(o);if(repHas(b))return toast('이미 신고한 OOC예요');
+  hdOpen(`<h2 id="hdT">신고하기</h2><div role="radiogroup" aria-labelledby="hdT">${RWHY.concat('기타').map(x=>`<div class="crw"><button type="button" class="rb" role="radio" data-rw="${x}" aria-checked="false"><i></i><span>${x}</span></button></div>`).join('')}</div><textarea class="i" id="hdTx" maxlength="300" placeholder="사유를 적어 주세요" aria-label="신고 사유" autocomplete="off" hidden></textarea>${hdFoot('보내기')}`,{k:'rep',b,why:''});hdCan()}
+function hdCan(){const g=$('#hdB [data-hd=go]');if(!g||!HD)return;g.disabled=HD.k==='rep'?!HD.why||(HD.why==='기타'&&!$('#hdTx').value.trim()):HD.k==='msg'?!$('#hdTx').value.trim()||!HD.sel.size:false}
+async function repGo(){const {b,why}=HD,g=$('#hdB [data-hd=go]');g.disabled=true;
+  try{await fdb.doc('rpt/'+b+'_'+UID).set({pid:b,uid:UID,why,text:why==='기타'?$('#hdTx').value.trim().slice(0,300):'',at:Date.now()});repAdd(b);$('#hdOv').hidden=true;toast('신고했어요')}
+  catch(e){if(denied(e)){repAdd(b);$('#hdOv').hidden=true;toast('이미 신고했거나 내려간 OOC예요')}else{hdCan();toast('보내지 못했어요. 잠시 뒤 다시 해 주세요')}}}
+/* 비공개로: 사유는 안 써도 돼요 */
+function hideO(o,why,done){hdOpen(`<h2 id="hdT">비공개로 돌리기</h2><p class="hint">주인은 링크 공개로만 다시 열 수 있어요.</p><label class="f">비공개 사유 (선택)<input class="i" id="hdTx" maxlength="100" autocomplete="off" placeholder="고르거나 직접 쓰기" value="${esc(why||'')}"></label><div class="hdw">${RWHY.map(x=>`<button type="button" class="chip" data-rw="${x}" aria-pressed="${x===why}">${x}</button>`).join('')}</div><label class="hdc"><input type="checkbox" class="selc" id="hdMsg">따로 안내도 보내기</label>${hdFoot('비공개로','del')}`,{k:'hide',b:baseOf(o),done})}
+async function hideGo(){const {b,done}=HD,why=$('#hdTx').value.trim().slice(0,100),msg=$('#hdMsg').checked,g=$('#hdB [data-hd=go]'),keep=[BROWSE,BPOP,AUTH&&AUTH.items];g.disabled=true;
+  try{const sn=await fdb.doc('pub/'+b).get();if(!sn.exists){$('#hdOv').hidden=true;return toast('이미 내려간 OOC예요')}const l=!!sn.data().listed,t=fdb.batch();t.set(fdb.doc('blk/'+b),{at:Date.now(),l});t.update(fdb.doc('pub/'+b),{listed:false,hid:true,blk:true,why,touched:Date.now()});await t.commit();
+    $('#hdOv').hidden=true;if(!$('#dOv').hidden){$('#dOv').hidden=true;viewing=LKW=null}bDrop(b);if(V==='one')ONE={pid:b,gone:true};renderAll();
+    toast('비공개로 돌렸어요','되돌리기',async()=>{if(await unhide(b)){BROWSE=keep[0];BPOP=keep[1];if(AUTH&&keep[2])AUTH.items=keep[2];bSave();renderAll();if($('#hidBox'))hidLoad()}});
+    if(done)await done();if(msg)await msgOpen(b)}
+  catch(e){g.disabled=false;toast(denied(e)?'관리자 권한이 없어요 — Firestore 규칙을 확인해 주세요':'비공개로 돌리지 못했어요')}}
+async function unhide(b){const del=firebase.firestore.FieldValue.delete();try{const r=fdb.doc('blk/'+b),[k,p]=await Promise.all([r.get(),fdb.doc('pub/'+b).get()]),t=fdb.batch();t.delete(r);if(p.exists)t.update(fdb.doc('pub/'+b),{listed:!!(p.data().hid&&k.exists&&k.data().l),hid:del,blk:del,why:del,touched:Date.now()});await t.commit();BCHK=0;toast('되돌렸어요');return true}
+  catch(e){toast('되돌리지 못했어요');return false}}
+/* 비공개로 돌린 OOC: 작성자별로 묶어요. 익명은 누군지 몰라서 하나씩 */
+let HIDL=[];
+async function hidQ(){const [q,m]=await Promise.all([fdb.collection('blk').get(),fdb.collection('msg').get()]),sent={};m.docs.forEach(d=>{const x=d.data();(x.pids||[]).forEach(p=>sent[p]=Math.max(sent[p]||0,+x.at||0))});
+  const L=q.docs.map(d=>({id:d.id,at:+d.data().at||0,sent:sent[d.id]||0})).sort((a,b)=>b.at-a.at);
+  await Promise.all(L.map(x=>fdb.doc('pub/'+x.id).get().then(d=>{if(d.exists){x.o=normPub(x.id,d.data());x.why=String(d.data().why||'')}}).catch(()=>{})));await fetchProfiles(L.filter(x=>x.o&&!x.o.anon).map(x=>x.o.owner));
+  const G=new Map();L.forEach(x=>{const k=x.o&&!x.o.anon&&x.o.owner?x.o.owner:'@'+x.id;if(!G.has(k))G.set(k,{k,uid:k[0]==='@'?'':k,who:x.o?whoOf(x.o):'주인이 지운 OOC',L:[]});G.get(k).L.push(x)});HIDL=[...G.values()]}
+async function hidLoad(){if(!$('#hidBox'))return;try{await hidQ();const el=$('#hidBox');if(!el)return;
+    el.innerHTML=HIDL.length?HIDL.map(g=>{const s=Math.max(...g.L.map(x=>x.sent));return `<div class="amh"><span>${esc(g.who)}${g.L.length>1?` <em>${g.L.length}</em>`:''}</span>${g.L[0].o?`<button type="button" class="lnk" data-msgto="${esc(g.L[0].id)}">${s?'안내 보냄 · '+fmtUpd(s):'안내 보내기'}</button>`:''}</div>`+g.L.map(x=>`<div class="hidr"><div>${x.o?`<button type="button" class="hidt" data-see="${esc(x.id)}">${esc(x.o.title||'제목 없음')}</button>`:'<b>제목을 알 수 없어요</b>'}<small>${[x.why,fmtUpd(x.at)].filter(Boolean).map(esc).join(' · ')}</small></div><button type="button" class="b" data-unhid="${esc(x.id)}">되돌리기</button></div>`).join('')}).join(''):'<p class="hint">비공개로 돌린 OOC가 없어요.</p>'}
+  catch(e){const el=$('#hidBox');if(el)el.innerHTML='<p class="hint">불러오지 못했어요. 보안 규칙을 확인해 주세요.</p>'}}
+/* 받은 신고: OOC마다 묶어요 */
+let RPTL=[];
+async function rptLoad(){if(!$('#rptBox'))return;try{const q=await fdb.collection('rpt').get(),G=new Map();q.docs.forEach(d=>{const x={id:d.id,...d.data()};if(!G.has(x.pid))G.set(x.pid,{id:x.pid,L:[]});G.get(x.pid).L.push(x)});
+    RPTL=[...G.values()];RPTL.forEach(g=>{g.at=Math.max(...g.L.map(x=>+x.at||0));const c={};g.L.forEach(x=>c[x.why]=(c[x.why]||0)+1);g.why=Object.entries(c).sort((a,b)=>b[1]-a[1])});RPTL.sort((a,b)=>b.at-a.at);
+    await Promise.all(RPTL.map(g=>fdb.doc('pub/'+g.id).get().then(d=>{if(d.exists){g.o=normPub(g.id,d.data());g.hid=!!d.data().hid}}).catch(()=>{})));await fetchProfiles(RPTL.filter(g=>g.o&&!g.o.anon).map(g=>g.o.owner));
+    RPTN=RPTL.length;try{localStorage.setItem('ooc-rpt-seen',String(Math.max(0,...RPTL.map(g=>g.at))))}catch(_){}document.body.classList.remove('fbnew');const el=$('#rptBox');if(!el)return;
+    el.innerHTML=RPTL.length?RPTL.map(g=>`<div class="hidr rptr"><div>${g.o?`<button type="button" class="hidt" data-see="${esc(g.id)}">${esc(g.o.title||'제목 없음')}</button>`:'<b>내려간 OOC</b>'}<small>${[...(g.o?[whoOf(g.o)]:[]),g.why.map(([w,n])=>w+(n>1?' '+n:'')).join(', '),fmtUpd(g.at)].map(esc).join(' · ')}</small>${g.L.filter(x=>x.text).map(x=>`<p>${esc(x.text)}</p>`).join('')}</div><button type="button" class="b" data-rptdel="${esc(g.id)}">지우기</button>${g.o&&!g.hid&&g.o.listed?`<button type="button" class="b dng" data-rpthide="${esc(g.id)}">비공개로</button>`:g.hid?'<span class="ahs">비공개됨</span>':''}</div>`).join(''):'<p class="hint">받은 신고가 없어요.</p>'}
+  catch(e){const el=$('#rptBox');if(el)el.innerHTML='<p class="hint">불러오지 못했어요. 보안 규칙을 확인해 주세요.</p>'}}
+async function rptDel(id){const g=RPTL.find(x=>x.id===id);if(!g)return;const t=fdb.batch();g.L.slice(0,400).forEach(x=>t.delete(fdb.doc('rpt/'+x.id)));await t.commit();await rptLoad();renderSetNav()}
+let RPTN=0;const renderSetNav=()=>{const r=$('#setRows');if(r&&!$('#setOv').hidden)r.innerHTML=setRows()};
+async function rptCheck(){if(!isAdm()||!fdb)return;try{const q=await fdb.collection('rpt').get(),seen=+(localStorage.getItem('ooc-rpt-seen')||0),nw=q.docs.filter(d=>(+d.data().at||0)>seen).length;RPTN=new Set(q.docs.map(d=>d.data().pid)).size;renderSetNav();if(nw){document.body.classList.add('fbnew');toast(`새 신고가 ${nw}개 있어요 · 설정 → 받은 신고`)}}catch(_){}}
+/* 안내 보내기: 기본 문구의 {닉네임}·{개수}·{목록}이 자동으로 채워져요 */
+const MSGT=`안녕하세요, {닉네임} 님
+
+공개된 OOC {개수}개에 대하여 최초 작성자 분으로부터 비공개 요청을 받아 부득이하게 공개 상태를 수정하였습니다.
+
+{목록}
+
+SNS 혹은 타 사이트를 통해 업로드된 타인의 OOC를 완전히 그대로 가져온 것이 확인될 경우 우선적으로 비공개 조치를 하고 있습니다. 혹여나 다른 OOC들이 같은 경우에 해당한다면 번거로우시겠지만 직접 비공개 처리를 해 주시기를 부탁드립니다.
+
+공개 서랍에서는 불특정 다수가 OOC를 확인할 수 있다보니 관련한 혼동이나 분란, 오해가 빚어질 가능성이 있어, 이를 미연에 방지하고자 함이니 모쪼록 양해 부탁드립니다. 개인적으로 보관 또는 공유하고자 하실 경우에는 비공개 기능이나 링크 공개 기능을 사용하실 수 있습니다.
+
+언제나 OOC 서랍을 사용해 주셔서 감사합니다.`;
+const msgVars=()=>{const L=HD.g.L.filter(x=>HD.sel.has(x.id));return[['{목록}',L.map(x=>'· '+(x.o.title||'제목 없음')).join('\n')],['{닉네임} 님',(HD.g.uid?HD.g.who:'작성자')+' 님'],['{개수}개',L.length+'개']]};
+const msgFill=t=>msgVars().reduce((a,[k,v])=>a.split(k).join(v),t),msgBack=(t,V)=>V.reduce((a,[k,v])=>v&&a.includes(v)?a.replace(v,()=>k):a,t);
+async function msgOpen(pid){try{await hidQ();const g=HIDL.find(g=>g.L.some(x=>x.id===pid));if(!g||!g.L[0].o)return toast('안내를 보낼 수 없어요');let tpl=MSGT;const t=await fdb.doc('msg/_tpl').get();if(t.exists&&t.data().text)tpl=t.data().text;
+    const nw=g.L.filter(x=>!x.sent),sel=new Set((nw.length?nw:g.L).map(x=>x.id));
+    hdOpen(`<h2 id="hdT">안내 보내기</h2><div class="amk">받는 사람</div><div class="amv">${esc(g.who)}</div><div class="amk">안내할 OOC</div>${g.L.map(x=>`<label class="hdc"><input type="checkbox" class="selc" data-mp="${esc(x.id)}"${sel.has(x.id)?' checked':''}><span>${esc(x.o.title||'제목 없음')}</span></label>`).join('')}<label class="amk" for="hdTx">내용</label><textarea class="i" id="hdTx" maxlength="3000" autocomplete="off"></textarea>${hdFoot('보내기','pri','<button type="button" class="lnk" data-hd="tpl">기본 문구로 저장</button><span class="gap"></span>')}`,{k:'msg',g,sel});$('#hdTx').value=msgFill(tpl);hdCan()}
+  catch(e){toast('안내를 열지 못했어요')}}
+async function msgGo(){const {g,sel}=HD,b=$('#hdB [data-hd=go]'),pids=[...sel],text=$('#hdTx').value.trim().slice(0,3000);b.disabled=true;
+  try{await fdb.doc('msg/'+(g.uid?rid():'p_'+pids[0])).set({to:g.uid,pids,text,at:Date.now(),read:false});$('#hdOv').hidden=true;toast('안내를 보냈어요');hidLoad()}
+  catch(e){hdCan();toast(denied(e)?'관리자 권한이 없어요 — Firestore 규칙을 확인해 주세요':'보내지 못했어요')}}
+/* 받은 안내 (주인 쪽) */
+let MSGL=[];
+async function msgQ(){const L=(await fdb.collection('msg').where('to','==',CUR.uid).get()).docs.map(d=>({id:d.id,...d.data()}));
+  const an=Object.values(S.oocs).filter(o=>o.anon&&o.pubBase&&HIDS.has(o.pubBase));await Promise.all(an.map(o=>fdb.doc('msg/p_'+o.pubBase).get().then(d=>{if(d.exists)L.push({id:d.id,...d.data()})}).catch(()=>{})));
+  return MSGL=L.sort((a,b)=>(+b.at||0)-(+a.at||0))}
+async function msgCheck(){if(!CUR||!fdb)return;try{await msgQ();renderSetNav();const n=MSGL.find(x=>!x.read);if(n&&$('#hdOv').hidden)msgShow(n)}catch(_){}}
+function msgShow(x){hdOpen(`<h2 id="hdT">관리자 안내</h2><div class="amt">${esc(x.text||'')}</div><div class="foot"><button type="button" class="b pri" data-hd="ok">확인</button></div>`,{k:'read',x})}
+async function msgOk(){const x=HD.x;$('#hdOv').hidden=true;if(x.read)return;x.read=true;fdb.doc('msg/'+x.id).update({read:true}).catch(()=>{});const n=MSGL.find(y=>!y.read);if(n)msgShow(n)}
+function msgBox(){return MSGL.map(x=>`<div class="fbi"><div class="fbh"><span>${fmtUpd(+x.at||0)}</span></div><div class="fbt">${esc(x.text||'')}</div></div>`).join('')||'<p class="hint">받은 안내가 없어요.</p>'}
+$('#hdOv').addEventListener('click',e=>{const t=e.target.closest('[data-rw],[data-hd]');if(!t||!HD)return;const a=t.dataset.hd,w=t.dataset.rw;
+  if(w){if(HD.k==='rep'){HD.why=w;document.querySelectorAll('#hdB [data-rw]').forEach(x=>x.setAttribute('aria-checked',x===t));const x=$('#hdTx');x.hidden=w!=='기타';if(!x.hidden)x.focus()}
+    else{const on=t.getAttribute('aria-pressed')!=='true';$('#hdTx').value=on?w:'';document.querySelectorAll('#hdB [data-rw]').forEach(x=>x.setAttribute('aria-pressed',on&&x===t))}return hdCan()}
+  if(a==='ok')return msgOk();if(a==='tpl')return fdb.doc('msg/_tpl').set({to:'',pids:[],text:msgBack($('#hdTx').value,msgVars()).slice(0,3000)}).then(()=>toast('기본 문구로 저장했어요')).catch(()=>toast('저장하지 못했어요'));
+  if(a==='go')return HD.k==='rep'?repGo():HD.k==='hide'?hideGo():msgGo()});
+$('#hdOv').addEventListener('input',e=>{if(!HD)return;if(e.target.dataset.mp){const t=msgBack($('#hdTx').value,msgVars()),p=e.target.dataset.mp;e.target.checked?HD.sel.add(p):HD.sel.delete(p);if(HD.sel.size)$('#hdTx').value=msgFill(t);else{HD.sel.add(p);e.target.checked=true}}
+  if(HD.k==='hide'&&e.target.id==='hdTx')document.querySelectorAll('#hdB [data-rw]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rw===e.target.value.trim()));hdCan()});
 function closeD(){clearTimeout(roleTimer);if(roleTimer){roleTimer=null;const o=S.oocs[viewing];o&&putO(o)}$('#dOv').hidden=true;viewing=LKW=null;renderAll()}
 function renderD(){const o=getItem(viewing);if(!o)return closeD();const sl=slots(o);
   const gate=!!(o._pub&&o.warn&&!WACK.has(o.id));dHead(o,!gate);
@@ -1485,7 +1580,7 @@ function renderD(){const o=getItem(viewing);if(!o)return closeD();const sl=slots
   else if(o.gone)f=`<span class="gap"></span><button class="b" data-d="save">저장 해제</button>`;
   else{const on=!!SAVED[o.id];f=`<span class="gap"></span><button class="b${on?' on':''}" data-d="save">${BM(on,13)}${on?'저장됨':'저장'}</button>${V==='saved'||(V==='mine'&&on)||(!CUR&&o.snap)?'<button class="b" data-d="imp">가져오기</button>':''}<button class="b pri" data-d="copy">복사</button>`}
   if(PARTS(o)&&o.mode==='ser')f=f.replace('<button class="b pri" data-d="copy">복사</button>','');
-  $('#dFoot').innerHTML=gate?'':f;$('#dShare').style.display=(o._pub&&!o.gone&&!o.snap)||(!o._pub&&mode==='db'&&o.vis!=='private'&&o.pubBase)?'':'none';$('#dSetB').style.display=!o.gone&&!o.snap&&!o.locked?'':'none'}
+  {const lb=LBTN(o);f=gate?lb&&lb+'<span class="gap"></span>':lb+f}$('#dFoot').innerHTML=f;$('#dShare').style.display=(o._pub&&!o.gone&&!o.snap)||(!o._pub&&mode==='db'&&o.vis!=='private'&&o.pubBase&&!isHid(o))?'':'none';$('#dSetB').style.display=!o.gone&&!o.snap&&!o.locked?'':'none'}
 var WACK=new Set();try{JSON.parse(sessionStorage.getItem('ooc-wack')||'[]').forEach(x=>WACK.add(x))}catch(_){}
 function wAck(id){WACK.add(id);try{sessionStorage.setItem('ooc-wack',JSON.stringify([...WACK].slice(-200)))}catch(_){}}
 $('#dOv').addEventListener('click',e=>{if(e.target.id==='dWarnOk'){wAck(viewing);renderD();renderList()}});
@@ -1529,7 +1624,7 @@ $('#dRoles').addEventListener('click',e=>{if(e.target.closest('#dSwap')){closeRP
 $('#dRoles').addEventListener('input',e=>{if(e.target.id==='rIn'){const n=+e.target.dataset.n,ch=$(`.rchip[data-rn="${n}"]`),w=e.target.value;if(ch){ch.querySelector('span').textContent=w||'비어 있음';ch.classList.toggle('miss',!w)}}});
 $('#dRoles').addEventListener('keydown',e=>{if(e.target.id==='rIn'&&e.key==='Enter'){e.preventDefault();closeRPop();renderD()}});
 document.addEventListener('pointerdown',e=>{const p=$('#rPop');if(p&&!p.hidden&&!e.target.closest('#rPop')&&!e.target.closest('.rchip'))closeRPop()});
-$('#dFoot').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;const o=getItem(viewing);if(!o)return;const a=b.dataset.d;
+$('#dFoot').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='hide'||b.dataset.d==='rep'){const t=LKW?LKW.it:getItem(viewing);return t&&(b.dataset.d==='rep'?repO(t):hideO(t))}const o=getItem(viewing);if(!o)return;const a=b.dataset.d;
   if(a==='copy')return copyO(o);if(a==='slink')return snapLink(o);if(a==='plink'){const ok=await copyText(oocUrl(o.pubBase));return toast(ok?(o.pwh?'링크를 복사했어요 · 비밀번호가 걸려 있어요':'링크를 복사했어요'):'복사가 막혔어요')}if(a==='save')return toggleSave(o);if(a==='imp')return importO(o);
   if(a==='edit'){const id=viewing;closeD();return openEd(id)}
   if(a==='dup'){closeD();const n=await dupO(o);return openD(n.id)}
@@ -1547,7 +1642,7 @@ function openEd(id){stAside();edPickOff();EDMAP={};EDX=new Set();editing=id;eId=
 const ePhShow=has=>{$('#ePhRow').hidden=!(has||$('#ePw').value.trim())};
 function renderVis(){const can=mode==='db';
   document.querySelectorAll('#eVis button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.vis===eVisVal);b.disabled=!can});
-  $('#eVisHint').textContent=!can?(FB?'로그인하지 않아도 저장한 뒤 카드를 눌러 「사본 링크」로 나눌 수 있어요(복사한 순간의 내용이 링크에 담겨요). 공개·비밀번호·모두의 서랍은 로그인하면 쓸 수 있어요.':'공개 기능은 로그인 설정이 된 버전에서 쓸 수 있어요.'):eVisVal==='private'?'나만 볼 수 있어요.':eVisVal==='link'?'링크를 받은 사람만 볼 수 있어요. 모두의 서랍과 내 공개 서랍에는 나오지 않아요. 익명으로 올리면 작성자 정보가 남지 않아요.':'링크로도 보이고, 모두의 서랍과 내 공개 서랍에도 올라가요. 익명으로 올리면 작성자 정보가 남지 않아요.';
+  $('#eVisHint').textContent=can&&eVisVal!=='private'&&editing&&S.oocs[editing]&&isHid({...S.oocs[editing],vis:eVisVal})?'관리자가 비공개로 돌려서 전체 공개는 할 수 없어요. 링크 공개는 쓸 수 있어요.':!can?(FB?'로그인하지 않아도 저장한 뒤 카드를 눌러 「사본 링크」로 나눌 수 있어요(복사한 순간의 내용이 링크에 담겨요). 공개·비밀번호·모두의 서랍은 로그인하면 쓸 수 있어요.':'공개 기능은 로그인 설정이 된 버전에서 쓸 수 있어요.'):eVisVal==='private'?'나만 볼 수 있어요.':eVisVal==='link'?'링크를 받은 사람만 볼 수 있어요. 모두의 서랍과 내 공개 서랍에는 나오지 않아요. 익명으로 올리면 작성자 정보가 남지 않아요.':'링크로도 보이고, 모두의 서랍과 내 공개 서랍에도 올라가요. 익명으로 올리면 작성자 정보가 남지 않아요.';
   const has=!!(editing&&S.oocs[editing]&&S.oocs[editing].pwh)&&!eClearPw;
   $('#ePwRow').hidden=!(can&&eVisVal!=='private');$('#ePw').placeholder=has?'비밀번호 설정됨 · 바꾸려면 새로 입력':'비밀번호 (선택, 4글자 이상)';$('#ePwClr').hidden=!has;ePhShow(has);
   $('#eOptRow').hidden=!(can&&eVisVal!=='private');$('#eWarnRow').hidden=!(can&&eVisVal!=='private');const wv=$('#eWarn').value.trim()||eWarnOpen;$('#eWarnBox').hidden=!wv;$('#eWarnPre').hidden=!wv;$('#eWarnAdd').hidden=!!wv;renderWarnPre()}
@@ -1676,7 +1771,7 @@ $('#eSave').addEventListener('click',async()=>{readParts();let eP=eParts?eParts.
   if(pw&&mode==='db')pwh=await sha(base+':'+pw);
   const o=cleanO({...(old||{}),id:eId,title,body,parts:eP||[],bn:eP&&eMode==='ser'&&eBn?eBn:[],mode:eP?eMode:'',vswap:eVswap,vsel:old?old.vsel:0,done:old&&eP?(old.done||[]).filter(d=>eP.some(p=>p.id===d)):[],cat,tags,note:$('#eNote').value,warn:$('#eWarn').value.trim(),vis:mode==='db'?eVisVal:(old?old.vis:'private'),anon,pwh,hint:pwh?$('#ePh').value.trim():'',pubBase:base,created:old?old.created:Date.now(),updated:Date.now()});
   closeEd();await putO(o);if(rot&&o.vis!=='private'){toast('익명으로 바꿔서 링크가 새로 만들어졌어요','링크 복사',async()=>toast(await copyText(oocUrl(o.pubBase))?'링크를 복사했어요':'복사가 막혔어요'));return}
-  toast(o.vis==='private'?'저장했어요':'저장하고 공개했어요',o.vis!=='private'?'링크 복사':'',async()=>toast(await copyText(oocUrl(o.pubBase||eBase))?'링크를 복사했어요':'복사가 막혔어요'))});
+  toast(o.vis==='private'||isHid({...o,pubBase:o.pubBase||eBase})?'저장했어요':'저장하고 공개했어요',o.vis!=='private'&&!isHid({...o,pubBase:o.pubBase||eBase})?'링크 복사':'',async()=>toast(await copyText(oocUrl(o.pubBase||eBase))?'링크를 복사했어요':'복사가 막혔어요'))});
 
 /* ---------- 설정 ---------- */
 var ptView='list',tplF=null,ptPrev=false,feT=null;
@@ -1690,7 +1785,7 @@ $('#setBody').addEventListener('click',e=>{if(setTab!=='pfmt')return;if(feAct('t
   if(e.target.closest('[data-ptprev]')){ptPrev=!ptPrev;renderSet()}});
 function ptEdit(fn){const T=ptpls().map(t=>({...t,fields:t.fields.map(cpF)}));ptSel=Math.min(ptSel,T.length-1);fn(T,T[ptSel]);S.ptpls=T;saveSettings();renderSet()}
 const SGRP={cats:[['cats','OOC'],['pcat','프로필'],['qset','프롬프트']],copy:[['copy','OOC'],['pout','프로필']],imp:[['imp','OOC'],['pimp','프로필']]},SPAR={pcat:'cats',qset:'cats',pout:'copy',pimp:'imp'};
-const SNAME={cats:'카테고리',copy:'복사 형식',imp:'가져오기',opts:'인물 이름',snips:'자주 쓰는 문구',pfmt:'프로필 템플릿',qtag:'프롬프트 태그',acct:'내 정보',bk:'백업',stat:'통계',fb:'의견 보내기'};
+const SNAME={cats:'카테고리',copy:'복사 형식',imp:'가져오기',opts:'인물 이름',snips:'자주 쓰는 문구',pfmt:'프로필 템플릿',qtag:'프롬프트 태그',acct:'내 정보',bk:'백업',stat:'통계',rpt:'받은 신고',hid:'비공개로 돌린 OOC',msg:'받은 안내',fb:'의견 보내기'};
 const IC_R='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',IC_L='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>';
 const isDeep=()=>(setTab==='pfmt'&&typeof ptView==='number')||(setTab==='opts'&&optV>=0);
 /* t를 주면 그 항목을 바로 열어요. 없으면 휴대폰은 목록, PC는 첫 항목 */
@@ -1699,7 +1794,7 @@ function openSet(t){if(SEL){SEL=null;renderAll()}const was=!$('#setOv').hidden;S
 /* 한 단계 뒤로: 고치던 것 → 항목 → 목록 → 닫기 */
 function backSet(){if(isDeep()){ptView='list';tplF=null;optV=-1;renderSet();return}if(!PC()&&setTab!=='home'&&SDIR!==setTab){goSet('home');return}$('#setOv').hidden=true;renderAll()}
 function setRows(){const row=(t,v)=>`<button type="button" class="sr" data-t="${t}"${(SPAR[setTab]||setTab)===t?' aria-current="true"':''}>${SNAME[t]||'사용법'}${v?`<span>${esc(v)}</span>`:''}${IC_R}</button>`,g=(n,L)=>`<div class="sg">${n}</div>${L.join('')}`,np=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'&&o.vis!=='private').length;
-  return g('공통',[row('cats','OOC · 프로필 · 프롬프트'),row('copy','OOC · 프로필'),row('imp','OOC · 프로필')])+g('쓰기',[row('opts',curWords().filter(Boolean).join(' · ')),row('snips',S.snippets.length+'개'),row('pfmt',ptpls().length+'개'),row('qtag',(S.qtags||[]).length+'개')])+g('계정',[row('acct',CUR?S.nick||'':'로그인'),row('bk')].concat(ADMIN&&CUR&&CUR.uid===ADMIN?[row('stat')]:[]))+g('도움말',[row('help'),row('fb')])}
+  return g('공통',[row('cats','OOC · 프로필 · 프롬프트'),row('copy','OOC · 프로필'),row('imp','OOC · 프로필')])+g('쓰기',[row('opts',curWords().filter(Boolean).join(' · ')),row('snips',S.snippets.length+'개'),row('pfmt',ptpls().length+'개'),row('qtag',(S.qtags||[]).length+'개')])+g('계정',[row('acct',CUR?S.nick||'':'로그인'),row('bk')].concat(ADMIN&&CUR&&CUR.uid===ADMIN?[row('stat'),row('rpt',RPTN?RPTN+'개':''),row('hid')]:[]))+g('도움말',[...(MSGL.length?[row('msg',MSGL.length+'개')]:[]),row('help'),row('fb')])}
 function catRows(k){const L=allCats(k),ooc=k==='ooc',n=c=>Object.values(S.oocs).filter(o=>(o.kind||'ooc')===k&&o.cat===c).length;
   return `<div class="drbox" data-k="${k}">${L.map(c=>`<div class="drow crw" data-cat="${esc(c)}"><button type="button" class="hdl" data-hk="${k}" data-old="${esc(c)}" aria-label="${esc(c)} 순서 바꾸기, 위아래 화살표 키">≡</button><input class="i ${ooc?'cn':'kc'}" data-k="${k}" data-old="${esc(c)}" value="${esc(c)}" maxlength="40" aria-label="카테고리 이름" autocomplete="off"><em>${n(c)}</em><button type="button" class="cx" ${ooc?`data-x="cat" data-old="${esc(c)}"`:`data-kdel="${esc(c)}" data-k="${k}"`} aria-label="${esc(c)} 삭제">×</button></div>`).join('')}</div><button type="button" class="sadd" data-cadd="${k}">+ 카테고리</button>`}
 
@@ -1728,6 +1823,9 @@ let h='';
   if(setTab==='bk'){const im=bkM!=='';h=`<p class="bkp">${mode==='db'?'계정에 자동으로 저장되고 있어요.':'이 브라우저에만 저장돼요. 백업 파일이 있으면 다른 기기로 옮길 수 있어요.'}</p><button type="button" class="bkb p" data-bk="file">백업 파일 받기</button><label class="bkb">파일에서 불러오기<input type="file" id="bkFile" accept=".json,application/json" hidden></label>
   <button type="button" class="lnk" data-bkm="${bkM==='text'?'':'text'}" style="min-height:40px" aria-expanded="${bkM==='text'}">글자로 복사하거나 붙여 넣기</button>
   <div${im?'':' hidden'} id="bkBox"><p class="hint" id="bkN"></p><textarea autocomplete="off" class="i" id="bk" spellcheck="false" aria-label="백업 내용"${bkM==='text'?'':' hidden'}>${esc(JSON.stringify({sets:S.sets,active:S.active,snippets:S.snippets,cats:S.cats,oocs:Object.values(S.oocs).map(o=>({...o,pubId:'',pubBase:'',pwh:'',hint:''}))},null,1))}</textarea><div class="foot" style="justify-content:flex-start">${bkM==='text'?'<button type="button" class="b" data-bk="copy">전체 복사</button>':''}<button type="button" class="b" data-bk="merge">합치기</button><button type="button" class="b" data-bk="replace">덮어쓰기</button></div></div>`}
+  if(setTab==='msg')h=msgBox();
+  if(setTab==='rpt'){h='<div id="rptBox"><p class="hint">불러오는 중…</p></div>';setTimeout(rptLoad,0)}
+  if(setTab==='hid'){h='<div id="hidBox"><p class="hint">불러오는 중…</p></div>';setTimeout(hidLoad,0)}
   if(setTab==='stat'){h='<div id="stBox"><p class="hint">불러오는 중…</p></div>';setTimeout(statLoad,0)}
   if(setTab==='fb'){const can=FB&&CUR&&typeof fdb!=='undefined'&&fdb;h=`<p class="hint">보낸 내용은 만든 사람만 볼 수 있어요. 답장은 아래에 보여요.</p>`+(can?`<div class="fbk" role="radiogroup" aria-label="종류">${['건의','오류','기타'].map((k,i)=>`<button type="button" class="chip" data-fbk="${k}" aria-pressed="${i===0}">${k}</button>`).join('')}</div>
 <textarea class="i" id="fbTx" maxlength="1000" autocomplete="off" style="min-height:140px" placeholder="예) 프로필에도 주의 문구를 붙일 수 있으면 좋겠어요"></textarea><div class="hint" id="fbCnt" style="text-align:right;margin-top:4px">0 / 1000</div>
@@ -2154,7 +2252,7 @@ $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('butto
     return}
   if(setTab==='pcat'||setTab==='qset'){const d=b.dataset;const key=k=>k==='prof'?'pcats':'qcats';
     if(d.kdel){if(!await ask(`‘${d.kdel}’ 카테고리를 삭제할까요? 안에 있던 것은 남아요.`))return;S[key(d.k)]=allCats(d.k).filter(c=>c!==d.kdel);for(const o of Object.values(S.oocs).filter(o=>o.kind===d.k&&o.cat===d.kdel))await putO({...o,cat:''},true,true);saveSettings();renderSet();renderAll();return}
-    return}if(setTab==='imp'){if(b.dataset.imp==='go')impRun();return}if(setTab==='pimp'){if(b.dataset.pimp==='go')pimpRun();return}if(setTab==='stat'){if(b.dataset.st==='re'){$('#stBox').innerHTML='<p class="hint">불러오는 중…</p>';statLoad()}return}if(setTab==='fb'){if(b.dataset.fbk){document.querySelectorAll('[data-fbk]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.fbk==='오류')$('#fbEnv').checked=true;return}if(b.dataset.fb==='send'){fbSend();return}const it=b.closest('[data-fid]');if(it&&b.dataset.fa)fbAct(it.dataset.fid,b.dataset.fa);return}
+    return}if(setTab==='imp'){if(b.dataset.imp==='go')impRun();return}if(setTab==='pimp'){if(b.dataset.pimp==='go')pimpRun();return}if((setTab==='hid'||setTab==='rpt')&&b.dataset.see){$('#setOv').hidden=true;location.hash='#o='+b.dataset.see;return}if(setTab==='rpt'){const g=RPTL.find(x=>x.id===(b.dataset.rptdel||b.dataset.rpthide));if(!g)return;if(b.dataset.rptdel){if(await ask('이 신고를 지울까요?','지우기'))rptDel(g.id).catch(()=>toast('지우지 못했어요'));return}const w=g.why[0][0];return hideO(g.o,w==='기타'?'':w,()=>rptDel(g.id).catch(()=>{}))}if(setTab==='hid'&&b.dataset.msgto)return msgOpen(b.dataset.msgto);if(setTab==='hid'){if(b.dataset.unhid){b.disabled=true;if(await unhide(b.dataset.unhid))hidLoad();else b.disabled=false}return}if(setTab==='stat'){if(b.dataset.st==='re'){$('#stBox').innerHTML='<p class="hint">불러오는 중…</p>';statLoad()}return}if(setTab==='fb'){if(b.dataset.fbk){document.querySelectorAll('[data-fbk]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.fbk==='오류')$('#fbEnv').checked=true;return}if(b.dataset.fb==='send'){fbSend();return}const it=b.closest('[data-fid]');if(it&&b.dataset.fa)fbAct(it.dataset.fid,b.dataset.fa);return}
   if(b.dataset.pub==='view'){$('#setOv').hidden=true;location.hash='#u='+UID;return}
   if(b.dataset.pub==='link'){toast(await copyText(drawerUrl())?'서랍 링크를 복사했어요':'복사가 막혔어요');return}
   if(b.dataset.acct==='in')return login();
@@ -2184,8 +2282,8 @@ $('#setBody').addEventListener('click',async e=>{const b=e.target.closest('butto
   saveSettings();renderAll();renderSet()});
 
 /* 맨 위 창 하나 닫기. Esc, 뒤로 가기, 창 바깥을 누를 때 모두 이 함수로 닫아요. */
-const OVZ=['aqOv','cOv','hOv','wdOv','pftOv','qtOv','ptOv','edOv','pfOv','qOv','dOv','pdOv','qdOv','saOv','stOv','setOv'];
-function closeOv(id){if(id==='aqOv')askText.cancel&&askText.cancel();else if(id==='cOv')ask.cancel&&ask.cancel();else if(id==='dOv')closeD();else if(id==='stOv')closeSt();else if(EDO[id]!==undefined)leaveEd(id);else if(id==='setOv')backSet();else $('#'+id).hidden=true}
+const OVZ=['aqOv','cOv','hdOv','hOv','wdOv','pftOv','qtOv','ptOv','edOv','pfOv','qOv','dOv','pdOv','qdOv','saOv','stOv','setOv'];
+function closeOv(id){if(id==='aqOv')askText.cancel&&askText.cancel();else if(id==='cOv')ask.cancel&&ask.cancel();else if(id==='hdOv'&&HD&&HD.k==='read')msgOk();else if(id==='dOv')closeD();else if(id==='stOv')closeSt();else if(EDO[id]!==undefined)leaveEd(id);else if(id==='setOv')backSet();else $('#'+id).hidden=true}
 function topOv(){return OVZ.find(k=>!$('#'+k).hidden)||[...document.querySelectorAll('.ov:not([hidden])')].map(e=>e.id)[0]||''}
 function closeTop(){if(!$('#feMenu').hidden){feClose();return true}const k=topOv();if(k){closeOv(k);return true}if(SEL){SEL=null;renderAll();return true}return false}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTop()});
@@ -2233,6 +2331,7 @@ $('#wdGo').addEventListener('click',async()=>{if($('#wdIn').value.trim()!=='탈�
     say('공개했던 것을 내리는 중…');const pids=new Set();Object.values(S.oocs).forEach(o=>{[o.pubId,o.pubBase].forEach(x=>{if(x)pids.add(x)})});
     try{(await fdb.collection('users').doc(uid).collection('owned').get()).docs.forEach(d=>pids.add(d.id))}catch(_){}
     for(const pid of pids){await fdb.doc('pub/'+pid).delete().catch(()=>{})}
+    try{for(const d of (await fdb.collection('msg').where('to','==',uid).get()).docs)await fdb.doc('msg/'+d.id).delete()}catch(_){}
     say('서랍을 비우는 중…');
     for(const c of ['oocs','saved','owned']){const col=fdb.collection('users').doc(uid).collection(c);let sn;try{sn=await col.get()}catch(_){continue}const ds=sn.docs;for(let i=0;i<ds.length;i+=400){const b=fdb.batch();ds.slice(i,i+400).forEach(d=>b.delete(col.doc(d.id)));await b.commit()}}
     await fdb.doc('profiles/'+uid).delete().catch(()=>{});await fdb.doc('users/'+uid).delete().catch(()=>{});
@@ -2282,12 +2381,12 @@ function subscribe(){let gs=false,go=false,seenO=false,lastS=null;const MO={incl
       if(!sn.metadata.fromCache&&!profDone){profDone=true;writeProfile()}}
     else if(!sn.metadata.fromCache&&!migrated&&(migrated=true)){if(S.snippets.length||S.cats.length||Object.keys(S.oocs).length){saveSettings();Object.values(S.oocs).forEach(o=>oocCol.doc(o.id).set(o).catch(()=>{}))}if(!S.seeded)seedDefaults()}},fail));
   unsubs.push(oocCol.onSnapshot(MO,sn=>{if(!sn.metadata.fromCache){go=true;done()}
-    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig().then(pubHeal);markSeen();setTimeout(fbCheck,2500)}return}seenO=true;
+    if(seenO&&!sn.docChanges().length){if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig().then(pubHeal);markSeen();setTimeout(()=>{fbCheck();msgCheck();rptCheck()},2500)}return}seenO=true;
     if(sn.empty&&sn.metadata.fromCache)return;if(sn.empty&&Object.keys(S.oocs).length&&!gs)return;
     const m={};sn.docs.forEach(d=>{const o=cleanO({...d.data(),id:d.id});m[o.id]=o});
     if(viewing&&roleTimer&&S.oocs[viewing])m[viewing]=S.oocs[viewing];
     S.oocs=m;saveLocal();renderAll();
-    if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig().then(pubHeal);markSeen();setTimeout(fbCheck,2500)}},fail));
+    if(!sn.metadata.fromCache&&!oLoaded){oLoaded=true;fixLegacy();offerMerge();migratePub();pubCatMig().then(pubHeal);markSeen();setTimeout(()=>{fbCheck();msgCheck();rptCheck()},2500)}},fail));
   unsubs.push(fdb.collection('users/'+UID+'/saved').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{m[d.id]=d.data()});SAVED=m;if(V==='saved'||(V==='mine'&&F.pin))loadSaved();else renderAll()},()=>{}))}
 
 /* ---------- 시작 ---------- */
