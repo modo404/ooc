@@ -22,6 +22,20 @@ service cloud.firestore {
         && (!d.anon || !('owner' in d));
     }
 
+    // 비밀번호 OOC는 주소가 「주소--비밀번호해시」라서 앞부분으로 확인해요
+    function baseOf(pid) { return pid.split('--')[0]; }
+    // 관리자가 비공개로 돌린 적이 있는 주소인지 (있으면 전체 공개는 못 하고 링크 공개만 돼요)
+    function blocked(pid) {
+      return exists(/databases/$(database)/documents/blk/$(baseOf(pid)));
+    }
+    // 지금 비공개로 돌려져 있는지 (링크로도 못 봐요)
+    function hiddenNow(pid, d) {
+      return d.get('hid', false) == true
+        || (pid.matches('.*--.*')
+            && exists(/databases/$(database)/documents/pub/$(baseOf(pid)))
+            && get(/databases/$(database)/documents/pub/$(baseOf(pid))).data.get('hid', false) == true);
+    }
+
     // ===== 각자의 서랍 (본인만): OOC·저장함·공개 표시 =====
     match /users/{uid} {
       allow read, write: if signedIn() && me() == uid;
@@ -56,14 +70,56 @@ service cloud.firestore {
 
     // ===== 공개 OOC (둘러보기) =====
     match /pub/{pid} {
-      allow get: if true;
+      allow get: if resource == null || isAdmin() || !hiddenNow(pid, resource.data)
+        || (signedIn() && (resource.data.get('owner', '') == me() || owns(pid)));
       allow list: if resource.data.listed == true;
-      allow create: if signedIn() && ownsAfter(pid) && okPub(request.resource.data);
+      allow create: if signedIn() && ownsAfter(pid) && okPub(request.resource.data)
+        && (request.resource.data.listed == false || !blocked(pid));
       allow update: if signedIn() && (
-        ((resource.data.get('owner', '') == me() || owns(pid)) && okPub(request.resource.data))
+        ((resource.data.get('owner', '') == me() || owns(pid)) && okPub(request.resource.data)
+          && (request.resource.data.listed == false || !blocked(pid)))
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saves'])
-            && request.resource.data.saves - resource.data.get('saves', 0) in [1, -1]));
+            && request.resource.data.saves - resource.data.get('saves', 0) in [1, -1])
+        // 관리자는 공개 상태와 사유만 바꿀 수 있어요 (내용은 못 고쳐요)
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['listed', 'hid', 'blk', 'why', 'touched'])));
       allow delete: if signedIn() && (resource.data.get('owner', '') == me() || owns(pid));
+    }
+
+    // ===== 관리자가 비공개로 돌린 OOC 표시 =====
+    match /blk/{pid} {
+      allow get: if signedIn();
+      allow list, write: if isAdmin();
+    }
+
+    // ===== 신고 (한 사람이 한 OOC에 한 번, 관리자만 볼 수 있음) =====
+    match /rpt/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['pid','uid','why','text','at'])
+        && request.resource.data.uid == me()
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 100
+        && id == request.resource.data.pid + '_' + me()
+        && exists(/databases/$(database)/documents/pub/$(request.resource.data.pid))
+        && request.resource.data.why in ['무단 도용','혐오·괴롭힘','개인정보 노출','주의 표시 없음','광고·도배','기타']
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.at is number;
+      allow read, delete: if isAdmin();
+    }
+
+    // ===== 관리자가 보내는 개인 안내 (받는 사람만 볼 수 있음) =====
+    match /msg/{id} {
+      // 익명 OOC는 받는 사람을 몰라서, 그 OOC의 주인인지로 확인해요 (문서 이름이 p_주소)
+      function forMe() {
+        return signedIn() && (resource.data.to == me()
+          || (id.matches('p_.*') && owns(id.replace('^p_', ''))));
+      }
+      allow get: if isAdmin() || forMe();
+      allow list: if isAdmin() || (signedIn() && resource.data.to == me());
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (forMe()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true);
+      allow delete: if isAdmin() || forMe();
     }
 
     // ===== 의견 보내기 (새로 추가) =====
