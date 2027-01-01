@@ -743,20 +743,20 @@ async function unpub(pid){await fdb.doc('pub/'+pid).delete().catch(()=>{});await
 /* 공개 내용이 서버에 제대로 안 올라간 OOC가 있으면(앱이 꺼졌거나 연결이 끊겼을 때) 다시 올려요 */
 async function pubHeal(){const L=Object.values(S.oocs).filter(o=>(o.kind||'ooc')==='ooc'&&o.vis!=='private'&&((o.pubAt||0)<(o.updated||0)||(o.pwh&&o.pubId&&!o.pubT)));for(const o of L){await syncPub(o)}}
 async function pubCatMig(){const k='ooc-pubcat-'+UID;try{if(localStorage.getItem(k))return}catch(_){return}const L=Object.values(S.oocs).filter(o=>o.vis!=='private'&&o.pubId&&o.cat);for(const o of L){await syncPub(o)}if(L.length){profDone=true;writeProfile()}try{localStorage.setItem(k,'1')}catch(_){}}
-async function syncPub(o){if(o.kind==='set')return syncSetPub(o);BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID||isHid(o))return;
+async function syncPub(o){if(o.kind==='set')return syncSetPub(o);BAT=0;try{localStorage.removeItem(BKEY)}catch(e){}if(mode!=='db'||!UID)return;
   let base=o.pubBase;if(o.vis!=='private'&&!base)base=rid();
-  const lockAll=o.vis!=='private'&&!!o.pwh,reuse=!!o.pubT&&!o.pwh&&!!base&&o.vis!=='private',want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
+  const bk=!!base&&HIDS.has(base),hx=bk?{listed:false,hid:o.vis==='all',blk:true}:{},lockAll=o.vis!=='private'&&!!o.pwh,reuse=!!o.pubT&&!o.pwh&&!!base&&o.vis!=='private',want=o.vis!=='private'?base+(o.pwh?'--'+o.pwh:''):'',old=o.pubId||'';let pubT=!!o.pubT;
   try{if(old&&old!==want&&!want)await unpub(old);
     if(want){if(!profDone){profDone=true;writeProfile()}
-      const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:o.body,parts:PARTS(o)||[],bn:BN(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now()};
+      const d={listed:o.vis==='all'&&!o.pwh,anon:!!o.anon,cat:o.cat||'',warn:o.warn||'',title:o.title,body:o.body,parts:PARTS(o)||[],bn:BN(o)||[],mode:o.mode||'',vswap:o.vswap!==false,tags:o.tags,roles:o.roles,note:o.note||'',created:o.created,updated:o.updated,touched:Date.now(),...(o.pwh?{}:hx)};
       if(old!==want){if(!o.anon)d.owner=UID;const b=fdb.batch();if(!reuse)b.set(fdb.doc('users/'+UID+'/owned/'+want),{at:Date.now()});b.set(fdb.doc('pub/'+want),d);if(old){b.delete(fdb.doc('pub/'+old));b.delete(fdb.doc('users/'+UID+'/owned/'+old))}await b.commit()}
       else{d.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+want).set(d,{merge:true})}}
-    if(lockAll){const la=o.vis==='all',t={listed:la,locked:true,hint:o.hint||'',anon:!!o.anon,cat:la?o.cat||'':'',warn:o.warn||'',title:la?o.title:'',body:'',parts:[],mode:'',tags:la?o.tags:[],roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now()};
+    if(lockAll){const la=o.vis==='all',t={listed:la,locked:true,hint:o.hint||'',anon:!!o.anon,cat:la?o.cat||'':'',warn:o.warn||'',title:la?o.title:'',body:'',parts:[],mode:'',tags:la?o.tags:[],roles:{},note:'',created:o.created,updated:o.updated,touched:Date.now(),...hx};
       if(!pubT||o.pubBase!==base){if(!o.anon)t.owner=UID;const b=fdb.batch();b.set(fdb.doc('users/'+UID+'/owned/'+base),{at:Date.now()});b.set(fdb.doc('pub/'+base),t);await b.commit();pubT=true}
       else{t.owner=o.anon?firebase.firestore.FieldValue.delete():UID;await fdb.doc('pub/'+base).set(t,{merge:true})}}
     else if(pubT){if(!reuse)await unpub(o.pubBase||base);pubT=false}
     {const cur=S.oocs[o.id];if(cur){const n={...cur,pubId:want,pubBase:base,pubT,pubAt:want?Date.now():0};S.oocs[o.id]=n;saveLocal();await oocCol.doc(o.id).set(n)}}
-  }catch(e){if(denied(e)&&o.pubBase&&await fdb.doc('blk/'+o.pubBase).get().then(d=>d.exists).catch(()=>false)){hidSet(o.pubBase,true);return renderAll()}toast(e&&e.code==='permission-denied'?'공개하지 못했어요 — Firestore 규칙을 확인해 주세요':'공개하지 못했어요')}}
+  }catch(e){if(denied(e)&&o.pubBase&&!HIDS.has(o.pubBase)&&await fdb.doc('blk/'+o.pubBase).get().then(d=>d.exists).catch(()=>false)){hidSet(o.pubBase,true);renderAll();return syncPub(S.oocs[o.id]||o)}toast(e&&e.code==='permission-denied'?'공개하지 못했어요 — Firestore 규칙을 확인해 주세요':'공개하지 못했어요')}}
 /* 세트 공개: pub/{무작위 ID}에 kind:'set'으로 올라가요. 안에는 공개된 OOC의 주소와 제목만 담겨요. */
 const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+t.length.toString(36)};
 function setPubItems(o){const L=[];o.items.forEach(i=>{if(i.t==='p')L.push({id:i.id.split('--')[0],ti:(i.ti||'').slice(0,200),who:(i.who||'').slice(0,40)});else{const x=S.oocs[i.id];if(x&&(x.kind||'ooc')==='ooc'&&x.vis!=='private'&&x.pubBase)L.push({id:x.pubBase,ti:(x.title||'').slice(0,200),who:x.anon?'익명':(S.nick||'').slice(0,40)})}});return L}
@@ -912,11 +912,12 @@ let MYSV={},MYSVT=0;
 /* 관리자가 비공개로 돌린 내 OOC의 공개 주소. 저장 수를 읽을 때 같이 알게 되고, 이 기기에 기억해 둬요 */
 let HIDS=new Set();try{HIDS=new Set(JSON.parse(localStorage.getItem('ooc-hids')||'[]'))}catch(_){}
 function hidSet(pid,on){if(HIDS.has(pid)===on)return false;on?HIDS.add(pid):HIDS.delete(pid);try{localStorage.setItem('ooc-hids',JSON.stringify([...HIDS]))}catch(_){}return true}
-const isHid=o=>!!(!o._pub&&o.vis&&o.vis!=='private'&&o.pubBase&&HIDS.has(o.pubBase)),denied=e=>!!e&&e.code==='permission-denied',baseOf=o=>String(o.pid||o.id).split('--')[0];
+/* 막힌 OOC는 전체 공개만 안 되고 링크 공개는 돼요 */
+const isHid=o=>!!(!o._pub&&o.vis==='all'&&o.pubBase&&HIDS.has(o.pubBase)),denied=e=>!!e&&e.code==='permission-denied',baseOf=o=>String(o.pid||o.id).split('--')[0];
 const mySv=o=>(o._pub||(o.kind||'ooc')!=='ooc'||!o.vis||o.vis==='private')?0:(MYSV[o.pubId]||0)+(o.pubBase&&o.pubBase!==o.pubId?(MYSV[o.pubBase]||0):0);
 async function loadMySaves(){if(!CUR||typeof fdb==='undefined'||!fdb||V!=='mine'||Date.now()-MYSVT<120000)return;MYSVT=Date.now();const ids=new Set();
   Object.values(S.oocs).forEach(o=>{if((o.kind||'ooc')==='ooc'&&o.vis&&o.vis!=='private'){if(o.pubId)ids.add(o.pubId);if(o.pubBase)ids.add(o.pubBase)}});if(!ids.size)return;
-  const r=await Promise.all([...ids].map(id=>fdb.doc('pub/'+id).get().then(d=>[id,d.exists?(+d.data().saves||0):0,d.exists?!!d.data().hid:null]).catch(()=>[id,MYSV[id]||0,null])));let ch=false,bk=false;r.forEach(([id,n,hid])=>{if(hid!==null&&!id.includes('--')&&hidSet(id,hid)){ch=true;if(!hid)bk=true}if(MYSV[id]!==n){MYSV[id]=n;ch=true}});if(ch&&V==='mine')renderList();if(bk)pubHeal()}
+  const r=await Promise.all([...ids].map(id=>fdb.doc('pub/'+id).get().then(d=>[id,d.exists?(+d.data().saves||0):0,d.exists?!!(d.data().hid||d.data().blk):null]).catch(()=>[id,MYSV[id]||0,null])));let ch=false,bk=false;r.forEach(([id,n,hid])=>{if(hid!==null&&!id.includes('--')&&hidSet(id,hid)){ch=true;if(!hid)bk=true}if(MYSV[id]!==n){MYSV[id]=n;ch=true}});if(ch&&V==='mine')renderList();if(bk)pubHeal()}
 function lSub(o){const m=[];if(o.cat&&!(P.sort==='grp'&&V==='mine'))m.push(`<span class="lmc">${esc(o.cat)}</span>`);const pt=V==='mine'?pText(o):'';if(pt)m.push(esc(pt));
   if(o._pub&&V!=='author')m.push(esc(o.gone?'내려간 OOC':whoOf(o)));if(mySv(o))m.push(`<span class="msv">${BM(true,10)}${mySv(o)}</span>`);return m.join('<i class="lsep">·</i>')}
 function grpHtml(L,row){if(!(P.sort==='grp'&&V==='mine'))return L.map(row).join('');let h='',c=null;const n={};L.forEach(o=>{const k=o.cat||'';n[k]=(n[k]||0)+1});
@@ -1486,15 +1487,15 @@ function openD(id){const it=getItem(id);if(it&&it.locked)return openLock(it.pid,
 function bDrop(base){const q=x=>String(x).split('--')[0]!==base;if(BROWSE)BROWSE=BROWSE.filter(o=>q(o.id));if(BPOP)BPOP=BPOP.filter(q);if(AUTH&&AUTH.items)AUTH.items=AUTH.items.filter(o=>q(o.id));bSave()}
 function hidDrop(it){const b=baseOf(it);bDrop(b);for(const M of [PUB,SPUB])for(const k in M)if(k.split('--')[0]===b){M[k].gone=true;M[k].locked=false}const op=!$('#dOv').hidden&&((viewing&&String(viewing).split('--')[0]===b)||(LKW&&LKW.pid===b));
   if(op){$('#dOv').hidden=true;viewing=LKW=null;if(V==='one')ONE={pid:b,gone:true};else toast('비공개로 바뀐 OOC예요')}renderAll()}
-/* 관리자: 남의 OOC를 비공개로. blk/{주소}가 있으면 규칙이 읽기와 다시 올리기를 막아요. 주인 서랍의 원본은 안 건드려요 */
-const canHide=o=>!!(isAdm()&&fdb&&o&&o._pub&&!o.gone&&!o.snap&&o.kind!=='set'&&o.owner!==UID),HIDBTN='<button type="button" class="b dng" data-d="hide">비공개로</button>';
-async function hideO(o){const b=baseOf(o);if(!await ask('이 OOC를 비공개로 돌릴까요? 모두의 서랍에서 빠지고 링크로도 안 열려요.','비공개로'))return;
+/* 관리자: 남의 OOC를 비공개로. blk/{주소}가 있으면 규칙이 전체 공개를 막고, hid가 켜져 있는 동안은 링크로도 못 읽어요. 주인 서랍의 원본은 안 건드려요 */
+const canHide=o=>!!(isAdm()&&fdb&&o&&o._pub&&!o.gone&&!o.snap&&o.kind!=='set'&&o.owner!==UID&&(o.listed||(PUB[baseOf(o)]||{}).listed)&&!Object.values(S.oocs).some(x=>x.pubBase===baseOf(o))),HIDBTN='<button type="button" class="b dng" data-d="hide">비공개로</button>';
+async function hideO(o){const b=baseOf(o);if(!await ask('이 OOC를 비공개로 돌릴까요? 주인은 링크 공개로만 다시 열 수 있어요.','비공개로'))return;
   const keep=[BROWSE,BPOP,AUTH&&AUTH.items];
-  try{const sn=await fdb.doc('pub/'+b).get();if(!sn.exists)return toast('이미 내려간 OOC예요');const l=!!sn.data().listed,t=fdb.batch();t.set(fdb.doc('blk/'+b),{at:Date.now(),l});t.update(fdb.doc('pub/'+b),{listed:false,hid:true,touched:Date.now()});await t.commit();
+  try{const sn=await fdb.doc('pub/'+b).get();if(!sn.exists)return toast('이미 내려간 OOC예요');const l=!!sn.data().listed,t=fdb.batch();t.set(fdb.doc('blk/'+b),{at:Date.now(),l});t.update(fdb.doc('pub/'+b),{listed:false,hid:true,blk:true,touched:Date.now()});await t.commit();
     if(!$('#dOv').hidden){$('#dOv').hidden=true;viewing=LKW=null}bDrop(b);if(V==='one')ONE={pid:b,gone:true};renderAll();
     toast('비공개로 돌렸어요','되돌리기',async()=>{if(await unhide(b)){BROWSE=keep[0];BPOP=keep[1];if(AUTH&&keep[2])AUTH.items=keep[2];bSave();renderAll()}})}
   catch(e){toast(denied(e)?'관리자 권한이 없어요 — Firestore 규칙을 확인해 주세요':'비공개로 돌리지 못했어요')}}
-async function unhide(b){try{const r=fdb.doc('blk/'+b),[k,p]=await Promise.all([r.get(),fdb.doc('pub/'+b).get()]),t=fdb.batch();t.delete(r);if(p.exists)t.update(fdb.doc('pub/'+b),{listed:!!(k.exists&&k.data().l),hid:firebase.firestore.FieldValue.delete(),touched:Date.now()});await t.commit();BCHK=0;toast('되돌렸어요');return true}
+async function unhide(b){try{const r=fdb.doc('blk/'+b),[k,p]=await Promise.all([r.get(),fdb.doc('pub/'+b).get()]),t=fdb.batch();t.delete(r);if(p.exists)t.update(fdb.doc('pub/'+b),{listed:!!(p.data().hid&&k.exists&&k.data().l),hid:firebase.firestore.FieldValue.delete(),blk:firebase.firestore.FieldValue.delete(),touched:Date.now()});await t.commit();BCHK=0;toast('되돌렸어요');return true}
   catch(e){toast('되돌리지 못했어요');return false}}
 async function hidLoad(){const el=$('#hidBox');if(!el)return;try{const q=await fdb.collection('blk').get(),L=q.docs.map(d=>({id:d.id,at:+d.data().at||0})).sort((a,b)=>b.at-a.at);
     const P=await Promise.all(L.map(x=>fdb.doc('pub/'+x.id).get().then(d=>d.exists?normPub(x.id,d.data()):null).catch(()=>null)));await fetchProfiles(P.filter(o=>o&&!o.anon).map(o=>o.owner));
@@ -1575,7 +1576,7 @@ function openEd(id){stAside();edPickOff();EDMAP={};EDX=new Set();editing=id;eId=
 const ePhShow=has=>{$('#ePhRow').hidden=!(has||$('#ePw').value.trim())};
 function renderVis(){const can=mode==='db';
   document.querySelectorAll('#eVis button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.vis===eVisVal);b.disabled=!can});
-  $('#eVisHint').textContent=can&&eVisVal!=='private'&&editing&&S.oocs[editing]&&isHid({...S.oocs[editing],vis:eVisVal})?'관리자가 비공개로 돌려서 다른 사람에게는 안 보여요.':!can?(FB?'로그인하지 않아도 저장한 뒤 카드를 눌러 「사본 링크」로 나눌 수 있어요(복사한 순간의 내용이 링크에 담겨요). 공개·비밀번호·모두의 서랍은 로그인하면 쓸 수 있어요.':'공개 기능은 로그인 설정이 된 버전에서 쓸 수 있어요.'):eVisVal==='private'?'나만 볼 수 있어요.':eVisVal==='link'?'링크를 받은 사람만 볼 수 있어요. 모두의 서랍과 내 공개 서랍에는 나오지 않아요. 익명으로 올리면 작성자 정보가 남지 않아요.':'링크로도 보이고, 모두의 서랍과 내 공개 서랍에도 올라가요. 익명으로 올리면 작성자 정보가 남지 않아요.';
+  $('#eVisHint').textContent=can&&eVisVal!=='private'&&editing&&S.oocs[editing]&&isHid({...S.oocs[editing],vis:eVisVal})?'관리자가 비공개로 돌려서 전체 공개는 할 수 없어요. 링크 공개는 쓸 수 있어요.':!can?(FB?'로그인하지 않아도 저장한 뒤 카드를 눌러 「사본 링크」로 나눌 수 있어요(복사한 순간의 내용이 링크에 담겨요). 공개·비밀번호·모두의 서랍은 로그인하면 쓸 수 있어요.':'공개 기능은 로그인 설정이 된 버전에서 쓸 수 있어요.'):eVisVal==='private'?'나만 볼 수 있어요.':eVisVal==='link'?'링크를 받은 사람만 볼 수 있어요. 모두의 서랍과 내 공개 서랍에는 나오지 않아요. 익명으로 올리면 작성자 정보가 남지 않아요.':'링크로도 보이고, 모두의 서랍과 내 공개 서랍에도 올라가요. 익명으로 올리면 작성자 정보가 남지 않아요.';
   const has=!!(editing&&S.oocs[editing]&&S.oocs[editing].pwh)&&!eClearPw;
   $('#ePwRow').hidden=!(can&&eVisVal!=='private');$('#ePw').placeholder=has?'비밀번호 설정됨 · 바꾸려면 새로 입력':'비밀번호 (선택, 4글자 이상)';$('#ePwClr').hidden=!has;ePhShow(has);
   $('#eOptRow').hidden=!(can&&eVisVal!=='private');$('#eWarnRow').hidden=!(can&&eVisVal!=='private');const wv=$('#eWarn').value.trim()||eWarnOpen;$('#eWarnBox').hidden=!wv;$('#eWarnPre').hidden=!wv;$('#eWarnAdd').hidden=!!wv;renderWarnPre()}
